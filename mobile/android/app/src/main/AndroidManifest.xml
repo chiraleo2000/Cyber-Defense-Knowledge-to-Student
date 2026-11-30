@@ -10,7 +10,9 @@
     <application
         android:label="เช็คก่อนโอน"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -73,7 +75,8 @@
         <!-- Fallback Phone State Receiver for devices without CallScreening role -->
         <receiver
             android:name=".CallStateReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:permission="android.permission.MODIFY_PHONE_STATE">
             <intent-filter>
                 <action android:name="android.intent.action.PHONE_STATE"/>
             </intent-filter>

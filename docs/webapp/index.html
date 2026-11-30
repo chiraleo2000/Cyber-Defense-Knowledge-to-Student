@@ -63,7 +63,7 @@
   .brand{display:flex;align-items:center;gap:10px;font-family:'Bai Jamjuree',sans-serif;font-weight:700;font-size:19px;letter-spacing:0.2px;flex:none;cursor:pointer;}
   .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 4px var(--danger-bg);}
   nav.tabs{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto;}
-  nav.tabs button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-family:'Sarabun',sans-serif;font-size:13.5px;font-weight:600;color:var(--ink-soft);background:transparent;border:1px solid transparent;padding:7px 12px;border-radius:100px;cursor:pointer;white-space:nowrap;transition:.15s;}
+  nav.tabs button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-family:'Sarabun',sans-serif;font-size:13.5px;font-weight:600;color:var(--ink-soft);background:transparent;border:1px solid transparent;padding:7px 12px;border-radius:100px;cursor:pointer;white-space:nowrap;transition:color .15s,background-color .15s,border-color .15s;}
   nav.tabs button svg{width:14px;height:14px;flex:none;}
   nav.tabs button:hover{color:var(--ink);background:var(--surface-2);}
   nav.tabs button.active{color:var(--accent-ink);background:var(--accent-bg);border-color:var(--accent);}
@@ -98,7 +98,7 @@
   .tile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
   @media (max-width:760px){.tile-grid{grid-template-columns:repeat(2,1fr);}}
   @media (max-width:460px){.tile-grid{grid-template-columns:1fr;}}
-  .tile{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:var(--shadow);transition:.15s;}
+  .tile{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:var(--shadow);transition:border-color .15s,transform .15s;}
   .tile:hover{border-color:var(--accent);transform:translateY(-1px);}
   .tile .ti{width:38px;height:38px;border-radius:10px;background:var(--accent-bg);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;flex:none;}
   .tile .ti svg{width:20px;height:20px;}
@@ -131,7 +131,7 @@
   .seg button.on{background:var(--accent);color:#fff;}
   .seg button.on.danger-on{background:var(--danger);}
 
-  .btn{font:inherit;font-family:'Bai Jamjuree',sans-serif;font-weight:600;font-size:15px;letter-spacing:.2px;padding:12px 22px;border-radius:11px;border:1px solid transparent;cursor:pointer;transition:.15s;}
+  .btn{font:inherit;font-family:'Bai Jamjuree',sans-serif;font-weight:600;font-size:15px;letter-spacing:.2px;padding:12px 22px;border-radius:11px;border:1px solid transparent;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s,filter .15s;}
   .btn.primary{background:var(--accent);color:#fff;}
   .btn.primary:hover{filter:brightness(1.06);}
   .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink);}
@@ -174,7 +174,7 @@
 
   /* checklist items (video / romance / invest / image) */
   .chk-list{display:flex;flex-direction:column;gap:10px;}
-  .chk{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);transition:.15s;}
+  .chk{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);transition:background-color .15s,border-color .15s;}
   .chk:hover{border-color:var(--danger-line);}
   .chk.on{background:var(--danger-bg);border-color:var(--danger-line);}
   .chk input{margin-top:3px;width:17px;height:17px;accent-color:var(--danger);flex:none;}
@@ -225,7 +225,7 @@
   footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
 
   /* image upload module */
-  .drop{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;cursor:pointer;transition:.15s;background:var(--surface-2);}
+  .drop{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;cursor:pointer;transition:border-color .15s,background-color .15s;background:var(--surface-2);}
   .drop:hover, .drop.drag{border-color:var(--accent);background:var(--accent-bg);}
   .drop svg{color:var(--ink-faint);margin-bottom:8px;}
   .drop .t1{font-family:'Bai Jamjuree',sans-serif;font-weight:600;font-size:15.5px;color:var(--ink);}
