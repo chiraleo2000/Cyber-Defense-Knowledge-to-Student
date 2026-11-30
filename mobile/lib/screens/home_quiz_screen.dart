@@ -138,7 +138,7 @@ class _HomeQuizScreenState extends State<HomeQuizScreen> {
         const SizedBox(height: 24),
         TextButton(
           onPressed: () => context.go('/guardian'),
-          child: const Text('ผู้พิทักษ์สาย (ทดลอง Phase 2) — ไม่ตัดสายอัตโนมัติ'),
+          child: const Text('ผู้พิทักษ์แจ้งเตือน (Android Guard) — เตือนแชท/สายคนแปลกหน้า'),
         ),
       ],
     );
@@ -158,6 +158,8 @@ class _HomeQuizScreenState extends State<HomeQuizScreen> {
         return Icons.show_chart;
       case 'help':
         return Icons.support_agent;
+      case 'shield':
+        return Icons.shield_outlined;
       default:
         return Icons.chat_bubble_outline;
     }

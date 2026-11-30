@@ -6,7 +6,7 @@
    - ไม่แตะคำขอข้ามโดเมน (Google Fonts, jsDelivr, Worker ของผู้ช่วย AI) และไม่แคชไฟล์ใน downloads/ (PDF/โปสเตอร์ ขนาดใหญ่)
 */
 // BEGIN-GENERATED
-const VERSION = "cko-cf30960cec";
+const VERSION = "cko-e61098fbfe";
 const PRECACHE = [
   "./",
   "index.html",

@@ -19,4 +19,14 @@ void main() {
     expect(reply.contains('1441'), isTrue);
     expect(reply.contains('โอนก่อน'), isTrue);
   });
+
+  test('offline reply catches safe-breaking and romance airport scams', () {
+    final safeReply = agentOfflineReply('ถูกสั่งให้งัดตู้เซฟเพราะอ้างคดีบัญชีม้า');
+    expect(safeReply.contains('ตู้เซฟ'), isTrue);
+    expect(safeReply.contains('1441'), isTrue);
+
+    final romanceReply = agentOfflineReply('แฟนต่างชาติอ้างติด ตม. ที่สนามบินขอค่าดำเนินการ');
+    expect(romanceReply.contains('Romance Scam'), isTrue);
+    expect(romanceReply.contains('AI'), isTrue);
+  });
 }

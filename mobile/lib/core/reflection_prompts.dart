@@ -1,0 +1,293 @@
+import 'lexicon.dart';
+import 'scoring.dart';
+
+/// Scenario categories used for in-the-moment reflective pop-ups.
+enum GuardianScenario {
+  authoritySafe,
+  romanceAi,
+  merchantOrJob,
+  cryptoInvest,
+  unknownCall,
+  strangerSocial,
+}
+
+class PausePromptResult {
+  const PausePromptResult({
+    required this.shouldAlert,
+    required this.score,
+    required this.tierLabel,
+    required this.scenario,
+    required this.headline,
+    required this.matchedCategories,
+    required this.matchedWords,
+    required this.questions,
+    required this.actionTip,
+  });
+
+  final bool shouldAlert;
+  final int score;
+  final String tierLabel;
+  final GuardianScenario scenario;
+  final String headline;
+  final List<String> matchedCategories;
+  final List<String> matchedWords;
+  final List<String> questions;
+  final String actionTip;
+}
+
+class DemoGuardianScenario {
+  const DemoGuardianScenario({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.channel,
+    required this.appPackage,
+    required this.sampleText,
+  });
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final String channel; // 'social' | 'call'
+  final String appPackage;
+  final String sampleText;
+}
+
+const List<DemoGuardianScenario> kDemoGuardianScenarios = [
+  DemoGuardianScenario(
+    id: 'authority_safe',
+    title: 'ขู่คดีบัญชีม้า + สอนงัดตู้เซฟ (2.8 ล้าน)',
+    subtitle: 'จากเคสนักศึกษา 19 ปี วิดีโอคอล 4 วัน (ปลาย พ.ย. 2569)',
+    channel: 'social',
+    appPackage: 'jp.naver.line.android',
+    sampleText:
+        'ตำรวจ สภ.พิจิตร แจ้งคุณเอี่ยวคดีฟอกเงิน บัญชีม้า ห้ามวางสาย ห้ามบอกพ่อแม่ '
+        'เปิดวิดีโอคอลค้างไว้ ให้เปิดตู้เซฟที่บ้านนำเงินและทองไปเช่าอพาร์ตเมนต์รายวันเพื่อตรวจสอบ',
+  ),
+  DemoGuardianScenario(
+    id: 'romance_ai',
+    title: 'แฟนทิพย์ AI ติดด่าน ตม. สนามบินเชียงใหม่',
+    subtitle: 'จากเคสหญิง 63 ปี รอเก้อสนามบิน (ปลาย พ.ย. 2569)',
+    channel: 'social',
+    appPackage: 'com.whatsapp',
+    sampleText:
+        'ที่รัก พี่บินมาหาและจะมาใช้ชีวิตด้วยกันแล้ว แต่ตอนนี้ติด ตม. ที่ด่านตรวจคนเข้าเมือง '
+        'ช่วยโอนค่าดำเนินการสนามบิน 7,000 บาทก่อนนะ อย่าเพิ่งบอกใคร',
+  ),
+  DemoGuardianScenario(
+    id: 'job_openchat',
+    title: 'กลโกง OpenChat "บัตรร้านค้า" / งานเสริมโอนก่อน',
+    subtitle: 'จากประกาศเตือนศูนย์ AOC 1441 (พ.ย. 2569)',
+    channel: 'social',
+    appPackage: 'jp.naver.line.android',
+    sampleText:
+        'เชิญเข้ากลุ่ม OpenChat เพื่อทำบัตรร้านค้าและสร้างเครดิตรับเงินลูกค้า '
+        'กรุณาโอนเงินสำรองเพื่อปลดล็อกระบบก่อนถอนเงิน',
+  ),
+  DemoGuardianScenario(
+    id: 'unknown_call',
+    title: 'สายเข้าจากเบอร์แปลกหน้า (ไม่อยู่ในรายชื่อ)',
+    subtitle: 'จำลองการเตือนทันทีเมื่อมีสายแปลกโทรเข้า',
+    channel: 'call',
+    appPackage: '',
+    sampleText: '',
+  ),
+];
+
+const Map<String, String> kMonitoredSocialApps = {
+  'jp.naver.line.android': 'LINE',
+  'com.facebook.orca': 'Messenger',
+  'com.facebook.katana': 'Facebook',
+  'com.whatsapp': 'WhatsApp',
+  'org.telegram.messenger': 'Telegram',
+  'com.instagram.android': 'Instagram',
+  'com.zhiliaoapp.musically': 'TikTok',
+  'com.google.android.apps.messaging': 'SMS (Messages)',
+};
+
+PausePromptResult evaluateSocialPausePrompt({
+  required String sourceLabel,
+  required String text,
+  bool isKnownContact = false,
+  bool strangerNudgeEnabled = true,
+}) {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) {
+    return const PausePromptResult(
+      shouldAlert: false,
+      score: 0,
+      tierLabel: 'ปลอดภัย',
+      scenario: GuardianScenario.strangerSocial,
+      headline: '',
+      matchedCategories: [],
+      matchedWords: [],
+      questions: [],
+      actionTip: '',
+    );
+  }
+
+  // Case-insensitive scan compatible with both LEXICON and Latin words like OpenChat/DSI.
+  final lower = trimmed.toLowerCase();
+  var score = 0;
+  final cats = <String>[];
+  final words = <String>[];
+  for (final cat in kLexicon) {
+    var catMatched = false;
+    for (final w in cat.words) {
+      if (lower.contains(w.toLowerCase())) {
+        catMatched = true;
+        if (!words.contains(w)) words.add(w);
+      }
+    }
+    if (catMatched) {
+      score += cat.weight;
+      cats.add(cat.key);
+    }
+  }
+  if (score > 100) score = 100;
+
+  if (score >= 15) {
+    final scenario = _pickScenario(cats);
+    final tier = tierFor(score);
+    final qa = _questionsFor(scenario);
+    return PausePromptResult(
+      shouldAlert: true,
+      score: score,
+      tierLabel: tier.label,
+      scenario: scenario,
+      headline: '$sourceLabel • พบสัญญาณเสี่ยง ($score/100: ${tier.label})',
+      matchedCategories: cats,
+      matchedWords: words.take(5).toList(),
+      questions: qa.$1,
+      actionTip: qa.$2,
+    );
+  }
+
+  if (strangerNudgeEnabled && !isKnownContact && trimmed.length >= 10) {
+    final qa = _questionsFor(GuardianScenario.strangerSocial);
+    return PausePromptResult(
+      shouldAlert: true,
+      score: 20,
+      tierLabel: 'เตือนสติคนแปลกหน้า',
+      scenario: GuardianScenario.strangerSocial,
+      headline: '$sourceLabel • ข้อความจากคนแปลกหน้า',
+      matchedCategories: const ['stranger_nudge'],
+      matchedWords: const [],
+      questions: qa.$1,
+      actionTip: qa.$2,
+    );
+  }
+
+  return const PausePromptResult(
+    shouldAlert: false,
+    score: 0,
+    tierLabel: 'ปลอดภัย',
+    scenario: GuardianScenario.strangerSocial,
+    headline: '',
+    matchedCategories: [],
+    matchedWords: [],
+    questions: [],
+    actionTip: '',
+  );
+}
+
+PausePromptResult evaluateIncomingCallPrompt({
+  bool isKnownContact = false,
+  bool isHiddenOrPrivate = false,
+}) {
+  if (isKnownContact && !isHiddenOrPrivate) {
+    return const PausePromptResult(
+      shouldAlert: false,
+      score: 0,
+      tierLabel: 'ปลอดภัย',
+      scenario: GuardianScenario.unknownCall,
+      headline: '',
+      matchedCategories: [],
+      matchedWords: [],
+      questions: [],
+      actionTip: '',
+    );
+  }
+
+  final qa = _questionsFor(GuardianScenario.unknownCall);
+  final label = isHiddenOrPrivate ? 'สายไม่แสดงเบอร์ / VoIP' : 'สายเข้าจากเบอร์แปลกหน้า';
+  return PausePromptResult(
+    shouldAlert: true,
+    score: 35,
+    tierLabel: 'เฝ้าระวัง',
+    scenario: GuardianScenario.unknownCall,
+    headline: '$label — หยุดคิดก่อนเชื่อ',
+    matchedCategories: const ['unknown_caller'],
+    matchedWords: const [],
+    questions: qa.$1,
+    actionTip: qa.$2,
+  );
+}
+
+GuardianScenario _pickScenario(List<String> categories) {
+  if (categories.contains('romance')) return GuardianScenario.romanceAi;
+  if (categories.contains('merchant') || categories.contains('job')) {
+    return GuardianScenario.merchantOrJob;
+  }
+  if (categories.contains('crypto')) return GuardianScenario.cryptoInvest;
+  return GuardianScenario.authoritySafe;
+}
+
+(List<String>, String) _questionsFor(GuardianScenario scenario) {
+  switch (scenario) {
+    case GuardianScenario.romanceAi:
+      return (
+        const [
+          'คุณเคยเจอตัวจริงหรือวิดีโอคอลแบบเป็นธรรมชาติกับคนนี้หรือยัง? (รูปโปรไฟล์อาจสร้างจาก AI)',
+          'ทำไมคนที่บอกว่ารักคุณ จึงขอให้โอนเงินค่าด่าน ตม. ค่าภาษีพัสดุ หรือค่าเดินทาง?',
+          'ลองให้คนในครอบครัวหรือเพื่อนสนิทช่วยดูแชทนี้ก่อนโอนได้ไหม?',
+        ],
+        'รักออนไลน์ที่ไม่เคยเจอตัวจริง ห้ามโอนเงินเด็ดขาด หากสงสัยโทรปรึกษา AOC 1441',
+      );
+    case GuardianScenario.merchantOrJob:
+      return (
+        const [
+          'งานสุจริตหรือการขายของจริง ทำไมต้องโอนเงินสำรอง เปิดบัตรร้านค้า หรือปลดล็อกระบบก่อน?',
+          'ถ้าต้องจ่ายเงินก่อนถึงจะได้เงินคืนหรือถอนได้ — นี่คือกลโกงที่ ACSC เตือน 100% ใช่ไหม?',
+          'ลองหยุดพัก 10 นาทีแล้วถามคนไว้ใจก่อนโอนเพิ่มได้ไหม?',
+        ],
+        'งานสบาย รายได้สูง หรือขายของแล้วต้องโอนก่อน = สแกม 100% หยุดโอนทันที',
+      );
+    case GuardianScenario.cryptoInvest:
+      return (
+        const [
+          'มีการันตีกำไรสูงคงที่หรือเร่งให้โอนเพิ่มก่อนถอนได้ใช่ไหม?',
+          'คุณตรวจสอบชื่อแพลตฟอร์มนี้ในแอป SEC Check First ของ ก.ล.ต. แล้วหรือยัง?',
+          'ถ้าต้องกู้ยืมหรือใช้เงินเก็บทั้งหมด — ลองหยุดคิดและปรึกษาครอบครัวก่อนไหม?',
+        ],
+        'การันตีกำไรคริปโตคือสัญญาณแดง หยุดโอนเพิ่มและตรวจใบอนุญาต ก.ล.ต.',
+      );
+    case GuardianScenario.unknownCall:
+      return (
+        const [
+          'เบอร์นี้ไม่อยู่ในรายชื่อ — ถ้าเขาอ้างเป็นตำรวจ ค่ายมือถือ หรือธนาคาร ให้สงสัยไว้ก่อน',
+          'เขากำลังขู่คดี ห้ามวางสาย ห้ามบอกใคร หรือชวนย้ายไปคุย LINE / Telegram ใช่ไหม?',
+          'กฎเหล็ก: วางสายก่อน แล้วโทรกลับเบอร์ทางการที่หาเอง หรือโทร 1441',
+        ],
+        'อย่ารีบเชื่อสายแปลกหน้า ตั้งสติแล้วเช็กผ่านเบอร์ทางการหรือ AOC 1441',
+      );
+    case GuardianScenario.strangerSocial:
+      return (
+        const [
+          'นี่คือข้อความจากคนแปลกหน้า — อย่ารีบเชื่อรูปโปรไฟล์หรือเรื่องด่วนที่เขาเล่า',
+          'เขากำลังขอเงิน ขอ OTP ชวนทำงานโอนก่อน หรือชวนย้ายไปแอปอื่นใช่ไหม?',
+          'หยุดหายใจ 5 วินาที แล้วถามคนใกล้ตัวก่อนตอบตกลงหรือโอนเงิน',
+        ],
+        'คนแปลกหน้าทักแชท: ไม่เชื่อ ไม่รีบ ไม่โอน ไม่บอกรหัส',
+      );
+    case GuardianScenario.authoritySafe:
+      return (
+        const [
+          'เขาห้ามคุณวางสาย ห้ามบอกพ่อแม่/เพื่อน หรือสั่งเปิดวิดีโอคอลค้างไว้ใช่ไหม?',
+          'หน่วยงานรัฐจริงไม่เคยสั่งให้โอนตรวจสอบ หรือแตะต้องตู้เซฟ/ทองคำที่บ้าน — ทำไมเขาถึงเร่ง?',
+          'ถ้าวางสายตอนนี้แล้วโทรเช็กเบอร์ทางการเอง หรือโทร 1441 จะปลอดภัยกว่าไหม?',
+        ],
+        'วางสายทันที! ห้ามโอน ห้ามเปิดตู้เซฟ ห้ามบอกรหัส OTP แล้วโทร AOC 1441 หรือ 191',
+      );
+  }
+}

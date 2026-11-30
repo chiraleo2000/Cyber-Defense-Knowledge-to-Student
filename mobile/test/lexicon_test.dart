@@ -40,6 +40,27 @@ void main() {
       expect(crypto.score, greaterThanOrEqualTo(18));
     });
 
+    test('late-Nov 2569 romance, safe-breaking, and OpenChat merchant phrases hit', () {
+      final romance = scanMessage(
+        'พี่ติด ตม. ที่ด่านตรวจคนเข้าเมือง ช่วยโอนค่าดำเนินการสนามบินก่อนนะ',
+      );
+      expect(romance.categoriesHit.contains('romance'), isTrue);
+      expect(romance.score, greaterThanOrEqualTo(18));
+
+      final safe = scanMessage(
+        'สภ.พิจิตร แจ้งเอี่ยวบัญชีม้า ให้เปิดวิดีโอคอลค้างและงัดตู้เซฟจำนำทอง',
+      );
+      expect(safe.categoriesHit.contains('authority'), isTrue);
+      expect(safe.categoriesHit.contains('threat'), isTrue);
+      expect(safe.categoriesHit.contains('control'), isTrue);
+      expect(safe.categoriesHit.contains('handoff'), isTrue);
+      expect(safe.score, greaterThanOrEqualTo(75));
+
+      final merchant = scanMessage('เชิญเข้า OpenChat ทำบัตรร้านค้าและสร้างเครดิต');
+      expect(merchant.categoriesHit.contains('merchant'), isTrue);
+      expect(merchant.score, greaterThanOrEqualTo(18));
+    });
+
     test('empty text scores 0', () {
       final r = scanMessage('   ');
       expect(r.score, 0);

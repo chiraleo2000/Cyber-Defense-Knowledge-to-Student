@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "webapp-source/check-kon-oon.html LEXICON + checklist weights",
-  "syncedAt": "2569-11-10",
+  "syncedAt": "2569-11-30",
   "tiers": [
     {"maxExclusive": 30, "id": "safe", "label": "ปลอดภัย"},
     {"maxExclusive": 60, "id": "watch", "label": "เฝ้าระวัง"},
@@ -17,6 +17,8 @@
         "ดีเอสไอ",
         "DSI",
         "สภ.เมืองเลย",
+        "สภ.พิจิตร",
+        "สภ.เมืองพิจิตร",
         "บก.สอท",
         "หมายจับ",
         "หมายศาล",
@@ -37,6 +39,7 @@
         "ฟอกเงิน",
         "ยาเสพติด",
         "เว็บพนัน",
+        "บัญชีม้า",
         "อายัดบัญชี",
         "ความลับที่สุด",
         "ดำเนินคดี",
@@ -50,6 +53,7 @@
       "weight": 20,
       "words": [
         "ห้ามวางสาย",
+        "ห้ามตัดสาย",
         "ห้ามบอก",
         "ห้ามปิดกล้อง",
         "ห้ามแคปหน้าจอ",
@@ -57,7 +61,10 @@
         "ห้ามปรึกษา",
         "เปลี่ยนเบอร์",
         "เช่าห้องรายวัน",
+        "อพาร์ตเมนต์รายวัน",
         "ย้ายออกจากที่พัก",
+        "วิดีโอคอลค้าง",
+        "เปิดกล้องค้าง",
         "รหัสยืนยัน"
       ]
     },
@@ -83,7 +90,69 @@
         "รับที่โรงแรม",
         "รหัสลับ",
         "ม้าเร็ว",
-        "ส่งเงินสด"
+        "ส่งเงินสด",
+        "งัดตู้เซฟ",
+        "ทุบตู้เซฟ",
+        "ตู้เซฟ",
+        "จำนำทอง",
+        "ขนทอง"
+      ]
+    },
+    {
+      "key": "job",
+      "weight": 18,
+      "words": [
+        "งานเสริม",
+        "กดไลก์",
+        "ปลดล็อกระบบ",
+        "ปลดล็อก",
+        "เปิดระบบ",
+        "ค่าภารกิจ",
+        "เงินสำรอง",
+        "โอนก่อนทำงาน",
+        "ทำภารกิจ"
+      ]
+    },
+    {
+      "key": "crypto",
+      "weight": 18,
+      "words": [
+        "คริปโต",
+        "คริปโตเคอร์เรนซี",
+        "สินทรัพย์ดิจิทัล",
+        "กำไรการันตี",
+        "การันตีกำไร",
+        "ผลตอบแทนการันตี",
+        "กำไรแน่นอน"
+      ]
+    },
+    {
+      "key": "romance",
+      "weight": 18,
+      "words": [
+        "ด่านตรวจคนเข้าเมือง",
+        "ติด ตม.",
+        "ติดตม.",
+        "ติดด่าน",
+        "ค่าดำเนินการสนามบิน",
+        "ค่าภาษีพัสดุ",
+        "ค่าส่งพัสดุ",
+        "ส่งของขวัญมาให้",
+        "บินมาหา",
+        "มาใช้ชีวิตด้วยกัน",
+        "โอนค่าเดินทาง"
+      ]
+    },
+    {
+      "key": "merchant",
+      "weight": 18,
+      "words": [
+        "บัตรร้านค้า",
+        "เปิดบัญชีร้านค้า",
+        "สร้างเครดิต",
+        "OpenChat",
+        "โอเพนแชท",
+        "ค่าปลดล็อกบัญชี"
       ]
     }
   ],
@@ -98,5 +167,5 @@
     "remini",
     "faceapp"
   ],
-  "syncNotes": "When webapp LEXICON/checklist weights change, update this file and mobile/lib/core/lexicon.dart + checklists.dart in the same PR. Flutter embeds rules in Dart for offline reliability; this JSON is the shared checklist artifact."
+  "syncNotes": "When webapp LEXICON/checklist weights change, update this file and mobile/lib/core/lexicon.dart + checklists.dart + mobile/android/.../ScamPauseEngine.kt in the same PR. Flutter and Android native embed rules for offline reliability; this JSON is the shared checklist artifact."
 }

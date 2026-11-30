@@ -66,6 +66,7 @@ class AppShell extends StatelessWidget {
   static const _tabs = [
     ('/quiz', 'หน้าแรก', Icons.home_outlined),
     ('/scan', 'สแกน', Icons.search),
+    ('/guardian', 'ผู้พิทักษ์', Icons.shield_outlined),
     ('/help', 'SOS', Icons.emergency_outlined),
     ('/agent', 'AI', Icons.smart_toy_outlined),
   ];

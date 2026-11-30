@@ -237,7 +237,7 @@ const Map<String, String> kPageLabels = {
   'invest': 'หลอกลงทุน',
   'help': 'ขอความช่วยเหลือ',
   'agent': 'ผู้ช่วย AI',
-  'guardian': 'ผู้พิทักษ์สาย (ทดลอง)',
+  'guardian': 'ผู้พิทักษ์แจ้งเตือน (Android)',
 };
 
 class TriageTile {
@@ -296,6 +296,12 @@ const List<TriageTile> kTriageTiles = [
     label: 'ต้องการความช่วยเหลือด่วน',
     hint: 'โทร 1441 / 191 / 1599 ได้ทันที',
     icon: 'help',
+  ),
+  TriageTile(
+    route: 'guardian',
+    label: 'เปิดเกราะเตือนแชท/สายคนแปลกหน้า (Android)',
+    hint: 'เด้งคำถามตั้งสติเมื่อคุยกับคนแปลกหน้าหรือรับสายเบอร์แปลก',
+    icon: 'shield',
   ),
   TriageTile(
     route: 'agent',
