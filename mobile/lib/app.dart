@@ -10,6 +10,7 @@ import 'screens/image_screen.dart';
 import 'screens/invest_screen.dart';
 import 'screens/romance_screen.dart';
 import 'screens/scan_screen.dart';
+import 'screens/sms_ai_screen.dart';
 import 'screens/video_screen.dart';
 import 'screens/voice_screen.dart';
 import 'widgets/disclaimer_banner.dart';
@@ -33,6 +34,7 @@ final _router = GoRouter(
         GoRoute(path: '/help', builder: (_, __) => const HelpScreen()),
         GoRoute(path: '/agent', builder: (_, __) => const AgentScreen()),
         GoRoute(path: '/guardian', builder: (_, __) => const CallGuardianScreen()),
+        GoRoute(path: '/sms', builder: (_, __) => const SmsAiScreen()),
       ],
     ),
   ],
@@ -92,6 +94,11 @@ class AppShell extends StatelessWidget {
               )
             : null,
         actions: [
+          IconButton(
+            tooltip: 'AI ตรวจ SMS มิจฉาชีพ',
+            onPressed: () => context.go('/sms'),
+            icon: const Icon(Icons.sms_outlined),
+          ),
           IconButton(
             tooltip: 'วิดีโอคอล',
             onPressed: () => context.go('/video'),

@@ -160,6 +160,8 @@ class _HomeQuizScreenState extends State<HomeQuizScreen> {
         return Icons.support_agent;
       case 'shield':
         return Icons.shield_outlined;
+      case 'sms':
+        return Icons.sms_outlined;
       default:
         return Icons.chat_bubble_outline;
     }

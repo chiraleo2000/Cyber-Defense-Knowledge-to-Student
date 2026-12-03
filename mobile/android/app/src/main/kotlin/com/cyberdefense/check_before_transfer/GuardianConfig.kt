@@ -36,6 +36,10 @@ object GuardianConfig {
         "com.ss.android.ugc.trill",
         "com.google.android.apps.messaging",
         "com.samsung.android.messaging",
+        "com.android.mms",
+        "com.miui.mms",
+        "com.oneplus.mms",
+        "com.oppo.mms",
     )
 
     val appNames: Map<String, String> = mapOf(
@@ -52,6 +56,10 @@ object GuardianConfig {
         "com.ss.android.ugc.trill" to "TikTok",
         "com.google.android.apps.messaging" to "SMS (Messages)",
         "com.samsung.android.messaging" to "SMS (Samsung)",
+        "com.android.mms" to "SMS",
+        "com.miui.mms" to "SMS (Xiaomi)",
+        "com.oneplus.mms" to "SMS (OnePlus)",
+        "com.oppo.mms" to "SMS (OPPO)",
     )
 
     private val cooldowns = ConcurrentHashMap<String, Long>()

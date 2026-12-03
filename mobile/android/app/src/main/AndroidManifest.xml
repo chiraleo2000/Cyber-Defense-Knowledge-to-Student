@@ -37,6 +37,7 @@
                 <data android:scheme="checkbeforetransfer" android:host="scan"/>
                 <data android:scheme="checkbeforetransfer" android:host="help"/>
                 <data android:scheme="checkbeforetransfer" android:host="guardian"/>
+                <data android:scheme="checkbeforetransfer" android:host="sms"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>

@@ -238,6 +238,7 @@ const Map<String, String> kPageLabels = {
   'help': 'ขอความช่วยเหลือ',
   'agent': 'ผู้ช่วย AI',
   'guardian': 'ผู้พิทักษ์แจ้งเตือน (Android)',
+  'sms': 'AI ตรวจ SMS มิจฉาชีพ',
 };
 
 class TriageTile {
@@ -255,6 +256,12 @@ class TriageTile {
 }
 
 const List<TriageTile> kTriageTiles = [
+  TriageTile(
+    route: 'sms',
+    label: 'ได้รับ SMS แนบลิงก์ / แจ้งค้างบิล / พัสดุ',
+    hint: 'AI ตรวจ SMS มิจฉาชีพ คัดกรองลิงก์ปลอมและไฟล์ .apk',
+    icon: 'sms',
+  ),
   TriageTile(
     route: 'scan',
     label: 'ได้รับข้อความ/แชทที่น่าสงสัย',

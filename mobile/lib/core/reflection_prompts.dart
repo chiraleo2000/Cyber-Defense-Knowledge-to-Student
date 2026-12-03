@@ -7,6 +7,7 @@ enum GuardianScenario {
   romanceAi,
   merchantOrJob,
   cryptoInvest,
+  smsPhishing,
   unknownCall,
   strangerSocial,
 }
@@ -85,6 +86,15 @@ const List<DemoGuardianScenario> kDemoGuardianScenarios = [
         'กรุณาโอนเงินสำรองเพื่อปลดล็อกระบบก่อนถอนเงิน',
   ),
   DemoGuardianScenario(
+    id: 'sms_phishing',
+    title: 'SMS แอบอ้างค้างค่าไฟ/พัสดุ แนบลิงก์ปลอม (Smishing)',
+    subtitle: 'จำลองระบบ AI ตรวจ SMS มิจฉาชีพเด้งเตือนทันที',
+    channel: 'social',
+    appPackage: 'com.google.android.apps.messaging',
+    sampleText:
+        'แจ้งเตือนค้างชำระค่าไฟและค่าทางด่วน M-Flow กรุณาคลิกลิงก์ยืนยันตัวตนด่วน https://bit.ly/pay-elec-th',
+  ),
+  DemoGuardianScenario(
     id: 'unknown_call',
     title: 'สายเข้าจากเบอร์แปลกหน้า (ไม่อยู่ในรายชื่อ)',
     subtitle: 'จำลองการเตือนทันทีเมื่อมีสายแปลกโทรเข้า',
@@ -144,6 +154,37 @@ PausePromptResult evaluateSocialPausePrompt({
       cats.add(cat.key);
     }
   }
+  // URL / SMS Phishing Link heuristics (smishing)
+  final hasUrl = RegExp(
+    r'(https?://\S+|www\.\S+|\b[a-zA-Z0-9-]+\.(?:xyz|top|vip|cc|icu|site|online|click|shop|info|ly|gd|to|me)/\S*)',
+    caseSensitive: false,
+  ).hasMatch(trimmed);
+  if (hasUrl) {
+    var linkScore = 20;
+    if (RegExp(
+      r'\b(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|rb\.gy|shorturl\.at|is\.gd|rebrand\.ly|lin\.ee|line\.me/ti)\b',
+      caseSensitive: false,
+    ).hasMatch(trimmed)) {
+      linkScore += 20;
+      if (!words.contains('ลิงก์ย่อซ่อนปลายทาง')) words.add('ลิงก์ย่อซ่อนปลายทาง');
+    }
+    if (RegExp(
+      r'(\.apk\b|\.(xyz|top|vip|cc|icu|click|loan|work)(?:/|\b)|https?://\d{1,3}(?:\.\d{1,3}){3})',
+      caseSensitive: false,
+    ).hasMatch(trimmed)) {
+      linkScore += 30;
+      if (!words.contains('ลิงก์โดเมนเสี่ยง/ไฟล์ .apk')) {
+        words.add('ลิงก์โดเมนเสี่ยง/ไฟล์ .apk');
+      }
+    }
+    if (sourceLabel.toLowerCase().contains('sms') || cats.contains('smishing')) {
+      linkScore += 20;
+      if (!words.contains('SMS แนบลิงก์')) words.add('SMS แนบลิงก์');
+    }
+    score += linkScore;
+    if (!cats.contains('smishing')) cats.add('smishing');
+  }
+
   if (score > 100) score = 100;
 
   if (score >= 15) {
@@ -225,6 +266,7 @@ PausePromptResult evaluateIncomingCallPrompt({
 }
 
 GuardianScenario _pickScenario(List<String> categories) {
+  if (categories.contains('smishing')) return GuardianScenario.smsPhishing;
   if (categories.contains('romance')) return GuardianScenario.romanceAi;
   if (categories.contains('merchant') || categories.contains('job')) {
     return GuardianScenario.merchantOrJob;
@@ -235,6 +277,15 @@ GuardianScenario _pickScenario(List<String> categories) {
 
 (List<String>, String) _questionsFor(GuardianScenario scenario) {
   switch (scenario) {
+    case GuardianScenario.smsPhishing:
+      return (
+        const [
+          'ห้ามกดลิงก์! ธนาคาร หน่วยงานรัฐ การไฟฟ้า และขนส่งจริงไม่มีนโยบายส่ง SMS แนบลิงก์ให้กด',
+          'ข้อความนี้เร่งให้ยืนยันตัวตน จ่ายบิลค้าง รับเงินคืน หรือโหลดไฟล์ .apk ใช่ไหม?',
+          'ลองเปิดแอปทางการของธนาคาร/หน่วยงานนั้นเอง แทนการกดลิงก์ใน SMS นี้ได้ไหม?',
+        ],
+        'ห้ามคลิกลิงก์ใน SMS เด็ดขาด! แจ้งบล็อกผ่านค่ายมือถือ (*1185#), แอป DE-fence หรือโทร AOC 1441',
+      );
     case GuardianScenario.romanceAi:
       return (
         const [

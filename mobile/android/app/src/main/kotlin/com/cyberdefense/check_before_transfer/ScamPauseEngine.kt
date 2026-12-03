@@ -99,6 +99,27 @@ object ScamPauseEngine {
                 "OpenChat", "โอเพนแชท", "ค่าปลดล็อกบัญชี",
             ),
         ),
+        LexiconGroup(
+            key = "smishing",
+            weight = 22,
+            words = listOf(
+                "ค้างชำระค่าไฟ", "ค้างค่าไฟ", "ค้างค่าน้ำ", "ค่าทางด่วน", "M-Flow",
+                "พัสดุตีกลับ", "พัสดุตกค้าง", "รับสิทธิ์เงินคืน", "เงินช่วยเหลือ",
+                "บัญชีถูกระงับ", "ยืนยันตัวตนด่วน", "อัปเดตข้อมูล", "คะแนนกำลังหมดอายุ",
+                "สินเชื่ออนุมัติ", "วงเงินอนุมัติ", "คลิกลิงก์", "กดลิงก์",
+                "ดาวน์โหลดแอป", "ติดตั้งแอป", ".apk",
+            ),
+        ),
+    )
+
+    private val urlRegex = Regex(
+        """(?i)(https?://\S+|www\.\S+|\b[a-z0-9-]+\.(?:xyz|top|vip|cc|icu|site|online|click|shop|info|ly|gd|to|me)/\S*)""",
+    )
+    private val shortenerRegex = Regex(
+        """(?i)\b(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|rb\.gy|shorturl\.at|is\.gd|rebrand\.ly|lin\.ee|line\.me/ti)\b""",
+    )
+    private val riskyTldOrApkRegex = Regex(
+        """(?i)(\.apk\b|\.(xyz|top|vip|cc|icu|click|loan|work)(?:/|\b)|https?://\d{1,3}(?:\.\d{1,3}){3})""",
     )
 
     fun tierFor(score: Int): String = when {
@@ -149,6 +170,29 @@ object ScamPauseEngine {
                 categoriesHit.add(group.key)
             }
         }
+
+        // URL / SMS Phishing Link heuristics (smishing)
+        val hasUrl = urlRegex.containsMatchIn(trimmed)
+        if (hasUrl) {
+            var linkScore = 20
+            if (shortenerRegex.containsMatchIn(trimmed)) {
+                linkScore += 20
+                if (!wordsHit.contains("ลิงก์ย่อซ่อนปลายทาง")) wordsHit.add("ลิงก์ย่อซ่อนปลายทาง")
+            }
+            if (riskyTldOrApkRegex.containsMatchIn(trimmed)) {
+                linkScore += 30
+                if (!wordsHit.contains("ลิงก์โดเมนเสี่ยง/ไฟล์ .apk")) wordsHit.add("ลิงก์โดเมนเสี่ยง/ไฟล์ .apk")
+            }
+            if (sourceLabel.startsWith("SMS", ignoreCase = true) || categoriesHit.contains("smishing")) {
+                linkScore += 20
+                if (!wordsHit.contains("SMS แนบลิงก์")) wordsHit.add("SMS แนบลิงก์")
+            }
+            score += linkScore
+            if (!categoriesHit.contains("smishing")) {
+                categoriesHit.add("smishing")
+            }
+        }
+
         if (score > 100) score = 100
 
         if (score >= 15) {
@@ -230,6 +274,7 @@ object ScamPauseEngine {
     }
 
     private fun pickScenario(categories: List<String>): String {
+        if (categories.contains("smishing")) return "sms_phishing"
         if (categories.contains("romance")) return "romance_ai"
         if (categories.contains("merchant") || categories.contains("job")) return "merchant_or_job"
         if (categories.contains("crypto")) return "crypto_invest"
@@ -237,6 +282,14 @@ object ScamPauseEngine {
     }
 
     private fun questionsForScenario(scenario: String): Pair<List<String>, String> = when (scenario) {
+        "sms_phishing" -> Pair(
+            listOf(
+                "ห้ามกดลิงก์! ธนาคาร หน่วยงานรัฐ การไฟฟ้า และขนส่งจริงไม่มีนโยบายส่ง SMS แนบลิงก์ให้กด",
+                "ข้อความนี้เร่งให้ยืนยันตัวตน จ่ายบิลค้าง รับเงินคืน หรือโหลดไฟล์ .apk ใช่ไหม?",
+                "ลองเปิดแอปทางการของธนาคาร/หน่วยงานนั้นเอง แทนการกดลิงก์ใน SMS นี้ได้ไหม?",
+            ),
+            "ห้ามคลิกลิงก์ใน SMS เด็ดขาด! แจ้งบล็อกผ่านค่ายมือถือ (*1185#), แอป DE-fence หรือโทร AOC 1441",
+        )
         "romance_ai" -> Pair(
             listOf(
                 "คุณเคยเจอตัวจริงหรือวิดีโอคอลแบบเป็นธรรมชาติกับคนนี้หรือยัง? (รูปโปรไฟล์อาจสร้างจาก AI)",
