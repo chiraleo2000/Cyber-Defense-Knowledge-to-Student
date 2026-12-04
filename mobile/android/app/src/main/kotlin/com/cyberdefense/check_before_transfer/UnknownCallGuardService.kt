@@ -39,6 +39,7 @@ class UnknownCallGuardService : CallScreeningService() {
         val assessment = ScamPauseEngine.analyzeIncomingCall(
             isKnownContact = isKnown,
             isHiddenOrPrivate = isHidden,
+            phoneNumber = phoneNumber,
         )
         if (!assessment.shouldAlert) return
 

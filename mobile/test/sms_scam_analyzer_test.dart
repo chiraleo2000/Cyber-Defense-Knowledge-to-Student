@@ -5,46 +5,79 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  group('SMS AI scam analyzer', () {
-    test('flags utility/M-Flow shortened-link SMS as danger', () {
+  group('3-Factor Rule-Based SMS & Cyberattack Analyzer', () {
+    test('Factor 1: flags +697 NBTC VoIP prefix + Factor 2 shortener + Factor 3 wording',
+        () {
       final res = analyzeSmsMessage(
-        sender: '0981234567',
+        sender: '+6970981234',
         body:
-            'แจ้งเตือนค้างชำระค่าไฟและค่าทางด่วน M-Flow กรุณาคลิกลิงก์ยืนยันตัวตนด่วน https://bit.ly/pay-elec-th',
+            'แจ้งเตือนค้างชำระค่าไฟ กฟน. และค่าทางด่วน M-Flow กรุณาคลิกลิงก์ยืนยันตัวตนด่วน https://bit.ly/pay-elec-th',
       );
-      expect(res.level, SmsRiskLevel.danger);
-      expect(res.score, greaterThanOrEqualTo(60));
-      expect(res.extractedLinks, contains('https://bit.ly/pay-elec-th'));
-      expect(res.redFlags, isNotEmpty);
-      expect(res.reflectionQuestions.length, 3);
-    });
-
-    test('flags .apk IP-address download link as high danger', () {
-      final res = analyzeSmsMessage(
-        sender: '+66899990000',
-        body:
-            'บัญชีถูกระงับชั่วคราว กรุณาดาวน์โหลดแอป http://198.51.100.24/bank-verify.apk',
-      );
+      expect(res.senderType, SenderType.nbtcVoipScamPrefix);
+      expect(res.phoneScore, 35);
+      expect(res.linkScore, greaterThanOrEqualTo(35));
+      expect(res.wordScore, greaterThanOrEqualTo(20));
       expect(res.level, SmsRiskLevel.danger);
       expect(res.score, greaterThanOrEqualTo(80));
+      expect(res.extractedLinks, contains('https://bit.ly/pay-elec-th'));
+    });
+
+    test('Factor 2: flags brand-lookalike domain + .apk malware payload + Fake Base Station',
+        () {
+      final res = analyzeSmsMessage(
+        sender: 'KBANK-ALERT',
+        body:
+            'บัญชีถูกล็อกชั่วคราว กรุณาดาวน์โหลดแอปยืนยันตัวตนที่ http://kbank-verify-th.xyz/app-security.apk',
+      );
+      expect(res.senderType, SenderType.alphanumericBrand);
+      expect(res.phoneScore, 20);
+      expect(res.linkScore, 45);
+      expect(res.level, SmsRiskLevel.danger);
+      expect(res.linkFlags.any((f) => f.contains('.apk')), isTrue);
+      expect(res.linkFlags.any((f) => f.contains('Lookalike')), isTrue);
+    });
+
+    test('Factor 2: flags Punycode xn-- and @ host-masking phishing URLs', () {
+      final res = analyzeSmsMessage(
+        sender: 'THPOST',
+        body: 'พัสดุตีกลับ ตรวจสอบที่ https://thaipost@xn--p3e-test.vip/claim',
+      );
+      expect(res.linkScore, 45);
+      expect(res.linkFlags.any((f) => f.contains('Punycode')), isTrue);
+    });
+
+    test('Factor 1 & 3: flags embedded callback mobile + AnyDesk/Accessibility cyberattack',
+        () {
+      final res = analyzeSmsMessage(
+        sender: '0987654321',
+        body:
+            'เจ้าหน้าที่ธนาคารแจ้งบัญชีมีปัญหา ให้ติดตั้ง AnyDesk แชร์หน้าจอ อนุญาตการเข้าถึง Accessibility และเตรียม PIN 6 หลัก กับรหัส OTP โทรกลับ 089-111-2222',
+      );
+      expect(res.senderType, SenderType.thaiMobile);
+      expect(res.phoneScore, 35);
+      expect(res.extractedPhones, contains('089-111-2222'));
+      expect(res.detectedCategories, contains('cyberattack'));
+      expect(res.level, SmsRiskLevel.danger);
       expect(
-        res.extractedLinks,
-        contains('http://198.51.100.24/bank-verify.apk'),
+        res.reflectionQuestions.any((q) => q.contains('AnyDesk')),
+        isTrue,
       );
     });
 
-    test('keeps normal personal SMS without links safe', () {
+    test('keeps normal personal SMS without links or scam words safe', () {
       final res = analyzeSmsMessage(
         sender: '0812345678',
         body: 'ถึงบ้านแล้วนะ เดี๋ยวเย็นนี้เจอกันที่ร้านอาหารเดิม 6 โมงเย็น',
       );
       expect(res.level, SmsRiskLevel.safe);
       expect(res.score, lessThan(30));
+      expect(res.linkScore, 0);
+      expect(res.wordScore, 0);
       expect(res.extractedLinks, isEmpty);
     });
   });
 
-  testWidgets('SmsAiScreen analyzes sample SMS and runs offline AI explanation',
+  testWidgets('SmsAiScreen renders 3-Factor Rule Breakdown and offline AI explanation',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
 
@@ -55,16 +88,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('AI ตรวจ SMS มิจฉาชีพ'), findsOneWidget);
+    expect(find.textContaining('Rule-Based'), findsWidgets);
 
-    // Tap first sample chip (M-Flow + bit.ly)
+    // Tap first sample chip (+697 + M-Flow + bit.ly)
     await tester.tap(find.text(kSmsSamples.first.label));
     await tester.pumpAndSettle();
 
     final mainScrollable = find.byType(Scrollable).first;
-    final dangerBadge = find.textContaining('อันตราย / เสี่ยงสูง');
-    await tester.scrollUntilVisible(dangerBadge, 200, scrollable: mainScrollable);
-    expect(dangerBadge, findsOneWidget);
+    final breakdownTitle = find.text('คะแนนแยกตาม 3 ปัจจัยหลัก (Rule-Based Breakdown)');
+    await tester.scrollUntilVisible(breakdownTitle, 200, scrollable: mainScrollable);
+    expect(breakdownTitle, findsOneWidget);
+    expect(find.textContaining('1. เบอร์โทร / ผู้ส่ง'), findsOneWidget);
+    expect(find.textContaining('2. ลิงก์ / โดเมนปลอม'), findsOneWidget);
+    expect(find.textContaining('3. การใช้คำ / กลลวง'), findsOneWidget);
     expect(find.text('https://bit.ly/pay-elec-th'), findsOneWidget);
 
     // Tap AI deep analysis button
@@ -75,9 +111,9 @@ void main() {
     await tester.tap(aiBtn);
     await tester.pumpAndSettle();
 
-    final aiHeader = find.text('คำอธิบายจากผู้ช่วย AI:');
+    final aiHeader = find.text('คำอธิบายเพิ่มเติมจากผู้ช่วย AI:');
     await tester.scrollUntilVisible(aiHeader, 200, scrollable: mainScrollable);
     expect(aiHeader, findsOneWidget);
-    expect(find.textContaining('Smishing'), findsWidgets);
+    expect(find.textContaining('+697'), findsWidgets);
   });
 }

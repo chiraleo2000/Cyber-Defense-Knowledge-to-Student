@@ -1,285 +1,150 @@
-# เช็คก่อนโอน — หยุด ถาม ตรวจ ก่อนทำธุรกรรมกับคนแปลกหน้า
+# เช็คก่อนโอน (Check Before Transfer) — หยุด ถาม ตรวจ ก่อนโอนหรือกดลิงก์
 
-โปรเจกต์นี้เป็นเกราะความรู้สำหรับนักศึกษา ผู้ปกครอง และคนรอบตัว **ก่อนโอนเงิน ส่งรหัส หรือทำตามคำสั่งของคนที่อ้างตัวเป็นเจ้าหน้าที่** ไม่ว่าจะมาทางโทรศัพท์, LINE, Telegram, วิดีโอคอล หรือนัดรับเงินสด
+**ภาษา:** [🇹🇭 ภาษาไทย](#ภาษาไทย) | [🇬🇧 English](#english)
 
-แกนของโปรเจกต์ไม่ใช่การท่องจำมุกเก่า แต่เป็นเครื่องมือให้ **ตั้งคำถามกับตัวเองตอนกำลังตกใจ** แล้วค่อยตัดสินใจ คนฉลาดก็ยังถูกหลอกได้ เมื่อความกลัวดึงสมาธิไปที่ “คดี” จนไม่เหลือที่ว่างสำหรับเช็กข้อเท็จจริง
+[![Web Pages](https://img.shields.io/badge/Live%20Web-GitHub%20Pages-1D4ED8)](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/)
+[![Android APK](https://img.shields.io/badge/Android-Rule--Based%20Guard%20%2B%20APK-1F7A4C)](.github/workflows/build-android.yml)
+[![Tests](https://img.shields.io/badge/Flutter%20%26%20Site%20Tests-Passing-1F7A4C)](#สถานะโปรเจกต์ปัจจุบัน--project-status)
 
-เว็บไซต์เผยแพร่แล้วที่: https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/
-
-เครื่องมือนี้เป็น **ตัวช่วยตัดสินใจ** ไม่ใช่คำวินิจฉัยทางกฎหมายหรือการเงิน หากกำลังถูกหลอกอยู่ ให้วางสายแล้วโทร **AOC 1441** (ตลอด 24 ชม.) หรือ **191**
+> **คำเตือนสำคัญ:** เครื่องมือนี้เป็น **ตัวช่วยตัดสินใจเชิงป้องกันและกระตุ้นให้ตั้งคำถามกับตัวเอง** ไม่ใช่คำวินิจฉัยทางกฎหมายหรือการเงิน หากกำลังถูกข่มขู่หรือสงสัยว่ากำลังโดนหลอก ให้วางสายทันทีแล้วโทร **AOC 1441** (ตลอด 24 ชม.) หรือ **191**
 
 ---
 
-## สถานะโปรเจกต์
+<a id="ภาษาไทย"></a>
+## 🇹🇭 ภาษาไทย — ภาพรวมโปรเจกต์
 
-| ส่วน | สถานะ | ใช้อย่างไร |
+**เช็คก่อนโอน** คือชุดเครื่องมือและองค์ความรู้ป้องกันภัยไซเบอร์สำหรับ **นักศึกษา ผู้ปกครอง ประชาชนทั่วไป และสถาบันการศึกษา** เพื่อหยุดยั้งความสูญเสีย **ก่อนโอนเงิน ส่งรหัส OTP กดลิงก์ SMS หรือเปิดตู้เซฟตามคำสั่งคนแปลกหน้า**
+
+แกนหลักของระบบไม่ใช่แค่การอ่านบทความตอนใจเย็น แต่คือการสร้าง **"เกราะขัดจังหวะในจังหวะตกใจ" (Cognitive Tunnel Breaker)** ทั้งบนเว็บไซต์ เว็บแอป และแอป Android ที่เด้งแจ้งเตือนพร้อม Pop-up ตั้งคำถาม 3 ข้อทันทีเมื่อรับสายเบอร์แปลก หรือได้รับข้อความโซเชียล/SMS ที่มีสัญญาณอันตราย
+
+🌐 **เว็บไซต์เผยแพร่จริง:** https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/  
+📱 **เว็บแอปประเมินความเสี่ยง:** https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/webapp/
+
+---
+
+### สถานะโปรเจกต์ปัจจุบัน / Project Status
+
+| ส่วนประกอบ | โฟลเดอร์ / ไฟล์ | สถานะปัจจุบัน (4 ธ.ค. 2569) | การทดสอบและใช้งาน |
+|---|---|---|---|
+| **เว็บไซต์ความรู้ & PWA** | `docs/` | ✅ **พร้อมใช้งานบน GitHub Pages** (14 หน้า, PDF 14 ไฟล์, โปสเตอร์ 5 ภาพ, อ่านออฟไลน์) | ผ่าน `tools/test_site.py` (45/45 PASS) |
+| **เว็บแอปประเมินความเสี่ยง** | `webapp-source/` → `docs/webapp/` | ✅ **พร้อมใช้งานบนเว็บ** (แบบประเมิน, สแกนข้อความ 12 หมวด, ตรวจวิดีโอ/ภาพ EXIF, Romance/ลงทุน, ถอดเสียง Whisper, SOS) | ซิงก์กฎกับ `shared/scam-rules.json` |
+| **ผู้ช่วย AI (Pathumma)** | `worker/` | ⚙️ **โครงสร้างพร้อม** (ต้อง deploy Cloudflare Worker + API Key; ถ้ายังไม่ตั้งจะใช้โหมดกฎออฟไลน์) | ดู [`AGENT-SETUP.md`](AGENT-SETUP.md) |
+| **แอป Android/Flutter** | `mobile/` | ✅ **คอมไพล์เป็น APK และรันทดสอบบน Android Emulator จริงแล้ว** (ยังไม่ลง Play Store) | ผ่าน `flutter test`, `flutter build apk --debug` & `Pixel_API_36` |
+| **ตรวจ SMS มิจฉาชีพ (Rule-Based 3 ปัจจัย)** | `mobile/lib/core/sms_scam_analyzer.dart` | ✅ **พร้อมใช้งานบนแอป** วิเคราะห์ 3 ปัจจัยหลัก: **เบอร์โทร/ผู้ส่ง + ลิงก์/ไฟล์อันตราย + การใช้คำ 12 หมวด** บนเครื่อง 100% | ครอบคลุม `+697/+698`, Fake Base Station, `.apk`, Lookalike Domain |
+| **ผู้พิทักษ์แจ้งเตือนคนแปลกหน้า (Android Guard)** | `mobile/android/.../` | ✅ **ใช้งานจริงบน Android (opt-in)** อ่านแจ้งเตือนแชทโซเชียล/SMS + ดักสายเบอร์แปลก + Heads-Up Notification + Floating Pop-up ตั้งคำถาม (ไม่ตัดสายอัตโนมัติ) | ทดสอบรับ SMS & สายโทรจริงบน Android 16 (API 36) แล้ว |
+| **ถอดเสียงสายโทรแบบสด (Live Call Audio STT)** | อนาคต (Phase ถัดไป) | 🚧 **ยังไม่เปิดใช้จริง** (ติดข้อจำกัด OS ด้านการดักเสียงสายโทร; ใช้แท็บถอดเสียงผ่านไมโครโฟนแทนได้) | ดู [`DEVELOPER-GUIDE.md`](DEVELOPER-GUIDE.md) |
+
+---
+
+### ขอบเขตมุกหลอกลวง ฟิชชิ่ง และภัยไซเบอร์ที่ตรวจจับได้ (12 หมวดกฎ + 3 ปัจจัย)
+
+| ประเภทภัย / Attack Vector | ตัวอย่างกลโกงที่ครอบคลุม | ปัจจัยที่ตรวจจับ |
 |---|---|---|
-| เว็บไซต์ข้อมูล (`docs/`) | พร้อมใช้บนเว็บ | 14 หน้าในเมนู: **ข่าวล่าสุดและบทวิเคราะห์ (ต้น พ.ย. 2569)**, คดีจริง, สคริปต์มิจฉาชีพ, หลัก 4 ไม่, คู่มือ, นโยบาย, **ใช้บนมือถือ**, ดาวน์โหลด PDF/โปสเตอร์ |
-| โหมดมือถือ / PWA | พร้อมใช้บนเว็บ | ติดตั้งลงหน้าจอโฮม, อ่านออฟไลน์, แถบปุ่มโทร 1441/191 ด้านล่าง, ตารางแบบการ์ด, สารบัญย่อ, ปุ่มแชร์ (ดูหน้า [ใช้บนมือถือ](docs/content/ใช้บนมือถือ.md)) |
-| เว็บแอปประเมินความเสี่ยง (`/webapp/`) | พร้อมใช้บนเว็บ | แบบประเมินสถานการณ์, ตรวจวิดีโอคอล, สแกนข้อความ, ตรวจภาพ, Romance/ลงทุน, ถอดเสียง, ขั้นตอนขอความช่วยเหลือ |
-| ผู้ช่วย AI (Pathumma ผ่าน Cloudflare Worker) | ใช้ได้เมื่อ deploy | ถ้ายังไม่ deploy แชทจะตอบด้วยกฎคำสำคัญแบบออฟไลน์ |
-| แอป Flutter “เช็คก่อนโอน” (`mobile/`) | Phase 1 + Android Guard อยู่ในรีโป | ยังไม่ลงสโตร์ และไม่ได้มาแทนเว็บ รันเองเมื่อมี Flutter SDK: `cd mobile` แล้ว `flutter pub get`, `flutter test --concurrency=1`, `flutter run` — ถ้า `flutter` ไม่อยู่ใน PATH บนเครื่องนี้ ใช้ SDK ที่ `D:\flutter` |
-| ผู้พิทักษ์แจ้งเตือนคนแปลกหน้า (Android Guard) | มีโค้ด Native Android + UI ใน `mobile/` | แบบ opt-in บนเครื่อง 100%: เตือนเมื่อคุยแชทโซเชียลมีเดียเข้าข่ายเสี่ยง หรือรับสายเบอร์แปลกหน้า พร้อม Pop-up ตั้งคำถามก่อนทำต่อ (ไม่ตัดสายอัตโนมัติ, ยังไม่ถอดเสียงสายโทรสด) — ดู [แผนพัฒนาต่อ](docs/content/แผนพัฒนาต่อ.md) |
-| LINE OA | ยังเป็นแนวคิด | ดูหน้าแผนพัฒนาต่อ — อย่าเข้าใจว่ามีช่องทางนี้ให้ใช้แล้ว |
-
-รายละเอียดสิ่งที่มีจริงกับแผนอนาคตแยกไว้ที่ `docs/content/แผนพัฒนาต่อ.md` เพื่อไม่ให้ปนกัน
-
----
-
-## ใครควรเปิดอะไร
-
-- **กำลังคุยสายหรือแชทอยู่ และเริ่มไม่แน่ใจ** — วางสายหรือหยุดพิมพ์ก่อน แล้วเปิด [เว็บแอป](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/webapp/) ทำแบบประเมินหน้าแรก
-- **นักศึกษา** — อ่าน [รู้ทันสคริปต์มิจฉาชีพ](docs/content/รู้ทันสคริปต์มิจฉาชีพ.md) ก่อนเกิดเหตุ และ [ถูกหลอกแล้วทำอย่างไร](docs/content/ถูกหลอกแล้วทำอย่างไร.md) ถ้าโอนไปแล้ว
-- **ผู้ปกครอง** — ถ้าลูกขอเงินก้อนเรื่องทุนการศึกษา กะทันหันส่งภาพเหมือนถูกทำร้าย หรือหายจากที่พัก ให้ **โทรหานักศึกษาโดยตรงด้วยเบอร์ที่ครอบครัวมีอยู่เดิม** และเช็กกับอาจารย์ที่ปรึกษาของมหาวิทยาลัยก่อนโอน อย่าคุยต่อในห้องแชทที่อีกฝ่ายเปิดให้
-- **อาจารย์ / เจ้าหน้าที่มหาวิทยาลัย** — ใช้ [คู่มือรับมือ](docs/content/คู่มือรับมือ.md) และ [ข้อเสนอแนะเชิงนโยบาย](docs/content/ข้อเสนอแนะเชิงนโยบาย.md) โปสเตอร์อยู่ที่หน้าดาวน์โหลด
+| **1. แก๊งคอลเซ็นเตอร์ / หลอกงัดตู้เซฟ** | อ้างค่ายมือถือ/ตำรวจ/DSI/ปปง./สภ.พิจิตร ขู่ฟอกเงิน บังคับวิดีโอคอลค้าง 4 วัน สอนงัดตู้เซฟ/จำนำทอง | คำศัพท์ `authority`, `threat`, `control`, `handoff` + สายเบอร์แปลก/`+697` |
+| **2. SMS มิจฉาชีพ (Smishing & Fake Base Station)** | ค้างค่าไฟ กฟน./กฟภ./M-Flow, พัสดุตีกลับ, คืนภาษี, บัญชีถูกระงับ, ปลอม Sender ID ธนาคาร | ปัจจัยเบอร์ (`+697`, มือถือ, FBS) + ปัจจัยลิงก์ (`bit.ly`, `.xyz`, IP) + คำ `smishing` |
+| **3. โจมตีไซเบอร์ / รีโมท / มัลแวร์ดูดเงิน** | หลอกโหลด `.apk`, สั่งติดตั้ง AnyDesk / TeamViewer / RustDesk, เปิดสิทธิ์ Accessibility, แชร์หน้าจอ, ขอ PIN/CVV/OTP | ตรวจนามสกุล `.apk`/`.exe`/`.zip`, โดเมนปลอม `xn--` + หมวด `cyberattack` |
+| **4. ฟิชชิ่งเลียนแบบแบรนด์ (Lookalike & Typosquatting)** | เว็บปลอมใส่ชื่อ `kbank`, `scb`, `krungthai`, `truemoney`, `thaipost`, `mflow` บนโดเมนเถื่อน | ตรวจ host เทียบรายชื่อโดเมนทางการ (`.go.th`, `.or.th`, เว็บธนาคารจริง) |
+| **5. Romance Scam & แฟนทิพย์ AI** | โปรไฟล์ AI จีบผ่าน FB/WhatsApp/LINE นัดเจอสนามบินแล้วอ้างติดด่าน ตม., ค่าภาษีพัสดุกล่องผี | หมวด `romance` + AI วิเคราะห์แชท + ป๊อปอัปกระตุ้นคำถาม |
+| **6. กลโกง OpenChat "บัตรร้านค้า" & งานเสริม** | ชวนเข้า OpenChat เปิดบัญชีร้านค้า/สร้างเครดิต, กดไลก์/แพ็กของ โอนเงินสำรองเพื่อปลดล็อกระบบ | หมวด `merchant`, `job` + คำแนะนำ "โอนก่อนทำงาน = สแกม 100%" |
+| **7. หลอกลงทุน & คริปโต (Pig Butchering)** | การันตีกำไรคงที่/คริปโต บังคับโอนเพิ่มเพื่อปลดล็อกการถอน | หมวด `crypto` + แบบประเมิน ก.ล.ต. |
+| **8. ลักพาตัวเสมือนจริง / แบล็กเมล์ (Sextortion)** | ยึด LINE สั่งถ่ายภาพทำร้ายตัวเองขอเงินทุนจากพ่อแม่, ขู่ปล่อยคลิปลับประจาน | หมวด `threat`, `control`, `money` + หน้าช่วยเหลือฉุกเฉิน |
+| **9. หลอกโอนบัญชีคู่ค้า / ปลอมผู้บริหาร (BEC / CEO Fraud)** | สั่งฝ่ายบัญชีโอนด่วนเป็นความลับ, เปลี่ยนเลขบัญชีคู่ค้า, สแกน QR รับเงินรางวัล | หมวด `bec_phishing` |
 
 ---
 
-## ใช้ยังไงเพื่อไม่ให้โดนหลอก
+### ภาพหน้าจอการทำงานจริง (WebApp & Android Prototype)
 
-### กฎก่อนทำธุรกรรม ทุกช่องทาง
+#### แอป Android (`mobile/` ทดสอบจริงบน Pixel API 36 / Android 16)
 
-จำคู่กับหลัก **4 ไม่** ของหน่วยงานรัฐ (ไม่กดลิงก์ / ไม่เชื่อ / ไม่รีบ / ไม่โอน) แล้วเติมอีก 3 ข้อที่ใช้กับมุกล่าสุด:
-
-1. **ไม่บอกรหัส** — OTP, รหัสยืนยัน LINE, รหัสธนาคาร ไม่มีหน่วยงานจริงขอทางโทรศัพท์หรือแชท
-2. **ไม่ย้ายไปแอปที่เขาชี้** — ห้อง Telegram ชื่อ “ห้องสอบสวน”, LINE ส่วนตัว, วิดีโอคอลค้างไว้ ไม่ใช่ช่องสอบสวนของรัฐ
-3. **ไม่ย้ายที่พักหรือเปลี่ยนเบอร์ตามคำสั่งคนแปลกหน้า** — การถูกตัดขาดจากครอบครัวคือเป้าหมายของขบวนการ ไม่ใช่ขั้นตอนคดี
-
-ไม่มีหน่วยงานใดให้โอนเงินเพื่อ “พิสูจน์ความบริสุทธิ์” หรือโอนเข้า “บัญชีตรวจสอบ” แล้วจะคืนให้
-
-### คำถามบังคับ 6 ข้อ (ใช้ตอนตกใจ)
-
-ถามตัวเอง หรือส่งให้เพื่อน/รูมเมทถามให้ ก่อนโอน ส่งรหัส ย้ายห้อง หรือเปลี่ยนซิม **ถ้าข้อใดข้อหนึ่งเป็น “ใช่” ให้หยุด**
-
-1. มีคนเร่งเรื่องคดี เงิน หรือความลับ ทั้งที่คุณไม่ได้เป็นฝ่ายเริ่มติดต่อหรือไม่
-2. ถูกสั่งห้ามบอกพ่อแม่ เพื่อน อาจารย์ หรือห้ามวางสายหรือไม่
-3. ให้คุยต่อทาง LINE, Telegram หรือวิดีโอส่วนตัว แทนหนังสือ/เบอร์กลางของหน่วยงานหรือไม่
-4. มีคำว่าพิสูจน์ความบริสุทธิ์, บัญชีตรวจสอบ, ทุนการศึกษา, ค่าไถ่ หรือขอรหัสยืนยันหรือไม่
-5. ถูกสั่งให้ย้ายที่พัก เปลี่ยนเบอร์ หรือทำให้ครอบครัวเห็นว่าคุณกำลังถูกทำร้ายหรือไม่
-6. ตอนนี้กลัว นอนน้อย หรืออยู่คนเดียวหรือไม่ — ถ้างั้นยังไม่ตัดสินใจเรื่องเงิน
-
-ตอบ “ใช่” แล้วทำตามลำดับนี้เท่านั้น:
-
-```mermaid
-flowchart TD
-  contact[รับสายหรือข้อความเร่งคดีหรือเงิน]
-  qGate[ถาม 6 ข้อด้านบน]
-  hangUp[วางสายหรือหยุดแชท]
-  tools[เปิดเว็บแอปเช็คก่อนโอน]
-  verify[โทรกลับเบอร์ที่หาเองหรือ AOC 1441]
-  tell[เล่าให้คนไว้ใจหรืออาจารย์]
-  contact --> qGate
-  qGate -->|มีข้อที่เป็นใช่| hangUp
-  hangUp --> tools
-  tools --> verify
-  verify --> tell
-```
-
-อย่าโทรกลับเบอร์ที่ปลายสายบอก และอย่าค้นหาชื่อหน่วยงานแล้วกดเบอร์แรกจากโฆษณา ให้เปิดเว็บทางการของหน่วยงานนั้นเอง หรือโทร 1441
-
-### คำถามข้อไหน ไปเครื่องมือไหน
-
-| ถ้าสงสัยเรื่องนี้ | เปิดในเว็บแอป |
-|---|---|
-| ยังประกอบภาพรวมไม่ออก | แบบประเมินหน้าแรก — ตอบตามสิ่งที่เกิดจริง ระบบชี้เครื่องมือต่อให้ |
-| บทแชทมีคำว่าห้องสอบสวน, บัญชีตรวจสอบ, ทุน, ค่าไถ่, รหัส LINE | สแกนข้อความ (วางบทสนทนา ระบบไฮไลต์คำเสี่ยง) |
-| วิดีโอคอลอ้างตัวเป็นตำรวจ / เครื่องแบบ / ห้ามปิดกล้อง | ตรวจสอบวิดีโอคอล |
-| ได้ไฟล์ภาพเอกสารราชการหรือภาพขู่ | ตรวจสอบภาพ/เอกสาร |
-| มีไฟล์เสียงสายสนทนา | ถอดเสียง แล้วสแกนข้อความต่อ |
-| คนออนไลน์ที่ไม่เคยเจอตัวขอเงิน หรือชวนลงทุนผลตอบแทนสูง | Romance Scam / หลอกลงทุน |
-| รู้แล้วว่าต้องวางสาย แต่ไม่รู้จะทำอะไรต่อ | ขอความช่วยเหลือ |
-| อยากเล่าสถานการณ์เป็นประโยค | ผู้ช่วย AI (ถ้ายังไม่ต่อ Worker จะตอบจากกฎคำสำคัญ) |
-
-### หน้าตาในเว็บแอป
-
-เปิด [เว็บแอปเช็คก่อนโอน](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/webapp/) แล้วเลือกแท็บตามสิ่งที่กำลังเจอ ภาพด้านล่างเป็นหน้าจอจริงของเครื่องมือ คะแนนเป็นสัญญาณเตือนให้หยุด ไม่ใช่คำตัดสินว่าอีกฝ่ายผิด
-
-**แบบประเมินหน้าแรก** ตอบ “ใช่” เฉพาะข้อที่กำลังเกิดจริง เกจทางขวาบอกระดับความเสี่ยงและขั้นถัดไป เช่น วางสาย ห้ามโอน และบอกคนใกล้ตัว
-
-![แบบประเมินความเสี่ยง ปุ่มใช่ไม่ใช่ทางซ้าย และเกจคะแนน 72 ระดับเสี่ยงสูงทางขวา](docs/assets/readme/quiz.png)
-
-**สแกนข้อความ** วางบทแชทที่ได้มา ระบบไฮไลต์คำที่พบบ่อยในคดี เช่น ห้องสอบสวน, บัญชีกลาง, พิสูจน์ความบริสุทธิ์, รหัสยืนยัน แล้วสรุปเป็นคะแนน
-
-![หน้าสแกนข้อความที่ไฮไลต์คำเสี่ยงในบทสนทนา พร้อมเกจคะแนน 80](docs/assets/readme/scan.png)
-
-**ตรวจสอบวิดีโอคอล** ติ๊กสิ่งที่เห็นในสาย รายการที่เข้าข่ายจะขึ้นสีแดง เช่น ไม่มีเลขคดีให้โทรกลับ หรือถูกห้ามวางสาย
-
-![รายการตรวจวิดีโอคอลที่มีข้ออันตรายถูกติ๊กไว้](docs/assets/readme/video.png)
-
-**ขอความช่วยเหลือ** เมื่อรู้แล้วว่าต้องหยุด หน้านี้เรียงสิ่งที่ทำได้ทันที เริ่มจากวางสาย ปรึกษาคนใกล้ตัว และโทรกลับช่องทางที่หาเอง
-
-![หน้าขอความช่วยเหลือ ขั้นตอนวางสาย ปรึกษาคนใกล้ตัว และตรวจสอบผ่านช่องทางทางการ](docs/assets/readme/help.png)
-
-หน้ารายละเอียดบนเว็บที่ควรอ่านคู่กัน: [รู้ทันสคริปต์มิจฉาชีพ + ดึงสติก่อนโอน](docs/content/รู้ทันสคริปต์มิจฉาชีพ.md) (จำสั้น ๆ ว่า **หยุด–หายใจ–ตรวจ–เล่า**) และ [สถิติและคดีจริงในไทย](docs/content/คดีจริงในไทย.md)
-
-### มุกที่ต้องรู้จากข่าว พ.ย. 2569
-
-สรุปจากข่าว ไม่ใช่คำแนะนำให้ทำตาม อัปเดตสถิติและคดีถึงต้น พ.ย. 2569 อยู่ที่ [ข่าวล่าสุดและบทวิเคราะห์](docs/content/ข่าวล่าสุดและบทวิเคราะห์.md) — งานเสริมออนไลน์ “โอนก่อน = สแกม”, คริปโตครองมูลค่าเสียหายปลาย ต.ค., และเคสส่งเงินสดเชียงราย/ดินแดง
-
-เคสปทุมวัน (17 ต.ค. 2569) ยังเป็นตัวอย่างชัดของ Telegram “ห้องสอบสวน” + ยึด LINE แหล่งข่าว: [Thai PBS](https://www.thaipbs.or.th/news/content/571218), [คลิปข่าว](https://www.youtube.com/watch?v=m4hGue0EZdM)
-
-ลำดับที่ครอบครัวและนักศึกษาน่าจะเจอ:
-
-1. โทรอ้างค่ายมือถือ ว่ามีคนนำเลขบัตรประชาชนไปเปิดเบอร์แล้วใช้หลอกลวง/ฟอกเงิน — **การทราบเลข 13 หลักไม่ทำให้สายนั้นเป็นของจริง**
-2. โอนสายให้คนที่อ้างว่าเป็นตำรวจต่างจังหวัด แล้วสั่งให้เข้า Telegram ในห้องชื่อ “ห้องสอบสวน”
-3. ข่มขู่ให้โอนเงินเพื่อตรวจเส้นทางเงิน (คดีนี้ผู้เสียหายโอนไปแล้ว 36,000 บาท)
-4. สั่งย้ายออกจากที่พักไปห้องรายวัน ปิดเบอร์เดิม เปิดเบอร์ใหม่ เพื่อไม่ให้ครอบครัวติดต่อได้
-5. หลอกเอา **รหัสยืนยัน LINE** แล้วใช้บัญชีนั้นติดต่อคนในครอบครัว
-6. เมื่อเหยื่อไม่มีเงินเหลือ จึงสั่งให้บอกที่บ้านว่าได้ทุนเรียนต่อ ต้องใช้เงินประมาณ 200,000–300,000 บาท และให้สร้างภาพเหมือนถูกทำร้ายหรือถูกกักขังเพื่อกดดันผู้ปกครอง
-
-สิ่งที่ทำให้เคสนี้จบก่อนความเสียหายบานคือผู้ปกครอง **ไม่เชื่อเรื่องทุน** แล้วเช็กกับอาจารย์ของมหาวิทยาลัย จึงรู้ว่าไม่มีทุนดังกล่าว และแจ้งตำรวจ ขณะเข้าช่วย นักศึกษายังคุยสายกับขบวนการอยู่ — พอมีตำรวจถึงตัว ปลายสายตัดสายทันที
-
-ผู้ปกครอง: ภาพเลือด ภาพมัดตัว หรือข้อความขอเงินก้อนจากบัญชีของลูก **อาจเป็นบัญชีที่ถูกยึดแล้ว** ให้ติดต่อลูกด้วยช่องทางเดิม และแจ้งตำรวจในพื้นที่ อย่าโอนตามจำนวนที่ห้องแชทเร่ง
-
-### ทำไมคนเก่งก็ยังโดน — แล้วจะกันยังไง
-
-มิจฉาชีพไม่ได้ชนะที่ “เหยื่อโง่” แต่ทำให้ใช้เหตุผลที่ตัวเองมีไม่ได้ คลิปวิเคราะห์คดีนักศึกษาแพทย์ที่สูญเกือบ 11 ล้านบาทโดย ดร.ธนีวัลย์ อธิบายกลไกนี้ไว้ตรง ๆ: [YouTube](https://www.youtube.com/watch?v=5M53qqfhk-o) หน้าเว็บของโปรเจกต์เรียกภาวะกลัวจัดว่า Amygdala Hijack — สมองส่วนอารมณ์กลบส่วนคิด
-
-กรอบที่ใช้ตั้งคำถาม 6 ข้อด้านบน:
-
-| กลไก | สิ่งที่ขบวนการทำ | คำถามที่ตัดทางนี้ |
+| หน้าแรก & ทางลัด | ตรวจ SMS แบบ Rule-Based (Input) | ผลวิเคราะห์ 3 ปัจจัยหลัก (Output) |
 |---|---|---|
-| อุโมงค์ความคิด (cognitive tunnel) | โยนภัยใหญ่เรื่องคดี/อนาคต/พ่อแม่ จนมองไม่เห็นอย่างอื่น | ข้อ 1 — เรื่องนี้ถูกเร่งให้ใหญ่เกินกว่าจะตรวจหรือไม่ |
-| อำนาจ (authority) | เครื่องแบบ ศัพท์กฎหมาย ต่อสาย “ตำรวจ” | ข้อ 3 — ยอมให้โทรกลับเบอร์ที่คุณหาเองหรือไม่ |
-| ความสอดคล้อง (consistency) | ขอเงินก้อนเล็กก่อน แล้วก้อนต่อไปจะง่าย เพราะสมองไม่อยากยอมรับว่าก้อนแรกพลาด | ข้อ 4 — เคยโอนไปแล้วหรือยัง ถ้างั้นหยุดก้อนถัดไป |
-| ตัดขาด (isolation) | ห้ามบอกใคร ย้ายห้อง เปลี่ยนเบอร์ ยึด LINE ให้ครอบครัวได้ยินเรื่องปลอม | ข้อ 2 และ 5 — ถ้าเขาห้ามให้คุณมีคนที่สอง นั่นคือสัญญาณ |
-| ภาระทางความคิด (cognitive load) | กดดันให้ตัดสินตอนกลัว ง่วง ไม่ได้พัก | ข้อ 6 — ยังไม่โอนจนกว่าจะออกจากภาวะนั้น |
-| รู้ตอนสงบ แต่ลืมตอนร้อน (cold vs hot) | คำเตือนที่เคยอ่านหายไปทันทีที่อยู่ในสาย | เลยต้องมีรายการคำถามสั้น ๆ และเครื่องมือกดได้ ไม่ใช่บทความยาวตอนกำลังคุย |
+| ![หน้าแรกแอป Android เช็คก่อนโอน](docs/assets/readme/android/home.png) | ![หน้าตรวจ SMS มิจฉาชีพและตัวอย่างภัยไซเบอร์](docs/assets/readme/android/sms-input.png) | ![ผลวิเคราะห์กฎ 3 ปัจจัย เบอร์โทร ลิงก์ และการใช้คำ](docs/assets/readme/android/sms-result.png) |
 
-จุดที่ขบวนการกลัวไม่ใช่สติปัญญาของเหยื่อ แต่คือ **คนที่สอง** ที่ได้ยินเรื่องแล้วไปเช็ก เป้าหมายของเครื่องมือนี้คือให้คุณหลุดจากสาย แล้วหาความเห็นที่สองก่อนมีธุรกรรมใด ๆ
+| ตั้งค่าผู้พิทักษ์แจ้งเตือน (Android Guard) | เด้งเตือนอัตโนมัติเมื่อได้ SMS เสี่ยง | เด้งเตือนอัตโนมัติเมื่อมีสายเบอร์แปลก |
+|---|---|---|
+| ![หน้าตั้งค่าสิทธิ์และแอปที่เฝ้าระวัง](docs/assets/readme/android/guardian-settings.png) | ![แจ้งเตือนและ Pop-up ตั้งคำถามเมื่อได้รับ SMS เสี่ยง](docs/assets/readme/android/popup-sms.png) | ![Pop-up ตั้งคำถามใต้แบนเนอร์สายเข้าโดยไม่ตัดสาย](docs/assets/readme/android/popup-call.png) |
 
-ตั้งวงเงินโอนต่อวันกับธนาคารไว้ล่วงหน้าตอนที่ยังสงบ จะกันยอดเสียหายได้แม้ตัดสินใจพลาดในวันนั้น
+#### เว็บแอปบนเบราว์เซอร์ (`docs/webapp/`)
 
----
-
-## โครงสร้างโปรเจกต์
-
-```
-.
-├── .github/workflows/
-│   ├── deploy-pages.yml       ← publish docs/ ไปสาขา gh-pages เมื่อ push เข้า main
-│   └── deploy-worker.yml      ← deploy Cloudflare Worker (กด Run เอง)
-├── docs/                      ← เว็บที่ GitHub Pages เสิร์ฟ
-│   ├── index.html             ← SPA อ่าน Markdown (viewport-fit, manifest, แถบปุ่มโทรด้านล่าง)
-│   ├── manifest.webmanifest   ← PWA: ชื่อแอป ไอคอน ทางลัด
-│   ├── sw.js                  ← service worker (รายการ precache สร้างอัตโนมัติ อย่าแก้ในบล็อก GENERATED)
-│   ├── icons/                 ← ไอคอนแอป 192/512/maskable + apple-touch-icon
-│   ├── content/*.md           ← เนื้อหา (แก้ที่นี่)
-│   ├── assets/                ← CSS, JS, ฟอนต์ Sarabun (self-host)
-│   ├── downloads/             ← PDF + โปสเตอร์
-│   └── webapp/index.html      ← เว็บแอปที่เผยแพร่จริง
-├── webapp-source/
-│   └── check-kon-oon.html     ← ต้นฉบับเว็บแอป (แก้ที่นี่ แล้วคัดลอกทับ docs/webapp/)
-├── mobile/                    ← แอป Flutter เช็คก่อนโอน (Android + iOS) ดู mobile/README.md
-├── shared/
-│   └── scam-rules.json        ← กฎ LEXICON ที่ใช้ร่วมระหว่างเว็บแอปกับแอปมือถือ
-├── worker/                    ← ตัวกลางซ่อน API key ของผู้ช่วย AI
-├── tools/                     ← build PDF และทดสอบเว็บ
-├── AGENT-SETUP.md             ← เปิดผู้ช่วย Pathumma ทีละขั้น
-├── USER-MANUAL.md             ← วิธีใช้เว็บ + บันทึกผลทดสอบ
-└── README.md
-```
-
-ทุกหน้ามีทั้ง `docs/content/<ชื่อไทย>.md` และ `docs/downloads/<ชื่อไทย>.pdf` รายการหน้าอยู่ใน `PAGES` ของ `docs/assets/js/app.js`
-
-เมื่อแก้หรือเพิ่มหน้า:
-
-1. แก้ไฟล์ `.md` ใน `docs/content/`
-2. ถ้าเป็นหน้าใหม่ ให้เพิ่มใน `PAGES` ของ `app.js` และลิงก์ใน `docs/content/ดาวน์โหลด.md`
-3. อัปเดตรายการออฟไลน์ของ service worker: `python tools/build_sw.py` (ต้องรันทุกครั้งที่แก้เนื้อหา/ไฟล์ใน `docs/` ไม่เช่นนั้นผู้ใช้ที่เคยเปิดไว้อาจเห็นหน้าเก่านานขึ้น)
-4. สร้าง PDF: `python tools/build_pdfs.py` (ต้องมี Python package `markdown` และ Chrome, Chromium หรือ Edge — กำหนดเองได้ด้วยตัวแปร `CHROME_PATH`)
-5. ถ้าแก้เว็บแอป ให้แก้ `webapp-source/check-kon-oon.html` แล้วคัดลอกทับของที่เผยแพร่:
-
-```powershell
-Copy-Item webapp-source\check-kon-oon.html docs\webapp\index.html
-```
-
-แล้วรัน `python tools/build_sw.py` อีกครั้งเพื่อให้ service worker รู้ว่าไฟล์เปลี่ยน
+| แบบประเมินหน้าแรก | สแกนข้อความเสี่ยง | ตรวจสอบวิดีโอคอล | ขอความช่วยเหลือ (SOS) |
+|---|---|---|---|
+| ![แบบประเมินความเสี่ยงบนเว็บ](docs/assets/readme/quiz.png) | ![สแกนข้อความบนเว็บ](docs/assets/readme/scan.png) | ![ตรวจวิดีโอคอลบนเว็บ](docs/assets/readme/video.png) | ![หน้าขอความช่วยเหลือบนเว็บ](docs/assets/readme/help.png) |
 
 ---
 
-## รันในเครื่อง
+### วิธีใช้งานและรันโปรเจกต์อย่างรวดเร็ว
 
-จากโฟลเดอร์ `docs/`:
+1. **ใช้งานเว็บไซต์และเว็บแอปทันที (ไม่ต้องติดตั้ง):**
+   - เปิด https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/
+   - รันเว็บในเครื่อง: `cd docs && python -m http.server 8910` แล้วทดสอบด้วย `python tools/test_site.py 8910`
+2. **รันและสร้าง APK แอป Android (`mobile/`):**
+   ```powershell
+   # ตั้งค่า path ของ Flutter และ Android Studio SDK / JBR (ตัวอย่างบน Windows)
+   $env:JAVA_HOME = "D:\Andriod_Studio\jbr"
+   $env:ANDROID_HOME = "D:\android_sdk-windows"
+   $env:PATH = "D:\flutter\bin;$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:PATH"
+
+   cd mobile
+   flutter pub get
+   flutter analyze --no-fatal-infos
+   flutter test --concurrency=1
+   flutter build apk --debug
+   # หรือรันตรงบน Android Emulator / มือถือ:
+   flutter run
+   ```
+   > หรือดาวน์โหลดไฟล์ `app-debug.apk` ที่สร้างอัตโนมัติได้จากแท็บ **GitHub Actions → Build Android APK**
+3. **อ่านคู่มือฉบับเต็ม:**
+   - **คู่มือการใช้งาน + ผลทดสอบล่าสุด:** [`USER-MANUAL.md`](USER-MANUAL.md)
+   - **คู่มือสำหรับนักพัฒนา การต่อยอด และ Roadmap:** [`DEVELOPER-GUIDE.md`](DEVELOPER-GUIDE.md)
+   - **คู่มือตั้งค่าผู้ช่วย AI Pathumma (Cloudflare Worker):** [`AGENT-SETUP.md`](AGENT-SETUP.md)
+
+---
+
+<a id="english"></a>
+## 🇬🇧 English — Project Overview & Technical Summary
+
+**Check Before Transfer (`เช็คก่อนโอน`)** is an open-source cyber-defense toolkit and Thai-first anti-scam Android/Web platform built to protect students, parents, and citizens **before** transferring money, sharing OTPs, clicking phishing links, or installing remote-access/malware APKs.
+
+Rather than relying solely on passive articles read in a calm state, the project provides **in-the-moment friction ("Stop – Pause – Ask 3 Questions")** that interrupts psychological manipulation (Amygdala Hijack) right when a suspicious call, social chat, or SMS arrives.
+
+### Key Capabilities
+
+1. **Rule-Based 3-Factor SMS, Phishing & Cyberattack Analyzer (`mobile/lib/core/sms_scam_analyzer.dart`)**:
+   - **Factor 1 — Phone Number & Sender (`0–35 pts`)**: Detects NBTC high-risk international VoIP prefixes (`+697` / `+698` / `+699`), foreign prefixes (`+855`, `+95`, etc.), personal mobile numbers impersonating institutions, **Fake Base Station (Alphanumeric Brand Spoofing)** when paired with links, and embedded callback numbers in message text.
+   - **Factor 2 — Link & Cyberattack Payload (`0–45 pts`)**: Extracts non-clickable URLs and flags Zero-Link policy violations, URL shorteners (`bit.ly`, `lin.ee`, `wa.me`, `t.me`), high-risk TLDs (`.xyz`, `.top`, `.vip`, `.cc`, `.icu`, `.tk`, etc.), malware payloads (`.apk`, `.exe`, `.zip`), raw IP URLs, Punycode (`xn--`) / `@` masking, and Thai bank/government **lookalike domains**.
+   - **Factor 3 — Wording & 12-Category Threat Taxonomy (`0–45 pts`)**: Evaluates 12 synchronized rule categories (`authority`, `threat`, `control`, `money`, `handoff`, `job`, `crypto`, `romance`, `merchant`, `smishing`, `cyberattack`, `bec_phishing`) covering call-center safe-breaking, AI romance, OpenChat merchant cards, AnyDesk/TeamViewer/Accessibility remote-access attacks, virtual kidnapping, sextortion, and CEO/BEC fraud.
+2. **Real-Time On-Device Android Guard (`mobile/android/.../`)**:
+   - **`SocialNotificationGuardService`** (`NotificationListenerService`): Inspects incoming LINE, Messenger, Facebook, WhatsApp, Telegram, Instagram, TikTok, and SMS notifications strictly in RAM (never stored to disk or uploaded).
+   - **`UnknownCallGuardService`** (`CallScreeningService`, API 29+) + **`CallStateReceiver`** (`PHONE_STATE` fallback): Alerts users on unknown/foreign/`+697` calls **without ever blocking or auto-hanging up**.
+   - **`GuardianNotificationHelper` & `PausePromptOverlayService`**: Shows a high-priority Heads-Up Notification and a non-blocking floating Pause Card positioned cleanly below system banners with 3 interactive checkboxes and one-tap `AOC 1441` dialing.
+3. **Static Knowledge Portal, PWA & Browser WebApp (`docs/`, `webapp-source/`)**:
+   - 14 Thai cyber-defense guides + auto-generated PDFs + 5 social posters + offline Service Worker + 100% client-side triage WebApp + optional ThaiLLM Pathumma AI Cloudflare Worker proxy (`worker/`).
+
+### Quick Verification & Build Commands
 
 ```powershell
-python -m http.server 8910
-```
-
-เปิด http://localhost:8910/ และ http://localhost:8910/webapp/
-
-อีกเทอร์มินัลหนึ่ง ที่รากโปรเจกต์:
-
-```powershell
+# 1. Verify static site, PDFs, links, and PWA
+cd docs; python -m http.server 8910
+# In repo root:
 python tools/test_site.py 8910
-```
 
-สคริปต์ตรวจว่าหน้า Markdown, PDF และโปสเตอร์ตอบ HTTP 200, ลิงก์ภายในไม่เสีย, manifest/ไอคอนครบ, ทั้งสองหน้ามี viewport และรายการ precache ของ service worker ชี้ไฟล์ที่มีจริงครบทุกหน้า ผ่านเมื่อ exit code เป็น 0
-
-ทดสอบบนมือถือจริง: service worker ทำงานเฉพาะบน `https://` หรือ `localhost` — ทดสอบแบบออฟไลน์ได้โดยเปิดเว็บ 1 ครั้ง แล้วเปิดโหมดเครื่องบิน
-
-### แอป Flutter ใน `mobile/`
-
-ต้องติดตั้ง [Flutter SDK](https://docs.flutter.dev/get-started/install) ก่อน แอปนี้เป็นซอร์สในรีโปสำหรับ Android และ iOS ยังไม่เผยแพร่บนสโตร์
-
-```powershell
+# 2. Verify Flutter analyzer, 3-factor SMS & Guardian unit/widget tests, and build Android APK
 cd mobile
 flutter pub get
-flutter test
-flutter run
+flutter analyze --no-fatal-infos
+flutter test --concurrency=1
+flutter build apk --debug
 ```
 
-ถ้าคำสั่ง `flutter` ยังไม่อยู่ใน PATH บนเครื่องนี้ ให้ใช้ SDK ที่ `D:\flutter` ก่อน แล้วค่อยรันชุดคำสั่งด้านบน:
+### Documentation Map
 
-```powershell
-$env:PATH = "D:\flutter\bin;$env:PATH"
-```
-
-Phase 1 คือเครื่องมือเช็คก่อนโอน (แบบประเมิน, สแกนข้อความ, วิดีโอ, ภาพ, Romance/ลงทุน, ขอความช่วยเหลือ, ถอดเสียง และผู้ช่วย AI แบบออฟไลน์) Phase 2 ผู้พิทักษ์สายเป็นหน้าทดลองที่ต้องเปิดเองเท่านั้น ยังไม่ดักสายจริงและไม่ตัดสายให้
-
----
-
-## เผยแพร่เว็บและผู้ช่วย AI
-
-Workflow `.github/workflows/deploy-pages.yml` คัดลอก `docs/` ไปสาขา `gh-pages` ทุกครั้งที่ push เข้า `main`
-
-ตั้งค่าครั้งเดียวหลังมีสาขา `gh-pages` แล้ว: repo → **Settings → Pages** → Source = **Deploy from a branch** → Branch `gh-pages` โฟลเดอร์ `/ (root)`
-
-ผู้ช่วย AI ฝังคีย์ในหน้าเว็บไม่ได้ เพราะ Pages เป็นไฟล์นิ่ง ต้องมี Cloudflare Worker เก็บคีย์ไว้ฝั่งเซิร์ฟเวอร์ ขั้นตอนละเอียดอยู่ใน [`AGENT-SETUP.md`](AGENT-SETUP.md) สั้น ๆ:
-
-1. ใส่ GitHub Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `UPSTREAM_API_KEY`, `UPSTREAM_BASE_URL`
-2. Actions → **Deploy Cloudflare Worker** → Run workflow
-3. เปิดเว็บแอปครั้งเดียวด้วย `?agent=https://<worker>.workers.dev/chat` เบราว์เซอร์จะจำ URL ไว้
-
-ค่า upstream ที่โปรเจกต์ใช้อยู่คือ ThaiLLM Playground (`http://thaillm.or.th/api/v1`, โมเดล `pathumma-thaillm-qwen3-8b-think-3.0.0`) ดู `worker/README.md` ถ้ายังไม่ deploy เว็บแอปส่วนอื่นใช้ได้ตามปกติ
+| Document | Audience | Contents |
+|---|---|---|
+| [`USER-MANUAL.md`](USER-MANUAL.md) | End users, students, parents, teachers | Step-by-step usage guide for Website/PWA, WebApp, Android App permissions & live protection + visual walkthroughs + latest test report |
+| [`DEVELOPER-GUIDE.md`](DEVELOPER-GUIDE.md) | Developers, security researchers, maintainers | System architecture, 3-factor rule engine internals, Kotlin/Flutter bridge, Play Store readiness checklist, and detailed continuation roadmap |
+| [`AGENT-SETUP.md`](AGENT-SETUP.md) | Maintainers | Deploying the optional Cloudflare Worker for Pathumma AI chat |
+| [`mobile/README.md`](mobile/README.md) | Mobile contributors | Android/Flutter quick reference & rule sync checklist |
 
 ---
 
-## ความโปร่งใสของเนื้อหา
-
-- ตัวเลขและคดีใน [คดีจริงในไทย](docs/content/คดีจริงในไทย.md) และคู่มือเร่งด่วนอ้างข่าวหรือหน่วยงานที่ตรวจได้ มีลิงก์กำกับ
-- [มุมมองระดับโลก](docs/content/มุมมองระดับโลก.md) ใส่เฉพาะสถิติที่ตรวจแหล่งได้ (FBI IC3 รายงานปี 2025 เทียบ 2024, FTC, GASA, UNODC) ส่วนร้อยละที่เปลี่ยนแปลงคำนวณเองจากตัวเลขในรายงาน ไม่ใส่เคสต่างประเทศที่ยังตรวจแหล่งไม่ครบ
-- [ข่าวล่าสุดและบทวิเคราะห์](docs/content/ข่าวล่าสุดและบทวิเคราะห์.md) แยก "ข้อเท็จจริง" ออกจาก "วิเคราะห์" ชัดเจน ทุกข้อวิเคราะห์ระบุระดับความมั่นใจ และมีหัวข้อข้อจำกัด ตัวเลขที่ยังไม่พบเอกสารต้นฉบับ (เช่น สถิติ ม.ค.–ก.ค. 2569) ติดป้ายกำกับไว้
-- [แบบสำรวจความตระหนักรู้](docs/content/แบบสำรวจความตระหนักรู้.md) เป็นแบบพร้อมใช้ **ยังไม่มีการเก็บข้อมูลจริง**
-- คดี 16–17 ต.ค. 2569 สรุปตามข่าว Thai PBS และคลิปรายงาน ไม่ได้ยืนยันข้อเท็จจริงเกินกว่าที่แหล่งข่าวนั้นระบุ (ข่าวไม่เปิดชื่อมหาวิทยาลัย)
-
----
-
-## ข้อจำกัด
-
-- **Whisper ในเบราว์เซอร์** (`Xenova/whisper-tiny`) ถอดภาษาไทยได้จำกัดกว่าโมเดลที่ฝึกเฉพาะภาษาไทย มีข้อความเตือนในหน้าเว็บแอป
-- **ออฟไลน์**: เก็บเฉพาะหน้าเนื้อหา เว็บแอป ฟอนต์และไอคอน ส่วนผู้ช่วย AI, โมเดลถอดเสียง Whisper (โหลดจาก CDN) และลิงก์ข่าวต้นฉบับต้องใช้อินเทอร์เน็ต
-- **เบอร์โทรในเว็บแอป**: เว็บแอปแสดงสายด่วนไซเบอร์ตำรวจ 1599 ขณะที่หน้าข้อมูลอ้างอิง AOC 1441 / 191 — ยังไม่ได้ตรวจเบอร์ 1599 กับแหล่งทางการ ให้ตรวจก่อนเผยแพร่ซ้ำ
-- **การค้นหาในเมนูเว็บ** กรองจากชื่อหัวข้อและคำสำคัญใน `app.js` ยังไม่ค้นเต็มหน้า
-- **คะแนนในเว็บแอป** เป็นสัญญาณเตือนจากรายการที่ผู้ใช้ติ๊กเอง ไม่ได้พิสูจน์ว่าอีกฝ่ายเป็นมิจฉาชีพหรือไม่
-- **แอป Flutter** ใน `mobile/` รันจากซอร์สได้ แต่ยังไม่ลงสโตร์ ผู้พิทักษ์สายเป็นหน้าทดลองแบบ opt-in เท่านั้น ยังไม่เชื่อมสายโทรจริง ไม่ตัดสายอัตโนมัติ และต้องไม่กลายเป็นเครื่องมือดักฟัง
-
----
-
-## มีส่วนร่วม
-
-พบมุกใหม่หรือลิงก์ข่าวเสีย เปิด Issue หรือ Pull Request ได้ อย่า commit คีย์ API, ไฟล์ `.env` หรือข้อมูลส่วนบุคคลของผู้เสียหาย
-
-ไฟล์เนื้อหา โปสเตอร์ และโค้ดเปิดให้ใช้ ปรับ และแชร์ต่อได้เพื่อความปลอดภัยสาธารณะ ก่อนยกสถิติไปอ้างต่อ ให้เปิดแหล่งในหน้านั้นอีกครั้งเพราะตัวเลขเปลี่ยนตามรอบรายงานของหน่วยงาน
-
-คู่มือใช้เว็บและบันทึกการทดสอบ: [`USER-MANUAL.md`](USER-MANUAL.md)
+*เนื้อหาและซอร์สโค้ดทั้งหมดเผยแพร่เพื่อการศึกษาและป้องกันภัยสาธารณะ — ห้าม commit คีย์ API, `.env` หรือข้อมูลส่วนบุคคลของผู้เสียหาย*

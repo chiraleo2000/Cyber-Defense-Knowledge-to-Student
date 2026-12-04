@@ -33,6 +33,7 @@ class CallStateReceiver : BroadcastReceiver() {
         val assessment = ScamPauseEngine.analyzeIncomingCall(
             isKnownContact = isKnown,
             isHiddenOrPrivate = false,
+            phoneNumber = incomingNumber,
         )
         if (!assessment.shouldAlert) return
 

@@ -8,7 +8,8 @@
 |---|---|---|
 | **Phase 1** | Quiz, สแกนข้อความ, วิดีโอ, ภาพ/EXIF, Romance, ลงทุน, Help/SOS, disclaimer, privacy baseline | ✅ โค้ดพร้อม |
 | **Phase 1.5** | Native STT → สแกนเดียวกัน + ผู้ช่วย AI (Pathumma worker ทางเลือก + ออฟไลน์) | ✅ โค้ดพร้อม |
-| **Android Guard** | เกราะแจ้งเตือนคนแปลกหน้า (NotificationListenerService + CallScreeningService/PHONE_STATE + Heads-Up Notification + Floating Pop-up คำถามกระตุ้นสติ + ตัวจำลอง 4 เคส) | ✅ **โค้ดพร้อม (opt-in, บนเครื่อง 100%, ไม่ตัดสายอัตโนมัติ)** |
+| **Android Guard** | เกราะแจ้งเตือนคนแปลกหน้า (`NotificationListenerService` + `CallScreeningService`/`PHONE_STATE` + Heads-Up Notification + Floating Pop-up คำถามกระตุ้นสติ) | ✅ **คอมไพล์ APK และทดสอบจริงบน Android 16 (Pixel API 36) แล้ว (opt-in, บนเครื่อง 100%, ไม่ตัดสายอัตโนมัติ)** |
+| **SMS 3-Factor Engine** | หน้า `/sms` ตรวจ SMS มิจฉาชีพแบบ Rule-Based 3 ปัจจัยหลัก (เบอร์โทร + ลิงก์/โดเมนปลอม/`.apk` + คำเสี่ยง 12 หมวด) + ผู้ช่วย AI | ✅ **โค้ดพร้อม & ทดสอบแล้ว** |
 | **Phase 2B** | ถอดเสียงสนทนาสายโทรแบบสดอัตโนมัติ (Live Call Audio STT) | 🧪 **ยังไม่เปิดใช้** — ติดข้อจำกัดระบบปฏิบัติการ (ใช้แท็บถอดเสียงผ่านไมค์แทนได้) |
 
 ## เกราะแจ้งเตือนคนแปลกหน้า (Android Guard)

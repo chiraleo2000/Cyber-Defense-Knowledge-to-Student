@@ -100,10 +100,12 @@ class MainActivity : FlutterActivity() {
                     "จำลอง ${GuardianConfig.appDisplayName(appPackage)}"
                 }
 
+                val sender = call.argument<String>("sender") ?: ""
                 val assessment = if (type == "call") {
                     ScamPauseEngine.analyzeIncomingCall(
                         isKnownContact = false,
                         isHiddenOrPrivate = false,
+                        phoneNumber = sender,
                     )
                 } else {
                     ScamPauseEngine.analyzeSocialMessage(
@@ -111,6 +113,7 @@ class MainActivity : FlutterActivity() {
                         text = text,
                         isKnownContact = false,
                         strangerNudgeEnabled = true,
+                        sender = sender,
                     )
                 }
 

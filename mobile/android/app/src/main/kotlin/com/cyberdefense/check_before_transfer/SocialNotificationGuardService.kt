@@ -43,6 +43,7 @@ class SocialNotificationGuardService : NotificationListenerService() {
             text = combined,
             isKnownContact = isKnown,
             strangerNudgeEnabled = GuardianConfig.isStrangerNudgeEnabled(this),
+            sender = sender,
         )
         if (!assessment.shouldAlert) return
 

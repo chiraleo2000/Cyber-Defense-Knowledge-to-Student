@@ -19,8 +19,10 @@ data class PauseAssessment(
 )
 
 /**
- * Pure on-device scam rule & Socratic reflection engine.
- * Synchronized with shared/scam-rules.json and mobile/lib/core/lexicon.dart.
+ * Pure on-device 3-Factor Rule-Based Engine:
+ *   1) Phone number & sender rules (+697/+698 VoIP, foreign prefix, personal mobile, Fake Base Station)
+ *   2) Link & cyberattack payload rules (shorteners, risky TLDs, .apk, raw IP, punycode, lookalike brands)
+ *   3) Wording & social-engineering taxonomy (12 synced categories from shared/scam-rules.json)
  */
 object ScamPauseEngine {
     private val lexicon: List<LexiconGroup> = listOf(
@@ -31,6 +33,7 @@ object ScamPauseEngine {
                 "ปปง.", "ดีเอสไอ", "DSI", "สภ.เมืองเลย", "สภ.พิจิตร", "สภ.เมืองพิจิตร",
                 "บก.สอท", "หมายจับ", "หมายศาล", "เจ้าหน้าที่ AIS", "สำนักงานใหญ่",
                 "ตำรวจไซเบอร์", "กรมสอบสวนคดีพิเศษ", "ห้องสอบสวน", "Telegram", "เทเลแกรม",
+                "กสทช.", "ศาลอาญา", "เจ้าหน้าที่ธนาคาร", "กรมสรรพากร", "กรมพัฒนาธุรกิจการค้า",
             ),
         ),
         LexiconGroup(
@@ -39,6 +42,7 @@ object ScamPauseEngine {
             words = listOf(
                 "คดีฟอกเงิน", "ฟอกเงิน", "ยาเสพติด", "เว็บพนัน", "บัญชีม้า",
                 "อายัดบัญชี", "ความลับที่สุด", "ดำเนินคดี", "จับกุม", "ค่าไถ่", "คราบเลือด",
+                "แบล็กเมล์", "คลิปลับ", "ประจาน", "ถูกดำเนินคดีทันที",
             ),
         ),
         LexiconGroup(
@@ -108,18 +112,55 @@ object ScamPauseEngine {
                 "บัญชีถูกระงับ", "ยืนยันตัวตนด่วน", "อัปเดตข้อมูล", "คะแนนกำลังหมดอายุ",
                 "สินเชื่ออนุมัติ", "วงเงินอนุมัติ", "คลิกลิงก์", "กดลิงก์",
                 "ดาวน์โหลดแอป", "ติดตั้งแอป", ".apk",
+                "กฟน.", "กฟภ.", "คืนภาษี", "เงินดิจิทัล", "แลกพอยต์", "รับรางวัล",
+                "แอดไลน์", "ลงทะเบียนรับสิทธิ์",
+            ),
+        ),
+        LexiconGroup(
+            key = "cyberattack",
+            weight = 22,
+            words = listOf(
+                "อนุญาตการเข้าถึง", "Accessibility", "แชร์หน้าจอ", "รีโมท",
+                "TeamViewer", "AnyDesk", "RustDesk", "PIN 6 หลัก", "เลขหลังบัตร",
+                "CVV", "รหัสผ่านธนาคาร", "รหัส OTP", "กรอกข้อมูลบัตร",
+                "ยกเลิกบริการ", "บัญชีถูกล็อก",
+            ),
+        ),
+        LexiconGroup(
+            key = "bec_phishing",
+            weight = 18,
+            words = listOf(
+                "ผู้บริหารสั่งโอนด่วน", "โอนด่วนเป็นความลับ", "เปลี่ยนเลขบัญชีคู่ค้า",
+                "คุณได้รับรางวัล", "สแกน QR รับเงิน", "กู้คืนบัญชี",
+                "ปลดล็อกถอนเงิน", "จ่ายภาษีก่อนถอน",
             ),
         ),
     )
 
+    // Factor 1: Phone / Sender rules
+    private val nbtcVoipPrefixRegex = Regex("""^(\+?697|\+?698|\+?699)""")
+    private val foreignPrefixRegex = Regex("""^\+(?!66)\d{5,15}$""")
+    private val thaiMobileRegex = Regex("""^(0[689]\d{8}|\+66[689]\d{8})$""")
+    private val embeddedVoipRegex = Regex("""\+?69[789][\d\s-]{4,12}""")
+
+    // Factor 2: Link & Cyberattack Payload rules
     private val urlRegex = Regex(
-        """(?i)(https?://\S+|www\.\S+|\b[a-z0-9-]+\.(?:xyz|top|vip|cc|icu|site|online|click|shop|info|ly|gd|to|me)/\S*)""",
+        """(?i)(?:https?|hxxps?)://\S+|www\.\S+|\b[a-z0-9-]+(?:\[\.\]|\.)(?:xyz|top|vip|cc|icu|site|online|click|shop|info|buzz|cfd|sbs|tk|ml|ga|cf|gq|pw|monster|loan|work|ly|gd|to|me)/\S*""",
     )
     private val shortenerRegex = Regex(
-        """(?i)\b(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|rb\.gy|shorturl\.at|is\.gd|rebrand\.ly|lin\.ee|line\.me/ti)\b""",
+        """(?i)\b(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|rb\.gy|shorturl\.at|is\.gd|rebrand\.ly|lin\.ee|line\.me/ti|s\.id|gg\.gg|ow\.ly|tiny\.cc|wa\.me|t\.me)\b""",
     )
-    private val riskyTldOrApkRegex = Regex(
-        """(?i)(\.apk\b|\.(xyz|top|vip|cc|icu|click|loan|work)(?:/|\b)|https?://\d{1,3}(?:\.\d{1,3}){3})""",
+    private val riskyTldRegex = Regex(
+        """(?i)\.(?:xyz|top|vip|cc|icu|click|loan|work|site|online|shop|buzz|cfd|sbs|tk|ml|ga|cf|gq|pw|monster)(?:/|\b|\?|$)""",
+    )
+    private val malwareExtRegex = Regex("""(?i)\.(?:apk|exe|msi|scr|bat|vbs|zip)(?:\?|$|\s|\b)""")
+    private val ipUrlRegex = Regex("""(?i)(?:https?|hxxps?)://\d{1,3}(?:\.\d{1,3}){3}""")
+    private val punycodeOrAtRegex = Regex("""(xn--|[a-zA-Z0-9]@[a-zA-Z0-9.-]+)""")
+    private val brandLookalikeRegex = Regex(
+        """(?i)\b(kbank|kasikorn|scb|ktb|krungthai|bbl|bangkokbank|ttb|gsb|baac|truemoney|thaipost|kerry|flash|jnt|mflow|m-flow|mea|pea|rd|dsi|police)\b""",
+    )
+    private val officialDomainRegex = Regex(
+        """(?i)(?:go\.th|or\.th|ac\.th|kasikornbank\.com|scb\.co\.th|krungthai\.com|bangkokbank\.com|ttbbank\.com|gsb\.or\.th|truemoney\.com|thailandpost\.co\.th|ais\.th|true\.th)\b""",
     )
 
     fun tierFor(score: Int): String = when {
@@ -134,27 +175,87 @@ object ScamPauseEngine {
         text: String,
         isKnownContact: Boolean?,
         strangerNudgeEnabled: Boolean,
+        sender: String = "",
     ): PauseAssessment {
         val trimmed = text.trim()
-        if (trimmed.isEmpty()) {
-            return PauseAssessment(
-                shouldAlert = false,
-                score = 0,
-                tier = tierFor(0),
-                scenario = "none",
-                headline = "",
-                matchedCategories = emptyList(),
-                matchedWords = emptyList(),
-                questions = emptyList(),
-                actionTip = "",
-            )
+        val compactSender = sender.trim().replace(Regex("""[\s-]"""), "")
+        if (trimmed.isEmpty() && compactSender.isEmpty()) {
+            return emptyAssessment()
         }
 
         val lower = trimmed.lowercase()
-        var score = 0
         val categoriesHit = mutableListOf<String>()
         val wordsHit = mutableListOf<String>()
 
+        // Factor 1: Phone / Sender rules
+        var phoneScore = 0
+        if (compactSender.isNotEmpty()) {
+            when {
+                nbtcVoipPrefixRegex.containsMatchIn(compactSender) -> {
+                    phoneScore += 35
+                    wordsHit.add("เบอร์ VoIP +697/+698")
+                    categoriesHit.add("smishing")
+                }
+                foreignPrefixRegex.matches(compactSender) -> {
+                    phoneScore += 25
+                    wordsHit.add("เบอร์ต่างประเทศ")
+                }
+                thaiMobileRegex.matches(compactSender) && urlRegex.containsMatchIn(trimmed) -> {
+                    phoneScore += 20
+                    wordsHit.add("เบอร์มือถือแนบลิงก์")
+                }
+            }
+        }
+        if (embeddedVoipRegex.containsMatchIn(trimmed)) {
+            phoneScore += 25
+            if (!wordsHit.contains("เบอร์ VoIP +697/+698")) {
+                wordsHit.add("เบอร์ VoIP +697/+698")
+            }
+        }
+        if (phoneScore > 35) phoneScore = 35
+
+        // Factor 2: Link & Cyberattack Payload rules
+        var linkScore = 0
+        val hasUrl = urlRegex.containsMatchIn(trimmed)
+        if (hasUrl) {
+            linkScore += 20
+            if (shortenerRegex.containsMatchIn(trimmed)) {
+                linkScore += 15
+                wordsHit.add("ลิงก์ย่อซ่อนปลายทาง")
+            }
+            if (riskyTldRegex.containsMatchIn(trimmed)) {
+                linkScore += 20
+                wordsHit.add("โดเมนเสี่ยง (.xyz/.top/.vip)")
+            }
+            if (malwareExtRegex.containsMatchIn(trimmed)) {
+                linkScore += 35
+                wordsHit.add("ไฟล์อันตราย .apk/.exe")
+                if (!categoriesHit.contains("cyberattack")) categoriesHit.add("cyberattack")
+            }
+            if (ipUrlRegex.containsMatchIn(trimmed)) {
+                linkScore += 25
+                wordsHit.add("ลิงก์ IP โดยตรง")
+            }
+            if (punycodeOrAtRegex.containsMatchIn(trimmed)) {
+                linkScore += 20
+                wordsHit.add("ปลอมโดเมน Punycode/@")
+            }
+            if (brandLookalikeRegex.containsMatchIn(trimmed) && !officialDomainRegex.containsMatchIn(trimmed)) {
+                linkScore += 20
+                wordsHit.add("โดเมนเลียนแบบองค์กรไทย")
+            }
+            if (sourceLabel.startsWith("SMS", ignoreCase = true) || categoriesHit.contains("smishing")) {
+                linkScore += 15
+                wordsHit.add("SMS แนบลิงก์")
+            }
+            if (!categoriesHit.contains("smishing")) {
+                categoriesHit.add("smishing")
+            }
+        }
+        if (linkScore > 45) linkScore = 45
+
+        // Factor 3: Wording & 12-category social engineering taxonomy
+        var wordScore = 0
         for (group in lexicon) {
             var groupMatched = false
             for (word in group.words) {
@@ -166,34 +267,17 @@ object ScamPauseEngine {
                 }
             }
             if (groupMatched) {
-                score += group.weight
-                categoriesHit.add(group.key)
+                wordScore += group.weight
+                if (!categoriesHit.contains(group.key)) {
+                    categoriesHit.add(group.key)
+                }
             }
         }
-
-        // URL / SMS Phishing Link heuristics (smishing)
-        val hasUrl = urlRegex.containsMatchIn(trimmed)
-        if (hasUrl) {
-            var linkScore = 20
-            if (shortenerRegex.containsMatchIn(trimmed)) {
-                linkScore += 20
-                if (!wordsHit.contains("ลิงก์ย่อซ่อนปลายทาง")) wordsHit.add("ลิงก์ย่อซ่อนปลายทาง")
-            }
-            if (riskyTldOrApkRegex.containsMatchIn(trimmed)) {
-                linkScore += 30
-                if (!wordsHit.contains("ลิงก์โดเมนเสี่ยง/ไฟล์ .apk")) wordsHit.add("ลิงก์โดเมนเสี่ยง/ไฟล์ .apk")
-            }
-            if (sourceLabel.startsWith("SMS", ignoreCase = true) || categoriesHit.contains("smishing")) {
-                linkScore += 20
-                if (!wordsHit.contains("SMS แนบลิงก์")) wordsHit.add("SMS แนบลิงก์")
-            }
-            score += linkScore
-            if (!categoriesHit.contains("smishing")) {
-                categoriesHit.add("smishing")
-            }
+        if (wordScore > 45 && (phoneScore > 0 || linkScore > 0)) {
+            wordScore = 45
         }
 
-        if (score > 100) score = 100
+        val score = (phoneScore + linkScore + wordScore).coerceAtMost(100)
 
         if (score >= 15) {
             val scenario = pickScenario(categoriesHit)
@@ -212,7 +296,6 @@ object ScamPauseEngine {
             )
         }
 
-        // Gentle reflective nudge for unverified/non-contact stranger chats when enabled.
         val isStranger = isKnownContact == false || isKnownContact == null
         val looksSubstantial = trimmed.length >= 10
         if (strangerNudgeEnabled && isStranger && looksSubstantial) {
@@ -230,50 +313,71 @@ object ScamPauseEngine {
             )
         }
 
-        return PauseAssessment(
-            shouldAlert = false,
-            score = score,
-            tier = tierFor(score),
-            scenario = "none",
-            headline = "",
-            matchedCategories = emptyList(),
-            matchedWords = emptyList(),
-            questions = emptyList(),
-            actionTip = "",
-        )
+        return emptyAssessment()
     }
 
-    fun analyzeIncomingCall(isKnownContact: Boolean?, isHiddenOrPrivate: Boolean): PauseAssessment {
+    fun analyzeIncomingCall(
+        isKnownContact: Boolean?,
+        isHiddenOrPrivate: Boolean,
+        phoneNumber: String? = null,
+    ): PauseAssessment {
         if (isKnownContact == true && !isHiddenOrPrivate) {
+            return emptyAssessment()
+        }
+
+        val compact = phoneNumber?.trim()?.replace(Regex("""[\s-]"""), "").orEmpty()
+        val isVoipPrefix = compact.isNotEmpty() && nbtcVoipPrefixRegex.containsMatchIn(compact)
+        val isForeign = compact.isNotEmpty() && foreignPrefixRegex.matches(compact)
+
+        if (isVoipPrefix) {
+            val (questions, tip) = questionsForScenario("voip_scam_call")
             return PauseAssessment(
-                shouldAlert = false,
-                score = 0,
-                tier = tierFor(0),
-                scenario = "none",
-                headline = "",
-                matchedCategories = emptyList(),
-                matchedWords = emptyList(),
-                questions = emptyList(),
-                actionTip = "",
+                shouldAlert = true,
+                score = 80,
+                tier = tierFor(80),
+                scenario = "voip_scam_call",
+                headline = "สายต่างประเทศเสี่ยงสูง (+697/+698) — ห้ามหลงเชื่อ",
+                matchedCategories = listOf("voip_scam_prefix"),
+                matchedWords = listOf("รหัส +697/+698 (กสทช. เตือน)"),
+                questions = questions,
+                actionTip = tip,
             )
         }
 
         val (questions, tip) = questionsForScenario("unknown_call")
-        val label = if (isHiddenOrPrivate) "สายไม่แสดงเบอร์ / VoIP" else "สายเข้าจากเบอร์แปลกหน้า"
+        val score = if (isForeign) 55 else 35
+        val label = when {
+            isHiddenOrPrivate -> "สายไม่แสดงเบอร์ / VoIP"
+            isForeign -> "สายเข้าจากเบอร์ต่างประเทศ"
+            else -> "สายเข้าจากเบอร์แปลกหน้า"
+        }
         return PauseAssessment(
             shouldAlert = true,
-            score = 35,
-            tier = "เฝ้าระวัง",
+            score = score,
+            tier = tierFor(score),
             scenario = "unknown_call",
             headline = "$label — หยุดคิดก่อนเชื่อ",
             matchedCategories = listOf("unknown_caller"),
-            matchedWords = emptyList(),
+            matchedWords = if (isForeign) listOf("เบอร์ต่างประเทศ") else emptyList(),
             questions = questions,
             actionTip = tip,
         )
     }
 
+    private fun emptyAssessment() = PauseAssessment(
+        shouldAlert = false,
+        score = 0,
+        tier = tierFor(0),
+        scenario = "none",
+        headline = "",
+        matchedCategories = emptyList(),
+        matchedWords = emptyList(),
+        questions = emptyList(),
+        actionTip = "",
+    )
+
     private fun pickScenario(categories: List<String>): String {
+        if (categories.contains("cyberattack")) return "cyberattack_remote"
         if (categories.contains("smishing")) return "sms_phishing"
         if (categories.contains("romance")) return "romance_ai"
         if (categories.contains("merchant") || categories.contains("job")) return "merchant_or_job"
@@ -282,6 +386,14 @@ object ScamPauseEngine {
     }
 
     private fun questionsForScenario(scenario: String): Pair<List<String>, String> = when (scenario) {
+        "cyberattack_remote" -> Pair(
+            listOf(
+                "มีคนสั่งให้โหลดแอป AnyDesk / TeamViewer หรือเปิดสิทธิ์ Accessibility (การช่วยเหลือพิเศษ) ใช่ไหม?",
+                "มีคนขอให้แชร์หน้าจอ บอก PIN 6 หลัก เลขหลังบัตร CVV หรือรหัส OTP ใช่ไหม?",
+                "ธนาคารจริงไม่มีทางสั่งให้โหลดแอปรีโมท! ปิดเน็ต/วางสายแล้วโทรเบอร์หลังบัตรหรือ 1441 ทันที",
+            ),
+            "ภัยโจมตีไซเบอร์ควบคุมเครื่อง! ห้ามติดตั้งแอปรีโมทหรือไฟล์ .apk เด็ดขาด โทร 1441 ทันที",
+        )
         "sms_phishing" -> Pair(
             listOf(
                 "ห้ามกดลิงก์! ธนาคาร หน่วยงานรัฐ การไฟฟ้า และขนส่งจริงไม่มีนโยบายส่ง SMS แนบลิงก์ให้กด",
@@ -289,6 +401,14 @@ object ScamPauseEngine {
                 "ลองเปิดแอปทางการของธนาคาร/หน่วยงานนั้นเอง แทนการกดลิงก์ใน SMS นี้ได้ไหม?",
             ),
             "ห้ามคลิกลิงก์ใน SMS เด็ดขาด! แจ้งบล็อกผ่านค่ายมือถือ (*1185#), แอป DE-fence หรือโทร AOC 1441",
+        )
+        "voip_scam_call" -> Pair(
+            listOf(
+                "เบอร์ขึ้นต้น +697/+698/+699 เป็นสายจากต่างประเทศผ่านอินเทอร์เน็ต — หน่วยงานราชการ/ตำรวจไทยไม่โทรจากเบอร์นี้",
+                "เขากำลังอ้างเป็นตำรวจ ค่ายมือถือ หรือธนาคาร และห้ามวางสายใช่ไหม?",
+                "วางสายทันที! แล้วเช็กเบอร์ทางการเองหรือโทร AOC 1441 (ตั้งค่าบล็อก +697 กด *138*1#)",
+            ),
+            "สาย VoIP +697/+698 เสี่ยงมิจฉาชีพสูงมาก! วางสายทันทีและโทร AOC 1441",
         )
         "romance_ai" -> Pair(
             listOf(

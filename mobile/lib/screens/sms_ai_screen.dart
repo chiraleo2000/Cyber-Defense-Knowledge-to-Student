@@ -8,8 +8,8 @@ import '../core/theme.dart';
 import '../services/agent_service.dart';
 import '../widgets/sos_bar.dart';
 
-/// AI SMS Scam Detector (AI ตรวจ SMS มิจฉาชีพ) — 100% on-device heuristic +
-/// optional Pathumma AI deep explanation. Never makes extracted links clickable.
+/// Rule-Based 3-Factor SMS & Phishing/Cyberattack Inspector
+/// (Phone/Sender + Link/Payload + Wording/Social Engineering) + optional Pathumma AI.
 class SmsAiScreen extends StatefulWidget {
   const SmsAiScreen({super.key, this.agentService});
 
@@ -77,10 +77,11 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
     setState(() => _aiLoading = true);
 
     await _agent.statusMessage();
-    final prompt = 'ช่วยวิเคราะห์ SMS นี้ว่าเข้าข่ายมิจฉาชีพ (Smishing) หรือไม่ และควรทำอย่างไร:\n'
-        'ผู้ส่ง: ${_senderCtrl.text.trim().isEmpty ? "(ไม่ระบุ)" : _senderCtrl.text.trim()}\n'
+    final prompt = 'ช่วยวิเคราะห์ SMS นี้ว่าเข้าข่ายมิจฉาชีพ (Smishing/Cyberattack) หรือไม่:\n'
+        'ผู้ส่ง: ${_senderCtrl.text.trim().isEmpty ? "(ไม่ระบุ)" : _senderCtrl.text.trim()} (${res.senderTypeLabel})\n'
         'ข้อความ: ${_bodyCtrl.text.trim()}\n'
-        'ผลคัดกรองเบื้องต้น: ${res.levelLabel} (คะแนน ${res.score}/100)';
+        'ผลกฎ 3 ปัจจัย: เบอร์โทร ${res.phoneScore}/35, ลิงก์ ${res.linkScore}/45, การใช้คำ ${res.wordScore}/45 '
+        '(รวม ${res.score}/100 - ${res.levelLabel})';
 
     final reply = await _agent.reply(
       userText: prompt,
@@ -140,20 +141,20 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
             border: Border.all(color: AppTheme.accent.withValues(alpha: 0.35)),
           ),
           child: const Text(
-            'AI ตรวจ SMS มิจฉาชีพ • คัดกรองลิงก์ปลอม ไฟล์ .apk และข้อความหลอกลวงบนเครื่อง 100% '
-            'ลิงก์ที่ตรวจพบจะแสดงเป็นข้อความธรรมดา กดไม่ได้เพื่อความปลอดภัย',
+            'ตรวจ SMS มิจฉาชีพแบบ Rule-Based 3 ปัจจัยหลัก: (1) เบอร์โทร/ผู้ส่ง '
+            '(2) ลิงก์/ไฟล์อันตราย (3) การใช้คำ/ภัยไซเบอร์ — ทำงานบนเครื่อง 100% ลิงก์ที่แสดงกดไม่ได้',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
         const SizedBox(height: 14),
         Text(
-          'AI ตรวจ SMS มิจฉาชีพ',
+          'ตรวจ SMS มิจฉาชีพ & ฟิชชิ่ง (Rule-Based)',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 4),
         Text(
-          'คัดลอกข้อความ SMS ต้องสงสัยมาวางเพื่อตรวจความเสี่ยง 3 ระดับ (เขียว / ส้ม / แดง) '
-          'หรือเปิดโหมดผู้พิทักษ์เพื่อเตือนอัตโนมัติทันทีที่มี SMS เข้า',
+          'วิเคราะห์ครบทั้งเบอร์โทร (+697/+698, เบอร์มือถือ, Fake Base Station) • '
+          'ลิงก์ปลอม (bit.ly, .xyz, .apk, โดเมนเลียนแบบ) • การใช้คำ (ดูดเงิน, รีโมท AnyDesk, ขู่คดี)',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: AppTheme.inkSoft,
               ),
@@ -161,7 +162,10 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
         const SizedBox(height: 12),
 
         // Sample chips
-        Text('ตัวอย่าง SMS สำหรับทดลอง', style: Theme.of(context).textTheme.titleSmall),
+        Text(
+          'ตัวอย่าง SMS / ภัยไซเบอร์สำหรับทดลอง',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -187,8 +191,8 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
                   key: const ValueKey('sms_sender_input'),
                   controller: _senderCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'ชื่อผู้ส่ง หรือ เบอร์โทรศัพท์ (ไม่บังคับ)',
-                    hintText: 'เช่น 0981234567 หรือ EXPRESSTH',
+                    labelText: 'เบอร์โทร หรือ ชื่อผู้ส่ง (ปัจจัยที่ 1)',
+                    hintText: 'เช่น +6970981234, 0981234567 หรือ KBANK-ALERT',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -198,8 +202,8 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
                   minLines: 3,
                   maxLines: 6,
                   decoration: const InputDecoration(
-                    labelText: 'วางข้อความ SMS ที่ได้รับ',
-                    hintText: 'คัดลอกข้อความ SMS มาวางที่นี่ (อย่ากดลิงก์ใน SMS เด็ดขาด)',
+                    labelText: 'ข้อความ SMS และลิงก์ที่ได้รับ (ปัจจัยที่ 2 และ 3)',
+                    hintText: 'คัดลอกข้อความ SMS มาวางที่นี่ (ห้ามกดลิงก์ใน SMS เด็ดขาด)',
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -211,7 +215,7 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
                       key: const ValueKey('sms_analyze_btn'),
                       onPressed: _analyze,
                       icon: const Icon(Icons.security),
-                      label: const Text('ตรวจ SMS ทันที'),
+                      label: const Text('ตรวจ SMS ด้วยกฎ 3 ปัจจัย'),
                     ),
                     OutlinedButton.icon(
                       onPressed: _pasteFromClipboard,
@@ -291,6 +295,67 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(res.summary),
+                const SizedBox(height: 12),
+
+                // 3-Factor Rule Breakdown Box
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppTheme.line),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'คะแนนแยกตาม 3 ปัจจัยหลัก (Rule-Based Breakdown)',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _FactorMeter(
+                        label: '1. เบอร์โทร / ผู้ส่ง (${res.senderTypeLabel})',
+                        score: res.phoneScore,
+                        maxScore: 35,
+                      ),
+                      const SizedBox(height: 6),
+                      _FactorMeter(
+                        label: '2. ลิงก์ / โดเมนปลอม / ไฟล์อันตราย (.apk)',
+                        score: res.linkScore,
+                        maxScore: 45,
+                      ),
+                      const SizedBox(height: 6),
+                      _FactorMeter(
+                        label: '3. การใช้คำ / กลลวง / ภัยไซเบอร์',
+                        score: res.wordScore,
+                        maxScore: 45,
+                      ),
+                    ],
+                  ),
+                ),
+
+                if (res.detectedCategories.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final cat in res.detectedCategories)
+                        Chip(
+                          visualDensity: VisualDensity.compact,
+                          backgroundColor: Colors.white,
+                          side: BorderSide(color: _colorFor(res.level)),
+                          label: Text(
+                            kCategoryThaiLabels[cat] ?? cat,
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
 
                 if (res.extractedLinks.isNotEmpty) ...[
                   const SizedBox(height: 12),
@@ -327,10 +392,22 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
                     ),
                 ],
 
+                if (res.extractedPhones.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    'เบอร์โทรที่ฝังในข้อความ (อย่าเพิ่งโทรกลับ): ${res.extractedPhones.join(", ")}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.warn,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+
                 if (res.redFlags.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   const Text(
-                    'สัญญาณผิดปกติที่ตรวจพบ:',
+                    'กฎที่ตรวจพบความผิดปกติ:',
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                   const SizedBox(height: 4),
@@ -395,7 +472,7 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'คำอธิบายจากผู้ช่วย AI:',
+                          'คำอธิบายเพิ่มเติมจากผู้ช่วย AI:',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
@@ -449,6 +526,58 @@ class _SmsAiScreenState extends State<SmsAiScreen> {
               ],
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FactorMeter extends StatelessWidget {
+  const _FactorMeter({
+    required this.label,
+    required this.score,
+    required this.maxScore,
+  });
+
+  final String label;
+  final int score;
+  final int maxScore;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = (score / maxScore).clamp(0.0, 1.0);
+    final color = score >= (maxScore * 0.6)
+        ? AppTheme.danger
+        : (score > 0 ? AppTheme.warn : AppTheme.safe);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text(
+              '$score/$maxScore',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 3),
+        LinearProgressIndicator(
+          value: ratio,
+          minHeight: 6,
+          borderRadius: BorderRadius.circular(6),
+          backgroundColor: AppTheme.surface2,
+          color: color,
         ),
       ],
     );

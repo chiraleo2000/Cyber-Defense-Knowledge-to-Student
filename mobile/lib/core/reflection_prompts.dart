@@ -8,6 +8,7 @@ enum GuardianScenario {
   merchantOrJob,
   cryptoInvest,
   smsPhishing,
+  cyberattackRemote,
   unknownCall,
   strangerSocial,
 }
@@ -87,12 +88,21 @@ const List<DemoGuardianScenario> kDemoGuardianScenarios = [
   ),
   DemoGuardianScenario(
     id: 'sms_phishing',
-    title: 'SMS แอบอ้างค้างค่าไฟ/พัสดุ แนบลิงก์ปลอม (Smishing)',
-    subtitle: 'จำลองระบบ AI ตรวจ SMS มิจฉาชีพเด้งเตือนทันที',
+    title: 'SMS +697 ค้างค่าไฟ/M-Flow แนบลิงก์ปลอม (Smishing)',
+    subtitle: 'จำลองกฎ 3 ปัจจัย (เบอร์ +697 + ลิงก์ bit.ly + คำเร่งรัด)',
     channel: 'social',
     appPackage: 'com.google.android.apps.messaging',
     sampleText:
-        'แจ้งเตือนค้างชำระค่าไฟและค่าทางด่วน M-Flow กรุณาคลิกลิงก์ยืนยันตัวตนด่วน https://bit.ly/pay-elec-th',
+        '+6970981234 แจ้งเตือนค้างชำระค่าไฟ กฟน. และค่าทางด่วน M-Flow กรุณาคลิกลิงก์ยืนยันตัวตนด่วน https://bit.ly/pay-elec-th',
+  ),
+  DemoGuardianScenario(
+    id: 'cyberattack_remote',
+    title: 'หลอกรีโมท AnyDesk / เปิด Accessibility / ขอ PIN',
+    subtitle: 'จำลองการโจมตีไซเบอร์ควบคุมเครื่องดูดเงิน',
+    channel: 'social',
+    appPackage: 'jp.naver.line.android',
+    sampleText:
+        'เจ้าหน้าที่ธนาคารแจ้งบัญชีถูกล็อก ให้ติดตั้ง AnyDesk แชร์หน้าจอ อนุญาตการเข้าถึง Accessibility และแจ้ง PIN 6 หลัก',
   ),
   DemoGuardianScenario(
     id: 'unknown_call',
@@ -266,6 +276,9 @@ PausePromptResult evaluateIncomingCallPrompt({
 }
 
 GuardianScenario _pickScenario(List<String> categories) {
+  if (categories.contains('cyberattack')) {
+    return GuardianScenario.cyberattackRemote;
+  }
   if (categories.contains('smishing')) return GuardianScenario.smsPhishing;
   if (categories.contains('romance')) return GuardianScenario.romanceAi;
   if (categories.contains('merchant') || categories.contains('job')) {
@@ -277,6 +290,15 @@ GuardianScenario _pickScenario(List<String> categories) {
 
 (List<String>, String) _questionsFor(GuardianScenario scenario) {
   switch (scenario) {
+    case GuardianScenario.cyberattackRemote:
+      return (
+        const [
+          'มีคนสั่งให้โหลดแอป AnyDesk / TeamViewer หรือเปิดสิทธิ์ Accessibility (การช่วยเหลือพิเศษ) ใช่ไหม?',
+          'มีคนขอให้แชร์หน้าจอ บอก PIN 6 หลัก เลขหลังบัตร CVV หรือรหัส OTP ใช่ไหม?',
+          'ธนาคารจริงไม่มีทางสั่งให้โหลดแอปรีโมท! ปิดเน็ต/วางสายแล้วโทรเบอร์หลังบัตรหรือ 1441 ทันที',
+        ],
+        'ภัยโจมตีไซเบอร์ควบคุมเครื่อง! ห้ามติดตั้งแอปรีโมทหรือไฟล์ .apk เด็ดขาด โทร 1441 ทันที',
+      );
     case GuardianScenario.smsPhishing:
       return (
         const [
