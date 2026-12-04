@@ -111,11 +111,13 @@ class _CallGuardianScreenState extends State<CallGuardianScreen>
     required String appPackage,
     required String text,
   }) async {
+    final nativeOverlayShown =
+        _perms.isAndroid && _config.overlayPopupEnabled && _perms.overlayPermission;
     final record = await _service.simulateTrigger(
       channelType: channelType,
       appPackage: appPackage,
       text: text,
-      showNativeOverlay: _config.overlayPopupEnabled && _perms.overlayPermission,
+      showNativeOverlay: nativeOverlayShown,
       showNativeNotification: _perms.postNotifications,
     );
     final refreshed = await _service.getRecentAlerts();
@@ -123,7 +125,9 @@ class _CallGuardianScreenState extends State<CallGuardianScreen>
     setState(() {
       _alerts = refreshed.isNotEmpty ? refreshed : [record, ..._alerts];
     });
-    await _showPauseDialog(record);
+    if (!nativeOverlayShown) {
+      await _showPauseDialog(record);
+    }
   }
 
   Future<void> _showPauseDialog(GuardianAlertRecord record) async {

@@ -120,7 +120,9 @@ class PausePromptOverlayService : Service() {
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            // Center-lower placement keeps Android's incoming Call/SMS heads-up banner
+            // unobstructed at the top while displaying the full Pause Card cleanly.
+            gravity = Gravity.CENTER_VERTICAL or Gravity.CENTER_HORIZONTAL
             y = dp(48)
         }
 
