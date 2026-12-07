@@ -17,6 +17,7 @@
 | **เว็บไซต์ข้อมูล & PWA** (`docs/`) | ✅ **ออนไลน์พร้อมใช้** | 14 บทความข่าว/สถิติ/คู่มือ + PDF 14 ไฟล์ + โปสเตอร์ 5 ภาพ + ติดตั้งลงหน้าจอโฮมอ่านออฟไลน์ |
 | **เว็บแอปประเมินความเสี่ยง** (`/webapp/`) | ✅ **ออนไลน์พร้อมใช้** | แบบประเมิน 16 ข้อ, สแกนข้อความ, ตรวจวิดีโอคอล, ตรวจ EXIF ภาพ, Romance/ลงทุน, ถอดเสียง Whisper |
 | **แอป Android "เช็คก่อนโอน"** (`mobile/`) | ✅ **คอมไพล์เป็น APK และทดสอบบน Android 16 (Pixel API 36) แล้ว** | เครื่องมือครบชุดแบบออฟไลน์ + **ตรวจ SMS แบบ Rule-Based 3 ปัจจัย** + **ผู้พิทักษ์แจ้งเตือนเบื้องหลัง (Notification + Pop-up คำถาม)** |
+| **แอป Cross-Platform iOS + Android** (`mobile-expo/`) | ✅ **พร้อมรันผ่าน Expo Go, Android Emulator & EAS Cloud Simulators (Jest 38/38 PASS)** | โค้ด React Native TypeScript + **กรองฟิชชิ่ง & ตรวจลิงก์ฉ้อโกงอัตโนมัติ** (รวมตรวจคลิปบอร์ดอัตโนมัติ) + Guardian Modal + ส่ง Beta/Production ผ่าน EAS |
 | **ผู้ช่วย AI Pathumma** (`worker/`) | ⚙️ **ออฟไลน์พร้อมใช้ / ออนไลน์รอตั้ง Worker** | ตอบอัตโนมัติด้วยกฎออฟไลน์ทันที หรือเชื่อมโมเดล Pathumma เมื่อตั้ง Cloudflare Worker URL |
 
 ---
@@ -63,6 +64,23 @@
 
 ---
 
+### 2B. วิธีรันและใช้งานแอป Cross-Platform iOS + Android (`mobile-expo/` — Expo)
+
+1. **เปิดใช้งานบนมือถือจริงผ่าน Expo Go:**
+   - ติดตั้งแอป **Expo Go** จาก Google Play Store หรือ Apple App Store
+   - รันคำสั่งในโฟลเดอร์ `mobile-expo/`:
+     ```powershell
+     cd mobile-expo
+     npm install
+     npx expo start
+     ```
+   - สแกน QR Code จากเทอร์มินัลเพื่อเปิดแอปทันทีทั้ง iOS และ Android (หรือรัน `npx expo start --android` เพื่อเปิดบน Android Studio Emulator)
+2. **ระบบกรองฟิชชิ่ง & ตรวจลิงก์ฉ้อโกงอัตโนมัติ (`/sms`):**
+   - เปิดสวิตช์ **"ตรวจจับลิงก์/SMS จากคลิปบอร์ดอัตโนมัติ"** (เปิดไว้เป็นค่าเริ่มต้น) — เมื่อคัดลอกลิงก์หรือ SMS น่าสงสัยจาก LINE/SMS แล้วสลับกลับมาที่แอป ระบบจะดึงมาวิเคราะห์ให้อัตโนมัติทันทีโดยไม่ต้องกดปุ่ม
+   - แสดงการ์ดวิเคราะห์แยกทีละลิงก์แบบ **กดเปิดไม่ได้** (`hxxp://...[.]...`) พร้อมสถานะ `ฟิชชิ่ง / เข้าข่ายหลอกลวง-ฉ้อโกง`, `ลิงก์มีความเสี่ยง`, หรือ `โดเมนทางการที่ยืนยันแล้ว`
+
+---
+
 ### 3. วิธีใช้งานเว็บไซต์และเว็บแอป (`/webapp/`)
 
 | แบบประเมินหน้าแรก | สแกนข้อความเสี่ยง | ตรวจสอบวิดีโอคอล | ขอความช่วยเหลือ (SOS) |
@@ -83,6 +101,8 @@
 | **Flutter Unit & Widget Tests** | `flutter test --concurrency=1` | ✅ **ผ่านครบทุกเคส** (LEXICON 12 หมวด, 3-Factor SMS & Cyberattack rules, Reflection prompts, Offline AI, UI widget tests) |
 | **Android Debug APK Build** | `flutter build apk --debug` (AGP 9.1.1 / Gradle 9.5.0) | ✅ **สำเร็จ** ทั้งบนเครื่อง (`D:\android_sdk-windows`) และ GitHub Actions CI |
 | **Live Android 16 Emulator Test** | `Pixel_API_36` (`emulator-5554`) | ✅ ทดสอบรับ SMS มิจฉาชีพจริง (`adb emu sms send`) และสายโทรเข้าจริง (`adb emu gsm call`) ในพื้นหลัง — เด้ง Notification + Pop-up Card ไม่บังสายเข้าและไร้ crash ใน `logcat` |
+| **Expo TypeScript & Jest (`mobile-expo/`)** | `npm run typecheck` · `npm test` · `npm run check:bundle` · `npx expo-doctor` | ✅ `tsc`: **0 errors**, Jest: **7/7 suites (38/38 tests PASS)**, Bundle iOS+Android: **PASS**, `expo-doctor`: **20/20 PASS** |
+| **Live Expo Go Emulator Test (`mobile-expo/`)** | `Pixel_API_36` (`emulator-5554`, `npx expo start --android`) | ✅ ทดสอบหน้าแรก, กรองฟิชชิ่งอัตโนมัติ (`/sms`), Guardian Modal (`/guardian`), SOS (`/help`), และ AI (`/agent`) บน Expo Go จริง — ไร้ error ใน Metro |
 
 ---
 
@@ -95,6 +115,9 @@
 - **Android App (`mobile/`)**:
   1. **Rule-Based 3-Factor SMS & Phishing Inspector (`/sms`)**: Paste any suspicious SMS and optional sender ID/phone number to score **Phone/Sender (0–35)** + **Link/Cyberattack Payload (0–45)** + **Wording/Taxonomy (0–45)** strictly on-device with non-clickable URL extraction.
   2. **Android Guard (`/guardian`)**: Opt-in background protection combining `NotificationListenerService` (social chats & SMS) and `CallScreeningService` / `PHONE_STATE` (unknown/`+697` calls). Displays a Heads-Up Notification and an unobstructed floating Pause Card with 3 reflective questions and one-tap `AOC 1441` dialing — **never blocks or auto-hangs up calls, and never uploads chat logs**.
+- **Cross-Platform iOS & Android Expo App (`mobile-expo/`)**:
+  - Run `cd mobile-expo; npm install; npx expo start` to scan with **Expo Go** (iOS/Android), or `npx expo start --android` for Android Studio Emulator (`Pixel_API_36`). See [`mobile-expo/README.md`](mobile-expo/README.md) for **Expo Cloud Simulators** and EAS Beta/Production builds.
+  - **Automatic Phishing Filter & Clipboard Shield (`/sms`)**: Automatically inspects typed, pasted, deep-linked, or copied URLs/SMS on-device and displays defanged non-clickable per-link fraud verdicts.
 
 ### 2. Privacy Guarantees
 - All SMS, social notification, caller, checklist, and EXIF inspections execute **100% locally in device memory**.

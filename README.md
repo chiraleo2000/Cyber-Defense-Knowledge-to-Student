@@ -21,7 +21,7 @@
 | **โฟลเดอร์ในรีโป** | `docs/`, `webapp-source/`, `worker/` | `mobile/` (เชื่อมกฎกลางจาก `shared/scam-rules.json`) |
 | **วิธีเข้าใช้งาน** | เปิดผ่านเบราว์เซอร์ได้ทันที (รองรับ PWA):<br>• เว็บไซต์ความรู้: [GitHub Pages](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/)<br>• เว็บแอป Demo: [`/webapp/`](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/webapp/) | คอมไพล์เป็นไฟล์ `.apk` จาก `mobile/` หรือดาวน์โหลด Artifact จาก [GitHub Actions (`Build Android APK`)](.github/workflows/build-android.yml) *(ยังไม่เผยแพร่บน Google Play Store)* |
 | **จุดเด่นเฉพาะตัว** | บทความ 14 หน้า, PDF 14 ไฟล์, โปสเตอร์ 5 ภาพ, แบบทดสอบประเมินความเสี่ยง, สแกนข้อความ, ตรวจภาพ EXIF, ถอดเสียง Whisper บนเว็บ | • **ตรวจ SMS มิจฉาชีพแบบ Rule-Based 3 ปัจจัย** (เบอร์โทร/VoIP `+697` + ลิงก์/`.apk`/Fake Base Station + คำเสี่ยง 12 หมวด)<br>• **Android Guard ทำงานในพื้นหลัง (opt-in):** เตือนทันทีเมื่อได้ SMS/แชทโซเชียลเสี่ยง หรือมีสายเบอร์แปลก/`+697` โทรเข้า พร้อม Pop-up คำถามตั้งสติ 3 ข้อ *(ไม่ตัดสายอัตโนมัติ)* |
-| **สถานะปัจจุบัน (4 ธ.ค. 2569)** | ✅ **เผยแพร่ออนไลน์แล้ว** (ผ่าน `tools/test_site.py` 45/45) | ✅ **คอมไพล์ APK และทดสอบจริงบน Android 16 Emulator (`Pixel_API_36`) แล้ว** (ผ่าน `flutter test` 30/30, ยังไม่ลง Play Store) |
+| **สถานะปัจจุบัน (7 ธ.ค. 2569)** | ✅ **เผยแพร่ออนไลน์แล้ว** (ผ่าน `tools/test_site.py` 45/45) | ✅ **คอมไพล์ APK และทดสอบจริงบน Android 16 Emulator (`Pixel_API_36`) แล้ว** (`flutter test` 30/30)<br>✅ **เพิ่มเวอร์ชัน Cross-Platform iOS + Android (`mobile-expo/`, React TypeScript + Expo SDK 58)** พร้อมระบบกรองฟิชชิ่งอัตโนมัติ & EAS Cloud Simulators (Jest 38/38 PASS) |
 
 ---
 
@@ -101,6 +101,35 @@ flutter run
 
 ---
 
+### 📱 ส่วนที่ 2B: แอปมือถือ Cross-Platform iOS & Android (`mobile-expo/` — React TypeScript + Expo)
+
+เวอร์ชันต่อยอดสำหรับรันได้ทั้ง **iOS และ Android** จากโค้ด TypeScript ชุดเดียว พร้อม **ระบบกรองฟิชชิ่ง & ตรวจลิงก์ฉ้อโกงอัตโนมัติ** (ตรวจจับทันทีที่พิมพ์ วาง หรือคัดลอกจากคลิปบอร์ด โดยไม่เปิดลิงก์จริง), รองรับ **Expo Go**, **Android Studio Emulator**, **Expo Cloud Simulators (iOS/Android บน Windows)** และ **EAS Beta/Production Build**:
+
+```powershell
+cd mobile-expo
+npm install
+
+# 1. รัน Local Server + สแกน QR Code ผ่านแอป Expo Go (iOS / Android)
+npx expo start
+
+# 2. รันบน Android Studio Emulator (เช่น Pixel_API_36)
+npx expo start --android
+
+# 3. เชื่อม EAS และใช้ Expo Cloud Simulators (จำลอง iOS/Android บนคลาวด์)
+npx eas-cli@latest login
+npx eas-cli@latest init --id 7ffec819-2031-4f7b-8f11-7d8b41713905
+npx eas-cli@latest simulator --platform ios
+
+# 4. สร้าง Beta Build / Production Build และส่งขึ้น Store
+npx eas-cli@latest build --profile preview      # Beta APK + iOS Internal/TestFlight
+npx eas-cli@latest build --profile production   # Production .aab + .ipa
+npx eas-cli@latest submit --profile beta        # ส่งขึ้น Beta Track / TestFlight
+```
+
+> ดูคู่มือรันและตั้งค่าทั้งหมดได้ที่ [`mobile-expo/README.md`](mobile-expo/README.md) · นโยบายความเป็นส่วนตัวสำหรับ Store: [`docs/privacy/index.html`](docs/privacy/index.html) · CI: [`.github/workflows/mobile-expo-ci.yml`](.github/workflows/mobile-expo-ci.yml)
+
+---
+
 ### ฐานกฎกลาง (12 หมวดภัยไซเบอร์) & คู่มือทั้งหมด
 
 ทั้ง **ส่วนที่ 1 (WebApp Demo)** และ **ส่วนที่ 2 (Android App)** ใช้ฐานคำเสี่ยงและน้ำหนักคะแนนเดียวกันที่ [`shared/scam-rules.json`](shared/scam-rules.json) ครอบคลุม 12 หมวดหลัก:
@@ -112,6 +141,7 @@ flutter run
 | [`DEVELOPER-GUIDE.md`](DEVELOPER-GUIDE.md) | นักพัฒนา, อาจารย์, ผู้ต่อยอด | สถาปัตยกรรมระบบ, โครงสร้างกฎ 3 ปัจจัย, การซิงก์โค้ด, Play Store Checklist และ Roadmap ต่อยอด |
 | [`AGENT-SETUP.md`](AGENT-SETUP.md) | ผู้ดูแลระบบ | คู่มือตั้งค่า Cloudflare Worker เชื่อมผู้ช่วย AI Pathumma (ThaiLLM) |
 | [`mobile/README.md`](mobile/README.md) | นักพัฒนา Flutter / Android | สรุปโมดูลใน `mobile/`, สิทธิ์ Android และคำสั่งซิงก์กฎ |
+| [`mobile-expo/README.md`](mobile-expo/README.md) | นักพัฒนา React Native / Expo (iOS + Android) | แอปเวอร์ชัน React TypeScript + Expo + Expo Go + EAS Cloud Simulators + Beta/Production Build |
 
 ---
 
@@ -144,6 +174,16 @@ This repository shares one goal — **helping students and citizens pause, verif
   flutter test --concurrency=1
   flutter build apk --debug
   ```
+- **Part 2B — Run & Test Cross-Platform Expo App (iOS & Android, `mobile-expo/`):**
+  ```powershell
+  cd mobile-expo
+  npm install
+  npm run typecheck
+  npm test
+  npx expo start            # Scan QR in Expo Go (iOS / Android)
+  npx expo start --android  # Launch on Android Studio Emulator (Pixel_API_36)
+  ```
+  See [`mobile-expo/README.md`](mobile-expo/README.md) for **Expo Cloud Simulators** (`eas simulator`), **Beta (`--profile preview`)**, and **Production (`--profile production`)** build/submit commands.
 - **Full Documentation:** See [`USER-MANUAL.md`](USER-MANUAL.md) (Bilingual User Guide & Live Test Report) and [`DEVELOPER-GUIDE.md`](DEVELOPER-GUIDE.md) (Architecture, 3-Factor Rule Engine, Play Store Checklist & Continuation Roadmap).
 
 ---

@@ -27,3 +27,19 @@ mobile/android/app/profile/
 mobile/android/app/release/
 *.iml
 .idea/
+
+# Expo & EAS Simulator
+.env.eas-simulator
+.agents/
+.claude/
+agent/
+mobile-expo/.expo/
+mobile-expo/dist/
+mobile-expo/android/
+mobile-expo/ios/
+mobile-expo/web-build/
+mobile-expo/*.jks
+mobile-expo/*.p8
+mobile-expo/*.p12
+mobile-expo/*.key
+mobile-expo/*.mobileprovision

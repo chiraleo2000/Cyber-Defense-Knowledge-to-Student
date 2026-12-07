@@ -62,7 +62,8 @@ flowchart LR
 | `mobile/lib/screens/call_guardian_screen.dart` | หน้า UI ตั้งค่าสิทธิ์ Android Guard + เลือกแอป + จำลอง Pop-up |
 | `mobile/lib/services/android_guardian_service.dart` | ตัวเชื่อม Flutter `MethodChannel` / `EventChannel` ไปยัง Android |
 | `mobile/android/app/src/main/kotlin/.../` | โค้ด Native Android Kotlin (`MainActivity`, `GuardianConfig`, `ScamPauseEngine`, `SocialNotificationGuardService`, `UnknownCallGuardService`, `CallStateReceiver`, `GuardianNotificationHelper`, `PausePromptOverlayService`) |
-| `.github/workflows/` | `deploy-pages.yml` (Pages), `deploy-worker.yml` (Worker), `build-android.yml` (สร้าง `app-debug.apk`) |
+| `mobile-expo/` | แอป Cross-Platform iOS + Android (React Native TypeScript + Expo SDK 58 + Expo Router): `linkPhishingInspector.ts` (ตรวจลิงก์ฟิชชิ่งอัตโนมัติ), `smsScamAnalyzer.ts`, `sms.tsx` (Auto Clipboard Shield + Real-Time Filter), `eas.json` (Beta/Production/iOS Simulator), `plugins/withAndroidGuard.js` |
+| `.github/workflows/` | `deploy-pages.yml` (Pages), `deploy-worker.yml` (Worker), `build-android.yml` (สร้าง `app-debug.apk`), `mobile-expo-ci.yml` (ตรวจ `typecheck`, Jest, rule sync และ Metro bundle iOS+Android) |
 
 ---
 
@@ -88,7 +89,7 @@ flowchart LR
    - สแกนครบทั้ง 12 หมวด (`authority`, `threat`, `control`, `money`, `handoff`, `job`, `crypto`, `romance`, `merchant`, `smishing`, `cyberattack`, `bec_phishing`) + โบนัสกรณีแอบอ้างหน่วยงานร่วมกับคำเร่งรัด (`+15`)
 
 > **เช็คลิสต์เมื่อเพิ่มคำหรือกฎใหม่ (Rule Sync Discipline):**  
-> แก้พร้อมกันทั้ง 5 จุดเสมอ: `webapp-source/check-kon-oon.html` → `docs/webapp/index.html` → `shared/scam-rules.json` → `mobile/assets/scam-rules.json` → `mobile/lib/core/lexicon.dart` + `ScamPauseEngine.kt` แล้วรัน `flutter test --concurrency=1`
+> แก้พร้อมกันทั้ง 6 จุดเสมอ: `webapp-source/check-kon-oon.html` → `docs/webapp/index.html` → `shared/scam-rules.json` → `mobile/assets/scam-rules.json` + `mobile-expo/assets/scam-rules.json` → `mobile/lib/core/lexicon.dart` + `ScamPauseEngine.kt` แล้วรัน `flutter test --concurrency=1` และ `cd mobile-expo; npm test`
 
 ---
 

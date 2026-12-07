@@ -1,0 +1,82 @@
+name: Mobile Expo CI & Beta Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_eas_beta_build:
+        description: "Trigger EAS Beta Build (requires EXPO_TOKEN secret)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "mobile-expo/**"
+      - "shared/scam-rules.json"
+      - ".github/workflows/mobile-expo-ci.yml"
+  pull_request:
+    paths:
+      - "mobile-expo/**"
+      - "shared/scam-rules.json"
+
+jobs:
+  verify-expo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile-expo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile-expo/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify shared scam-rules.json sync
+        run: node -e "const fs=require('fs'); const a=fs.readFileSync('../shared/scam-rules.json','utf8'); const b=fs.readFileSync('assets/scam-rules.json','utf8'); if(a!==b){console.error('scam-rules.json out of sync'); process.exit(1)}"
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Run Jest unit tests
+        run: npm test
+
+      - name: Verify iOS and Android Metro bundle export
+        run: npm run check:bundle
+
+  eas-beta-build:
+    needs: verify-expo
+    if: github.event_name == 'workflow_dispatch' && inputs.run_eas_beta_build == true
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile-expo
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile-expo/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets['EXPO_TOKEN'] }}
+
+      - name: Run EAS Beta Preview Build (Android APK)
+        run: npx eas-cli build --profile preview --platform android --non-interactive
