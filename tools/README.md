@@ -24,6 +24,17 @@ python tools/build_pdfs.py "ถูกหลอกแล้วทำอย่า�
 > ทุกครั้งที่แก้ไขเนื้อหาไฟล์ `.md` ในโฟลเดอร์ `docs/content/` ให้รันสคริปต์นี้ใหม่
 > เพื่อให้ไฟล์ PDF ตรงกับเนื้อหาล่าสุด แล้ว commit ไฟล์ PDF ที่อัปเดตไปพร้อมกัน
 
+## build_static.py — สร้างหน้า HTML ธรรมดาสำหรับ SEO/แชร์ลิงก์ + sitemap.xml
+
+เว็บหลักเป็น SPA (hash route) ซึ่ง Google อ่านแยกหน้าไม่ได้ สคริปต์นี้แปลง `docs/content/*.md`
+เป็น `docs/p/<ชื่อ-ascii>.html` (มี canonical/OG) และสร้าง `docs/sitemap.xml`
+
+```bash
+pip install markdown
+python tools/build_static.py   # รันทุกครั้งที่แก้ไฟล์ .md (เพิ่มหน้าใหม่ต้องเพิ่ม slug ใน SLUGS)
+python tools/build_sw.py
+```
+
 ## selfhost-pathumma.ps1 — โฮสต์ Pathumma เองด้วย vLLM
 
 ทางเลือกถ้าไม่ใช้ผู้ให้บริการภายนอก (เช่น Featherless) ต้องมี Docker + GPU NVIDIA

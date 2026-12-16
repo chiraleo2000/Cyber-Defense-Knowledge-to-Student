@@ -2,8 +2,26 @@
 
 **ภาษา / Language:** [🇹🇭 ภาษาไทย](#ภาษาไทย) | [🇬🇧 English](#english)
 
+[![License: MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE)
+[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-blue)](https://creativecommons.org/licenses/by/4.0/)
 [![Part 1: GitHub Pages Demo](https://img.shields.io/badge/Part%201%20Web%20Demo-GitHub%20Pages-1D4ED8)](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/)
-[![Part 2: Android Mobile App](https://img.shields.io/badge/Part%202%20Mobile%20App-Android%20APK%20%2B%20Guard-1F7A4C)](.github/workflows/build-android.yml)
+[![Part 2: Android Mobile App](https://img.shields.io/badge/Part%202%20Mobile%20App-Android%20APK%20%2B%20Guard-1F7A4C)](https://github.com/chiraleo2000/Cyber-Defense-Knowledge-to-Student/releases)
+
+**ศูนย์ข้อมูลและเครื่องมือฟรี สำหรับ นักศึกษา ผู้ปกครอง และประชาชนไทย** เพื่อรู้ทันแก๊งคอลเซ็นเตอร์/มิจฉาชีพออนไลน์ — มีข่าวและคดีจริงที่อ้างอิงแหล่งข่าวได้ คู่มือรับมือ โปสเตอร์พิมพ์แจกได้ แบบประเมินความเสี่ยง และแอป Android ที่ช่วยเตือนเมื่อได้รับ SMS/สายต้องสงสัย
+
+### 🚀 เริ่มใช้งานได้เลย
+
+| ต้องการ | ลิงก์ |
+|---|---|
+| 📚 อ่านข่าว/คู่มือ (ไม่ต้องติดตั้ง) | **[เว็บไซต์ความรู้](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/)** |
+| 🛡️ ทำแบบประเมิน / สแกนข้อความที่น่าสงสัย | **[เว็บแอปเช็คก่อนโอน](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/webapp/)** |
+| 📱 ติดตั้งบน Android (รุ่นทดลอง) | **[ดาวน์โหลด APK (v1.0.0-beta)](https://github.com/chiraleo2000/Cyber-Defense-Knowledge-to-Student/releases/tag/v1.0.0-beta)** — debug build ยังไม่อยู่บน Google Play |
+| 🖨️ โปสเตอร์ / PDF พิมพ์แจก | [หน้าดาวน์โหลด](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/p/downloads.html) |
+| 🤝 ร่วมพัฒนา / แจ้งข่าวใหม่ | [CONTRIBUTING.md](CONTRIBUTING.md) · [Issues](https://github.com/chiraleo2000/Cyber-Defense-Knowledge-to-Student/issues) |
+
+**English (short):** A free, open-source Thai-language scam-awareness hub for students and families — verified news and real cases, response guides, printable posters, a client-side risk quiz / message scanner (PWA, works offline), and an experimental Android app that warns about suspicious SMS and calls (never auto-blocks). Try the [live site](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/) or the [web app](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/webapp/). Code: MIT · Content: CC BY 4.0. Details in the [English section](#english).
+
+**สัญญาอนุญาต:** โค้ด [MIT](LICENSE) · เนื้อหาบทความ/PDF/โปสเตอร์ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (นำไปใช้ต่อได้ โปรดให้เครดิต)
 
 > **เป้าหมายเดียวของโปรเจกต์นี้:** ช่วยให้ **นักศึกษา ผู้ปกครอง และประชาชนทั่วไป** ตั้งสติและตั้งคำถามกับตัวเอง **ก่อนโอนเงิน ส่งรหัส OTP กดลิงก์ SMS หรือทำตามคำสั่งคนแปลกหน้า**
 >
