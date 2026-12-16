@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/sitemap.xml
