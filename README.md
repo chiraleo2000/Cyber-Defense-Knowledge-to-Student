@@ -130,6 +130,45 @@ npx eas-cli@latest submit --profile beta        # ส่งขึ้น Beta Tra
 
 ---
 
+### 📰 ข่าวภัยหลอกลวงล่าสุด (อัปเดตล่าสุด: 16 ธันวาคม 2569 / 2026-12-16)
+
+สรุปข่าวช่วง พ.ย.–ธ.ค. 2569 เพื่อใช้เป็นตัวอย่างประกอบการเรียนรู้ — **รายละเอียดเต็ม วิธีโจมตี บทเรียนสำหรับนักศึกษา และแหล่งอ้างอิงอยู่ที่ [`docs/content/ข่าวล่าสุดและบทวิเคราะห์.md`](docs/content/ข่าวล่าสุดและบทวิเคราะห์.md)** (เปิดอ่านบนเว็บได้ที่เมนู "ข่าวล่าสุดและบทวิเคราะห์")
+
+> 📌 **ภาพรวมสัปดาห์ 6–12 ธ.ค. 2569 (ACSC):** 5,700 คดี / เสียหายกว่า 222 ล้านบาท — แอบอ้างตำรวจ/DSI/ปปง. เสียหายสูงสุดกว่า 79 ล้านบาท · กลุ่มอายุ 21–30 ปี เสี่ยงสูงสุด · ช่วงเทศกาลระวัง **เพจร้านค้าปลอม** ([The Standard](https://thestandard.co/acsc-warns-fake-pages-new-year/))
+
+#### ข่าวในประเทศไทย
+
+| วันที่ | ข่าวโดยสรุป | วิธีโจมตี | บทเรียนสำหรับนักศึกษา | ที่มา |
+|---|---|---|---|---|
+| 15 ธ.ค. 2569 | ACSC สถิติ 6–12 ธ.ค.: 5,700 คดี / 222 ล้านบาท (แอบอ้างเจ้าหน้าที่ 79 ล้านบาท, ร้านค้าปลอม 25.1 ล้านบาท) | แอบอ้างตำรวจ/DSI/ปปง., ร้านค้าปลอม, งานเสริม, Tech Support | เจ้าหน้าที่รัฐไม่โทรสั่งโอนตรวจบัญชี · งานจริงไม่ต้องจ่ายก่อน | [The Standard](https://thestandard.co/acsc-warns-fake-pages-new-year/) |
+| 14 ธ.ค. 2569 | จับผู้ต้องหาคดีหลอกลงทุนหุ้นผ่านแอปปลอม ผู้เสียหายสูญราว 200 ล้านบาท (ผู้ต้องหาปฏิเสธข้อกล่าวหา) | ตีสนิททาง Facebook + แอปเทรดโชว์กำไรลวง + เก็บค่าธรรมเนียมถอน | ต้องจ่ายก่อนถอน = สแกม | [Khaosod English](https://www.khaosodenglish.com/news/2026/12/14/police-arrest-suspect-in-alleged-200-million-baht-fake-stock-trading-scam/) |
+| 14 ธ.ค. 2569 | Whoscall: ธ.ค. เป็นเดือนที่มิจฉาชีพรบกวนคนไทยสูงสุดของปี (ปี 2568: โทร 39 ล้านครั้ง, SMS 134 ล้านข้อความ) | SMS แนบลิงก์ แอบอ้างขนส่ง/โปรโมชัน/เจ้าหน้าที่รัฐ | ไม่กดลิงก์ใน SMS · ไม่ติดตั้ง `.apk` นอกร้านแอป | [ฐานเศรษฐกิจ](https://www.thansettakij.com/business/675876) |
+| 11 ธ.ค. 2569 | กรมการปกครองเตือน AI Deepfake ปลอมหน้า–ปลอมเสียงหลอกโอนเงิน | Deepfake วิดีโอคอล / Voice Cloning | ไม่เชื่อ ไม่รีบ ไม่โอน · วางสายแล้วโทรกลับเบอร์เดิม | [GCC 1111](https://gcc.go.th/%e0%b8%81%e0%b8%a3%e0%b8%a1%e0%b8%81%e0%b8%b2%e0%b8%a3%e0%b8%9b%e0%b8%81%e0%b8%84%e0%b8%a3%e0%b8%ad%e0%b8%87-%e0%b9%80%e0%b8%95%e0%b8%b7%e0%b8%ad%e0%b8%99%e0%b8%a0%e0%b8%b1%e0%b8%a2-ai-deepfake/) |
+| 9 ธ.ค. 2569 | จับขบวนการฟอกเงินด้วยทองคำ คดีนักศึกษาถูกหลอกสูญ 2.489 ล้านบาท | แอบอ้างค่ายมือถือ→ตำรวจทาง LINE, คุมวิดีโอคอลในห้องโรงแรม, บัญชีม้า | "ห้ามบอกใคร" + "โอนเงินตรวจสอบ" = หลอกลวง · เล่าให้ผู้ปกครองฟังทันที | [Thai.news](https://thai.news/news/thailand/thai-police-arrest-vietnamese-pair-gold-scam-ring), [ชฎานิวส์](https://chadanews.org/vietnamese-couple-gold-laundering-call-center-arrest/) |
+| 9 ธ.ค. 2569 | จับ 12 ราย เครือข่ายร้านค้าออนไลน์ปลอม/ฟอกเงินกว่า 100 ล้านบาท | เพจ Facebook → LINE → OpenChat, ภารกิจสร้างยอดขายปลอม | ไม่จ่ายค่าสมัคร/เปิดระบบเพื่อ "ขายของ" | [Khaosod English](https://www.khaosodenglish.com/news/2026/12/09/12-arrested-over-fake-online-shop-scam-and-laundering-over-100-million-baht/) |
+| 5 ธ.ค. 2569 | กองปราบจับ 4 ราย เครือข่าย SIM Box เอื้อแก๊งคอลเซ็นเตอร์ต่างประเทศ | SIM Box แปลงสายต่างประเทศให้เป็นเบอร์ไทย | เบอร์ไทยก็ปลอมได้ · ไม่รับจ้างเช่าห้อง/ฝากอุปกรณ์แปลก ๆ | [เดลินิวส์](https://www.dailynews.co.th/news/6416526/) |
+| 3 ธ.ค. 2569 | ACSC "ปิดเกมลวงนักศึกษา" จับ 54 ราย ยึดทรัพย์กว่า 18.7 ล้านบาท (แก๊งเปลี่ยนเป้ามาที่นักศึกษา 18–22 ปี) | ขู่คดี + จัดฉากลักพาตัวรีดค่าไถ่ผู้ปกครอง + ฐานข้อมูลรั่วไหล | คลิป "ถูกลักพาตัว" ที่ถูกสั่งให้ทำคือการจัดฉาก · ผู้ปกครองโทรหาลูกโดยตรงก่อนโอน | [MGR Online](https://mgronline.com/crime/detail/9690000114991) |
+| 2–4 ธ.ค. 2569 | "Disruption Week Bangkok" (ACSC+FBI+Meta) ตัดเน็ต/โทรศัพท์ศูนย์สแกมเมียนมา 40 แห่ง จับ 50 ราย อายัดคริปโต ~231 ล้านบาท | ศูนย์สแกมข้ามพรมแดน, internet mule | ไม่รับจ้างต่อเน็ต/เช่าซิม/เปิดบัญชีให้ใคร | [Thaiger](https://thethaiger.com/news/national/thai-police-fbi-meta-myanmar-scam-centres) |
+| 23 & 28 พ.ย. 2569 | จับบัญชีม้าแก๊ง AI โคลนเสียงเพื่อนหลอกยืมเงิน (เพชรบูรณ์ 9,000 บาท) · โฆษก ตร. เตือน Gen Z | Voice Cloning, Sextortion, ชวนเยาวชนเปิดบัญชีม้า | ตั้งคำลับ · ตรวจชื่อบัญชีผู้รับ · ถูกขู่ภาพส่วนตัวห้ามโอน แจ้ง 1441 | [ไทยรอด](https://thairod.com/a/1900-ai-voice-clone-friend-borrow-money/), [MGR Online](https://mgronline.com/crime/detail/9690000113363) |
+
+**มาตรการภาครัฐปี 2569 ที่เกี่ยวข้อง:** ธปท. จำกัดวงเงินโอนบัญชีเยาวชนอายุต่ำกว่า 18 ปี 3,000/5,000/10,000 บาทต่อวันตามช่วงอายุ ([ธปท. 31 ก.ค.](https://www.bot.or.th/th/news-and-media/news/news-20260731-2.html)) · กสทช. ระงับซิมผี 28,112 เลขหมายในเดือน ม.ค. ([ฐานเศรษฐกิจ](https://www.thansettakij.com/technology/651845)) · ดีอีรายงานระงับบัญชีม้า 1,183,326 บัญชี และ ครม. ให้หน่วยงานรัฐยกเลิกส่ง SMS/อีเมลแนบลิงก์ ([ดีอี 6 ก.พ.](https://mdes.go.th/news/detail/10521)) · เครื่องมือเช็กลิงก์/เบอร์/บัญชี [NCSA Fake Check](https://anticyberscamcenter.go.th/pages/fake-chk-tools)
+
+#### ข่าวต่างประเทศ
+
+| วันที่ | ข่าวโดยสรุป | วิธีโจมตี | บทเรียนสำหรับนักศึกษา | ที่มา |
+|---|---|---|---|---|
+| 14–15 ธ.ค. 2569 | กัมพูชาตรวจค้น 94 แห่งในพนมเปญ พบแก๊ง Pig-Butchering จับ 8 ชาวต่างชาติ · แถลงต่อทูต 26 ประเทศ (ข้อมูลที่รัฐบาลแถลงเอง) | Romance → ลงทุนปลอม | แฟนออนไลน์ที่ชวนลงทุน = สัญญาณแดง | [Cambodia News Gazette](https://cambodianewsgazette.com/phnom-penh-crackdown-nets-94-tech-scam-sites-8-foreign-nationals-arrested/) |
+| 8–14 ธ.ค. 2569 | เมียนมาส่งตัวชาวจีน 478 คนผ่านแม่สอด · ควบคุมคนไทย 827 คน (บุกตรวจ 27 พ.ย.) · รื้ออาคารสแกมที่ชเวโก๊กโก่ | ศูนย์สแกมที่มีแรงงานถูกหลอกไปทำงาน | งานต่างประเทศเงินเดือนสูงแบบไม่ต้องมีประสบการณ์อาจเป็นกับดัก | [Pattaya Mail](https://www.pattayamail.com/news/myanmar-repatriates-478-chinese-cyber-scam-suspects-through-thailand-574381), [MOI เมียนมา](https://www.moi.gov.mm/moi:eng/index.php/news/22990) |
+| 7 ธ.ค. 2569 | FBI/กระทรวงการคลังสหรัฐฯ เตือนช่วงเทศกาล: ใช้ AI ปลอมเสียง เว็บ และเบอร์โทร (ความเสียหายจาก AI ปี 2568 > 893 ล้านดอลลาร์) | Voice Cloning, ร้านค้าปลอม, Caller ID Spoofing | วางสาย–ติดต่อกลับด้วยเบอร์เดิม · เร่งรีบ+ความลับ = สัญญาณแดง | [FBI Denver](https://www.fbi.gov/contact-us/field-offices/denver/news/fbi-dcso-be-on-the-lookout-for-scams-during-the-holidays), [US Treasury](https://home.treasury.gov/system/files/136/Treasury%20OCCIP%202026%20Seasonal%20Scam%20Advisory.pdf) |
+| 2 & 11 ธ.ค. 2569 | เนเธอร์แลนด์จับแก๊งแอบอ้างพนักงานธนาคารที่ส่ง "ผู้ไปรับของ" · เยอรมนีจับคอลเซ็นเตอร์โทรหลอกไปโปแลนด์ | Bank Impersonation + Courier รับเงินสด | อย่ารับงาน "ไปรับของ/ส่งเงิน" ที่รู้จักแต่ในแชต | [ตำรวจเนเธอร์แลนด์](https://www.politie.nl/nieuws/2026/december/2/aanhoudingen-in-onderzoek-naar-bankhelpdeskfraude.html), [SZ/dpa](https://www.sueddeutsche.de/panorama/callcenterbetrug-sek-einsatz-in-worms-zwei-mutmassliche-betrueger-in-u-haft-dpa.urn-newsml-dpa-com-20090101-261211-930-134184) |
+| พ.ย. 2569 | INTERPOL ประชุม Task Force "Shadow Storm" ครั้งแรกที่สิงคโปร์ (20 ประเทศ) ต่อเนื่องจากเปิดตัวเมื่อ มี.ค. 2569 | ศูนย์สแกม + ค้ามนุษย์ + ฟอกเงิน | แจ้งความ/แจ้งธนาคารให้ไวที่สุดเพื่อให้อายัดเส้นทางเงินได้ | [AML Intelligence](https://www.amlintelligence.com/2026/11/news-interpol-holds-first-session-of-anti-scam-task-force-shadow-storm/), [INTERPOL](https://www.interpol.int/en/News-and-Events/News/2026/INTERPOL-report-warns-of-increasingly-sophisticated-global-financial-fraud-threat) |
+| 3 พ.ย. 2569 | Europol ทลายผู้จัดหาแพลตฟอร์มเทรดปลอม ยึดเซิร์ฟเวอร์ 100+ เครื่อง จับ 7 ราย (ความเสียหาย >4 ล้านยูโร) | Investment Fraud-as-a-Service | ผลตอบแทนสูง/กำไรขึ้นเร็ว/ถอนไม่ได้ต้องจ่ายเพิ่ม = หยุดทันที | [Europol](https://www.europol.europa.eu/media-press/newsroom/news/investment-scams-potential-victims-in-least-50-countries-over-100-servers-seized) |
+| 22 ต.ค. 2569 | INTERPOL "Serengeti III" (แอฟริกา) จับ 1,462 ราย คืนเงินกว่า 105 ล้านดอลลาร์ | Investment/Pension Scam, BEC, แอปกู้เงินอันตราย | เลี่ยงแอปกู้เงินที่ขอเข้าถึงรายชื่อ/รูป | [INTERPOL](https://www.interpol.int/en/News-and-Events/News/2026/Cybercrime-crackdown-in-Africa-nets-1-462-arrests-recovers-over-USD-105-million) |
+
+> ข้อมูลทั้งหมดอ้างอิงข่าว/เอกสารทางการที่ตรวจสอบได้ ณ 16 ธ.ค. 2569 — ผู้ต้องหาถือว่าบริสุทธิ์จนกว่าศาลจะพิพากษา และตัวเลขของรัฐบาลกัมพูชา/เมียนมาเป็นข้อมูลที่รัฐบาลแถลงเอง · ไฟล์ PDF ใน `docs/downloads/` ยังเป็นฉบับก่อนหน้า (ยังไม่ได้สร้างใหม่)
+
+---
+
 ### ฐานกฎกลาง (12 หมวดภัยไซเบอร์) & คู่มือทั้งหมด
 
 ทั้ง **ส่วนที่ 1 (WebApp Demo)** และ **ส่วนที่ 2 (Android App)** ใช้ฐานคำเสี่ยงและน้ำหนักคะแนนเดียวกันที่ [`shared/scam-rules.json`](shared/scam-rules.json) ครอบคลุม 12 หมวดหลัก:
@@ -137,6 +176,7 @@ npx eas-cli@latest submit --profile beta        # ส่งขึ้น Beta Tra
 
 | เอกสาร | สำหรับใคร | เนื้อหา |
 |---|---|---|
+| [`docs/content/ข่าวล่าสุดและบทวิเคราะห์.md`](docs/content/ข่าวล่าสุดและบทวิเคราะห์.md) | นักศึกษา, ผู้ปกครอง, อาจารย์ | ข่าวภัยหลอกลวงไทย/ต่างประเทศล่าสุด (อัปเดต 16 ธ.ค. 2569) พร้อมเทคนิคโจมตี บทเรียน และแหล่งอ้างอิง |
 | [`USER-MANUAL.md`](USER-MANUAL.md) | ผู้ใช้งานทั่วไป, นักศึกษา, ผู้ปกครอง | คู่มือใช้งานทั้ง 2 ส่วนอย่างละเอียด + การตั้งค่าสิทธิ์ Android 5 ข้อ + ผลทดสอบล่าสุด |
 | [`DEVELOPER-GUIDE.md`](DEVELOPER-GUIDE.md) | นักพัฒนา, อาจารย์, ผู้ต่อยอด | สถาปัตยกรรมระบบ, โครงสร้างกฎ 3 ปัจจัย, การซิงก์โค้ด, Play Store Checklist และ Roadmap ต่อยอด |
 | [`AGENT-SETUP.md`](AGENT-SETUP.md) | ผู้ดูแลระบบ | คู่มือตั้งค่า Cloudflare Worker เชื่อมผู้ช่วย AI Pathumma (ThaiLLM) |
