@@ -1,4 +1,4 @@
-import { analyzeSmsMessage } from '@/core/smsScamAnalyzer';
+import { analyzeSmsMessage, SMS_SAMPLES } from '@/core/smsScamAnalyzer';
 
 describe('3-Factor Rule-Based SMS & Cyberattack Analyzer', () => {
   test('Factor 1: flags +697 NBTC VoIP prefix + Factor 2 shortener + Factor 3 wording', () => {
@@ -98,5 +98,15 @@ describe('3-Factor Rule-Based SMS & Cyberattack Analyzer', () => {
     expect(res.score).toBeGreaterThanOrEqual(70);
     expect(res.detectedCategories).toContain('authority');
     expect(res.hasPhishingFraudLink).toBe(true);
+  });
+
+  test('detects lost-vehicle police impersonation ransom sample', () => {
+    const sample = SMS_SAMPLES.find((s) => s.sender === '0923456789')!;
+    const res = analyzeSmsMessage({
+      sender: sample.sender,
+      body: sample.body,
+    });
+    expect(res.level).not.toBe('safe');
+    expect(res.matchedKeywords).toContain('ค่าไถ่รถ');
   });
 });

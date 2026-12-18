@@ -63,6 +63,13 @@ void main() {
       final court = scanMessage('นิติกรศาลแขวงแจ้งไม่มาตามนัดศาล จะส่งสายตรวจไปตามตัว');
       expect(court.categoriesHit.contains('authority'), isTrue);
       expect(court.score, greaterThanOrEqualTo(15));
+
+      final workpoint = scanMessage(
+        'ทหารแพทย์อเมริกันหลอกโอนค่าไถ่รถและตีสนิทขอยืมโทรศัพท์แอบเข้าแอปธนาคาร',
+      );
+      expect(workpoint.categoriesHit.contains('money'), isTrue);
+      expect(workpoint.categoriesHit.contains('romance'), isTrue);
+      expect(workpoint.categoriesHit.contains('cyberattack'), isTrue);
     });
 
     test('empty text scores 0', () {

@@ -19,6 +19,8 @@ describe('reflectionPrompts & Guardian evaluation', () => {
   });
 
   test.each<[string, string, GuardianScenario]>([
+    ['recovery_lost_item_scam', 'LINE', 'recoveryScam'],
+    ['phone_borrow_bank_scam', 'LINE', 'phoneBorrowScam'],
     ['court_officer_impersonation', 'LINE', 'courtOfficer'],
     ['romance_ai', 'WhatsApp', 'romanceAi'],
     ['job_openchat', 'LINE', 'merchantOrJob'],
@@ -36,6 +38,16 @@ describe('reflectionPrompts & Guardian evaluation', () => {
       expect(res.scenario).toBe(expectedScenario);
     }
   );
+
+  test('routes American military doctor romance lure to romanceAi', () => {
+    const res = evaluateSocialPausePrompt({
+      sourceLabel: 'LINE',
+      text: 'ชายอ้างเป็นทหารแพทย์อเมริกันหลอกให้โอนเงินซ้ำในวันถัดไป',
+    });
+    expect(res.shouldAlert).toBe(true);
+    expect(res.scenario).toBe('romanceAi');
+    expect(res.actionTip).toContain('1441');
+  });
 
   test('triggers gentle stranger nudge for unknown sender without scam keywords', () => {
     const res = evaluateSocialPausePrompt({

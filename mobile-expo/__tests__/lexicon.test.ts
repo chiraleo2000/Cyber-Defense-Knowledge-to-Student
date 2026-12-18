@@ -66,4 +66,21 @@ describe('LEXICON & scanMessage', () => {
       ])
     );
   });
+
+  test('detects lost-item ransom, military doctor romance, and phone-borrowing keywords', () => {
+    const res = scanMessage(
+      'ทหารแพทย์อเมริกันหลอกโอนค่าไถ่รถและตีสนิทขอยืมโทรศัพท์แอบเข้าแอปธนาคาร'
+    );
+    expect(res.categoriesHit.has('money')).toBe(true);
+    expect(res.categoriesHit.has('romance')).toBe(true);
+    expect(res.categoriesHit.has('cyberattack')).toBe(true);
+    expect(res.hits.map((h) => h.word)).toEqual(
+      expect.arrayContaining([
+        'ค่าไถ่รถ',
+        'ทหารแพทย์',
+        'ขอยืมโทรศัพท์',
+        'แอบเข้าแอปธนาคาร',
+      ])
+    );
+  });
 });

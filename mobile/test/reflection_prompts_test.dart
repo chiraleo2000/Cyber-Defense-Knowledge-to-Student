@@ -26,6 +26,29 @@ void main() {
       expect(res.questions.any((q) => q.contains('นิติกรศาล')), isTrue);
     });
 
+    test('detects lost-item recovery, phone-borrowing, and military doctor scams', () {
+      final recovery = evaluateSocialPausePrompt(
+        sourceLabel: 'LINE',
+        text: 'ตำรวจแจ้งเจอรถที่โพสต์ตามหา ให้โอนค่าไถ่รถและโอนค่ามัดจำรับของก่อน',
+      );
+      expect(recovery.shouldAlert, isTrue);
+      expect(recovery.scenario, GuardianScenario.recoveryScam);
+
+      final borrow = evaluateSocialPausePrompt(
+        sourceLabel: 'LINE',
+        text: 'ตีสนิทขอยืมโทรศัพท์ไปกดแล้วแอบเข้าแอปธนาคารโอนเงินออก',
+      );
+      expect(borrow.shouldAlert, isTrue);
+      expect(borrow.scenario, GuardianScenario.phoneBorrowScam);
+
+      final doctor = evaluateSocialPausePrompt(
+        sourceLabel: 'LINE',
+        text: 'ชายอ้างเป็นทหารแพทย์อเมริกันให้โอนเงินซ้ำ',
+      );
+      expect(doctor.shouldAlert, isTrue);
+      expect(doctor.scenario, GuardianScenario.romanceAi);
+    });
+
     test('detects romance AI airport customs scam', () {
       final res = evaluateSocialPausePrompt(
         sourceLabel: 'WhatsApp',

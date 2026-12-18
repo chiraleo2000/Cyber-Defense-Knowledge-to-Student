@@ -32,5 +32,17 @@ void main() {
     final courtReply = agentOfflineReply('มีคนโทรมาอ้างเป็นนิติกรศาล บอกว่าไม่มาตามนัด');
     expect(courtReply.contains('นิติกรศาล'), isTrue);
     expect(courtReply.contains('1441'), isTrue);
+
+    final recoveryReply = agentOfflineReply('โพสต์ตามรถหายแล้วตำรวจปลอมโทรให้โอนค่าไถ่รถ');
+    expect(recoveryReply.contains('ช้ำซ้ำซ้อน'), isTrue);
+    expect(recoveryReply.contains('1441'), isTrue);
+
+    final borrowReply = agentOfflineReply('คนตีสนิทขอยืมโทรศัพท์แล้วแอบเข้าแอปธนาคาร');
+    expect(borrowReply.contains('ขอยืมโทรศัพท์'), isTrue);
+    expect(borrowReply.contains('1441'), isTrue);
+
+    final doctorReply = agentOfflineReply('ชายอ้างเป็นทหารแพทย์อเมริกันให้โอนเงินซ้ำ');
+    expect(doctorReply.contains('ทหารแพทย์อเมริกัน'), isTrue);
+    expect(doctorReply.contains('โอนซ้ำ'), isTrue);
   });
 }

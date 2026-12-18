@@ -5,6 +5,8 @@ import 'scoring.dart';
 enum GuardianScenario {
   authoritySafe,
   courtOfficer,
+  recoveryScam,
+  phoneBorrowScam,
   romanceAi,
   merchantOrJob,
   cryptoInvest,
@@ -57,6 +59,26 @@ class DemoGuardianScenario {
 }
 
 const List<DemoGuardianScenario> kDemoGuardianScenarios = [
+  DemoGuardianScenario(
+    id: 'recovery_lost_item_scam',
+    title: 'ช้ำซ้ำซ้อน! โพสต์ตามรถหาย โดนสวมรอยตำรวจหลอกโอนค่าไถ่',
+    subtitle: 'จากข่าวเวิร์คพอยท์ 18 ธ.ค. 2569 (จ.ชัยภูมิ สูญเกือบ 17,000 บาท)',
+    channel: 'social',
+    appPackage: 'jp.naver.line.android',
+    sampleText:
+        'สวัสดีครับ ตำรวจแจ้งว่าเจอรถจักรยานยนต์ที่โพสต์ตามหาแล้ว อยู่ที่ร้านมือสอง '
+        'ให้รีบโอนค่าไถ่รถและโอนค่ามัดจำรับของ 17,000 บาทก่อนถึงจะรับรถคืนได้',
+  ),
+  DemoGuardianScenario(
+    id: 'phone_borrow_bank_scam',
+    title: 'ตีสนิทขอยืมโทรศัพท์ แอบเข้าแอปธนาคารโอนเงิน',
+    subtitle: 'จากข่าวเวิร์คพอยท์ 18 ธ.ค. 2569 (จ.ระยอง บัญชีถูกอายัด)',
+    channel: 'social',
+    appPackage: 'jp.naver.line.android',
+    sampleText:
+        'เพิ่งรู้จักกันเมื่อกี้ เขาตีสนิทแล้วขอยืมโทรศัพท์ไปใช้งานแป๊บเดียว '
+        'ก่อนแอบเข้าแอปธนาคารโอนเงินออกไปจนบัญชีถูกอายัด',
+  ),
   DemoGuardianScenario(
     id: 'court_officer_impersonation',
     title: 'มุกใหม่! อ้างเป็นนิติกรศาล ขู่ส่งคนไปตามถึงบ้าน',
@@ -299,10 +321,32 @@ const Set<String> _kCourtImpersonationWords = {
   'ตรวจสอบสำนวน',
 };
 
+const Set<String> _kRecoveryScamWords = {
+  'ค่าไถ่รถ',
+  'ไถ่รถคืน',
+  'ค่าไถ่ของ',
+  'ค่าตามของคืน',
+  'โอนค่ามัดจำรับของ',
+};
+
+const Set<String> _kPhoneBorrowWords = {
+  'ขอยืมโทรศัพท์',
+  'ยืมโทรศัพท์',
+  'ขอยืมมือถือ',
+  'แอบเข้าแอปธนาคาร',
+  'ปลดล็อกแอปธนาคาร',
+};
+
 GuardianScenario _pickScenario(
   List<String> categories,
   List<String> matchedWords,
 ) {
+  if (matchedWords.any(_kPhoneBorrowWords.contains)) {
+    return GuardianScenario.phoneBorrowScam;
+  }
+  if (matchedWords.any(_kRecoveryScamWords.contains)) {
+    return GuardianScenario.recoveryScam;
+  }
   if (categories.contains('cyberattack')) {
     return GuardianScenario.cyberattackRemote;
   }
@@ -341,11 +385,11 @@ GuardianScenario _pickScenario(
     case GuardianScenario.romanceAi:
       return (
         const [
-          'คุณเคยเจอตัวจริงหรือวิดีโอคอลแบบเป็นธรรมชาติกับคนนี้หรือยัง? (รูปโปรไฟล์อาจสร้างจาก AI)',
+          'คุณเคยเจอตัวจริงหรือวิดีโอคอลแบบเป็นธรรมชาติกับคนนี้หรือยัง? (รูปโปรไฟล์อาจสร้างจาก AI หรืออ้างเป็นทหารแพทย์อเมริกัน/ต่างชาติ)',
           'ทำไมคนที่บอกว่ารักคุณ จึงขอให้โอนเงินค่าด่าน ตม. ค่าภาษีพัสดุ หรือค่าเดินทาง?',
-          'ลองให้คนในครอบครัวหรือเพื่อนสนิทช่วยดูแชทนี้ก่อนโอนได้ไหม?',
+          'แม้เคยมีธนาคารหรือตำรวจช่วยเบรกไว้แล้ว ห้ามแอบกลับไปโอนซ้ำในวันถัดไปเด็ดขาด ลองให้คนใกล้ตัวช่วยดูแชทนี้ก่อนไหม?',
         ],
-        'รักออนไลน์ที่ไม่เคยเจอตัวจริง ห้ามโอนเงินเด็ดขาด หากสงสัยโทรปรึกษา AOC 1441',
+        'รักออนไลน์ที่ไม่เคยเจอตัวจริง (เช่น อ้างทหารแพทย์ต่างชาติ) ห้ามโอนเงินเด็ดขาด และห้ามแอบโอนซ้ำวันถัดไป โทร AOC 1441',
       );
     case GuardianScenario.merchantOrJob:
       return (
@@ -382,6 +426,24 @@ GuardianScenario _pickScenario(
           'หยุดหายใจ 5 วินาที แล้วถามคนใกล้ตัวก่อนตอบตกลงหรือโอนเงิน',
         ],
         'คนแปลกหน้าทักแชท: ไม่เชื่อ ไม่รีบ ไม่โอน ไม่บอกรหัส',
+      );
+    case GuardianScenario.recoveryScam:
+      return (
+        const [
+          'คุณเพิ่งโพสต์ตามหารถหาย/ของหาย หรือตามหาเงินที่ถูกโกงทางโซเชียลใช่ไหม?',
+          'มีคนอ้างเป็นตำรวจหรือผู้ช่วยตามของ โทรเร่งให้โอนค่าไถ่หรือค่ามัดจำก่อนเห็นของจริงใช่ไหม?',
+          'หยุดโอนก่อน! ไปติดต่อโรงพักใกล้บ้านด้วยตัวเองหรือโทร AOC 1441 เพื่อเช็กให้ชัวร์ก่อนดีไหม?',
+        ],
+        'ระวังโดนหลอกซ้ำซ้อน! ห้ามโอนค่าไถ่รถ/ค่ามัดจำให้คนที่โทรมาหลังโพสต์ของหาย ติดต่อสถานีตำรวจใกล้บ้านหรือโทร 1441 ทันที',
+      );
+    case GuardianScenario.phoneBorrowScam:
+      return (
+        const [
+          'มีคนเพิ่งรู้จักหรือตีสนิทขอยืมโทรศัพท์ของคุณไปกดเองใช่ไหม?',
+          'อย่าปล่อยมือถือที่ปลดล็อกแล้วให้คนอื่นถือลับสายตา เพราะอาจถูกแอบเข้าแอปธนาคารโอนเงินออกได้',
+          'รีบตรวจสอบแอปธนาคาร เปลี่ยน PIN ทันที และหากพบเงินออกผิดปกติให้โทรอายัดกับธนาคารและ AOC 1441 ทันที',
+        ],
+        'ห้ามให้คนแปลกหน้ายืมมือถือที่ปลดล็อกแล้วเด็ดขาด! แยก PIN หน้าจอกับแอปธนาคาร หากสงสัยเงินออกรีบโทรธนาคารและ 1441',
       );
     case GuardianScenario.courtOfficer:
       return (
