@@ -24,6 +24,14 @@ describe('agentOfflineReply', () => {
     expect(reply).toContain('Smishing');
   });
 
+  test('responds to court legal officer impersonation query in plain Thai', () => {
+    const reply = agentOfflineReply(
+      'มีคนโทรมาอ้างเป็นนิติกรศาล บอกว่าไม่ได้ไปตามนัดและจะให้คนมาหาที่บ้าน'
+    );
+    expect(reply).toContain('นิติกรศาล');
+    expect(reply).toContain('1441');
+  });
+
   test('returns helpful fallback when no specific scam keyword matches', () => {
     const reply = agentOfflineReply('สวัสดีครับ มีคำถามทั่วไป');
     expect(reply).toContain('1441/191');

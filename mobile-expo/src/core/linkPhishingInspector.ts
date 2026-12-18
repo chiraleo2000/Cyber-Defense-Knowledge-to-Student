@@ -88,6 +88,8 @@ const BRAND_TOKENS = new Set([
   'ais',
   'true',
   'dtac',
+  'coj',
+  'court',
 ]);
 
 const OFFICIAL_THAI_EXACT_DOMAINS = new Set([

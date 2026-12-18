@@ -15,6 +15,17 @@ void main() {
       expect(res.questions.any((q) => q.contains('ตู้เซฟ')), isTrue);
     });
 
+    test('detects court legal officer impersonation scenario', () {
+      final res = evaluateSocialPausePrompt(
+        sourceLabel: 'LINE',
+        text: 'โทรจากนิติกรศาลแขวง แจ้งว่าไม่มาตามนัดศาล จะส่งสายตรวจไปตามตัวเพื่อเคลียร์คดี',
+      );
+      expect(res.shouldAlert, isTrue);
+      expect(res.scenario, GuardianScenario.courtOfficer);
+      expect(res.questions.length, 3);
+      expect(res.questions.any((q) => q.contains('นิติกรศาล')), isTrue);
+    });
+
     test('detects romance AI airport customs scam', () {
       final res = evaluateSocialPausePrompt(
         sourceLabel: 'WhatsApp',

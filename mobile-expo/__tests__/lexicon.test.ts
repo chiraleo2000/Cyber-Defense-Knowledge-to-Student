@@ -50,4 +50,20 @@ describe('LEXICON & scanMessage', () => {
     );
     expect(res.score).toBe(100);
   });
+
+  test('detects court legal officer impersonation keywords under authority', () => {
+    const res = scanMessage(
+      'นิติกรศาลแขวงแจ้งไม่มาตามนัดศาล จะส่งสายตรวจไปตามตัวเพื่อเคลียร์คดี'
+    );
+    expect(res.categoriesHit.has('authority')).toBe(true);
+    expect(res.score).toBeGreaterThanOrEqual(15);
+    expect(res.hits.map((h) => h.word)).toEqual(
+      expect.arrayContaining([
+        'นิติกรศาล',
+        'ไม่มาตามนัดศาล',
+        'ส่งสายตรวจ',
+        'เคลียร์คดี',
+      ])
+    );
+  });
 });

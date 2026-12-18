@@ -4,6 +4,7 @@ import 'scoring.dart';
 /// Scenario categories used for in-the-moment reflective pop-ups.
 enum GuardianScenario {
   authoritySafe,
+  courtOfficer,
   romanceAi,
   merchantOrJob,
   cryptoInvest,
@@ -56,6 +57,16 @@ class DemoGuardianScenario {
 }
 
 const List<DemoGuardianScenario> kDemoGuardianScenarios = [
+  DemoGuardianScenario(
+    id: 'court_officer_impersonation',
+    title: 'มุกใหม่! อ้างเป็นนิติกรศาล ขู่ส่งคนไปตามถึงบ้าน',
+    subtitle: 'จากข่าวเตือนภัย 17 ธ.ค. 2569 (ปลอมเป็นนิติกรศาลหลอกให้ตกใจ)',
+    channel: 'social',
+    appPackage: 'jp.naver.line.android',
+    sampleText:
+        'สวัสดีครับ โทรจากนิติกรศาลแขวง แจ้งว่าคุณไม่มาตามนัดศาล มีคดีค้างอยู่ '
+        'ถ้าไม่รีบคุยเพื่อเคลียร์คดีและตรวจสอบสำนวนตอนนี้ จะส่งสายตรวจไปตามตัวถึงบ้าน ห้ามบอกใครนะครับ',
+  ),
   DemoGuardianScenario(
     id: 'authority_safe',
     title: 'ขู่คดีบัญชีม้า + สอนงัดตู้เซฟ (2.8 ล้าน)',
@@ -198,7 +209,7 @@ PausePromptResult evaluateSocialPausePrompt({
   if (score > 100) score = 100;
 
   if (score >= 15) {
-    final scenario = _pickScenario(cats);
+    final scenario = _pickScenario(cats, words);
     final tier = tierFor(score);
     final qa = _questionsFor(scenario);
     return PausePromptResult(
@@ -275,7 +286,23 @@ PausePromptResult evaluateIncomingCallPrompt({
   );
 }
 
-GuardianScenario _pickScenario(List<String> categories) {
+const Set<String> _kCourtImpersonationWords = {
+  'นิติกรศาล',
+  'นิติกร',
+  'ศาลแขวง',
+  'ศาลจังหวัด',
+  'เจ้าหน้าที่ศาล',
+  'หมายนัดศาล',
+  'ไม่มาตามนัดศาล',
+  'ส่งสายตรวจ',
+  'เคลียร์คดี',
+  'ตรวจสอบสำนวน',
+};
+
+GuardianScenario _pickScenario(
+  List<String> categories,
+  List<String> matchedWords,
+) {
   if (categories.contains('cyberattack')) {
     return GuardianScenario.cyberattackRemote;
   }
@@ -285,6 +312,9 @@ GuardianScenario _pickScenario(List<String> categories) {
     return GuardianScenario.merchantOrJob;
   }
   if (categories.contains('crypto')) return GuardianScenario.cryptoInvest;
+  if (matchedWords.any(_kCourtImpersonationWords.contains)) {
+    return GuardianScenario.courtOfficer;
+  }
   return GuardianScenario.authoritySafe;
 }
 
@@ -353,12 +383,21 @@ GuardianScenario _pickScenario(List<String> categories) {
         ],
         'คนแปลกหน้าทักแชท: ไม่เชื่อ ไม่รีบ ไม่โอน ไม่บอกรหัส',
       );
+    case GuardianScenario.courtOfficer:
+      return (
+        const [
+          'มีคนโทรหรือทักมาอ้างว่าเป็นนิติกรศาล เจ้าหน้าที่ศาล หรือขู่ว่าจะให้คนมาตามถึงบ้านใช่ไหม?',
+          'เขาเร่งให้รีบคุยต่อทางแชทส่วนตัว ขอให้โอนเงินเคลียร์เรื่อง หรือสั่งห้ามบอกคนใกล้ตัวใช่ไหม?',
+          'ถ้าวางสายตอนนี้แล้วถามคนใกล้ตัว หรือโทรเช็กกับสายด่วน 1441 ก่อน จะปลอดภัยกว่าไหม?',
+        ],
+        'อย่าเพิ่งตกใจ! หน่วยงานรัฐหรือศาลจะไม่โทรหรือทักแชทส่วนตัวมาเร่งให้โอนเงิน วางสายแล้วโทร 1441 หรือปรึกษาคนใกล้ตัวทันที',
+      );
     case GuardianScenario.authoritySafe:
       return (
         const [
           'เขาห้ามคุณวางสาย ห้ามบอกพ่อแม่/เพื่อน หรือสั่งเปิดวิดีโอคอลค้างไว้ใช่ไหม?',
-          'หน่วยงานรัฐจริงไม่เคยสั่งให้โอนตรวจสอบ หรือแตะต้องตู้เซฟ/ทองคำที่บ้าน — ทำไมเขาถึงเร่ง?',
-          'ถ้าวางสายตอนนี้แล้วโทรเช็กเบอร์ทางการเอง หรือโทร 1441 จะปลอดภัยกว่าไหม?',
+          'หน่วยงานรัฐจริงไม่เคยสั่งให้โอนเงินตรวจสอบ หรือแตะต้องตู้เซฟ/ทองคำที่บ้าน — ทำไมเขาถึงเร่งให้ทำทันที?',
+          'ถ้าวางสายตอนนี้แล้วโทรเช็กเบอร์กลางของหน่วยงานเอง หรือโทร 1441 จะปลอดภัยกว่าไหม?',
         ],
         'วางสายทันที! ห้ามโอน ห้ามเปิดตู้เซฟ ห้ามบอกรหัส OTP แล้วโทร AOC 1441 หรือ 191',
       );

@@ -104,6 +104,12 @@ const List<SmsSample> kSmsSamples = [
         'ตำรวจไซเบอร์แจ้งคุณเอี่ยวคดีฟอกเงินบัญชีม้า ห้ามบอกใคร เข้า Telegram ห้องสอบสวนด่วน มิฉะนั้นจะออกหมายจับและประจาน',
   ),
   SmsSample(
+    label: 'มุกใหม่ปลอมเป็นนิติกรศาล + ลิงก์ปลอม',
+    sender: '0912345678',
+    body:
+        'นิติกรศาลแจ้งคุณไม่มาตามนัดศาล หากไม่รีบยืนยันตัวตนและตรวจสอบสำนวนภายในวันนี้จะส่งสายตรวจไปตามตัวที่บ้าน คลิก https://court-verify-th.xyz/case',
+  ),
+  SmsSample(
     label: 'SMS ปกติ (ไม่มีลิงก์)',
     sender: '0812345678',
     body: 'ถึงบ้านแล้วนะ เดี๋ยวเย็นนี้เจอกันที่ร้านอาหารเดิม 6 โมงเย็น',
@@ -148,7 +154,7 @@ final _ipUrlRegex = RegExp(
 final _punycodeOrAtRegex = RegExp(r'(xn--|[a-zA-Z0-9]@[a-zA-Z0-9.-]+)');
 
 final _brandTokensRegex = RegExp(
-  r'\b(kbank|kasikorn|scb|ktb|krungthai|bbl|bangkokbank|ttb|gsb|baac|truemoney|thaipost|kerry|flash|jnt|mflow|m-flow|mea|pea|rd|dsi|police|dbd|sso|dlt|ais|true|dtac)\b',
+  r'\b(kbank|kasikorn|scb|ktb|krungthai|bbl|bangkokbank|ttb|gsb|baac|truemoney|thaipost|kerry|flash|jnt|mflow|m-flow|mea|pea|rd|dsi|police|dbd|sso|dlt|ais|true|dtac|coj|court)\b',
   caseSensitive: false,
 );
 
@@ -159,7 +165,7 @@ final _officialThaiDomainRegex = RegExp(
 
 // ===== FACTOR 3: WORDING, SOCIAL ENGINEERING & CYBERATTACKS =====
 final _orgClaimRegex = RegExp(
-  r'ธนาคาร|การไฟฟ้า|กฟน|กฟภ|ประปา|สรรพากร|ตำรวจ|ไปรษณีย์|ขนส่ง|พัสดุ|ทางด่วน|M-Flow|รัฐบาล|ดิจิทัลวอลเล็ต|กสทช|ศาล|ดีเอสไอ|DSI|ปปง',
+  r'ธนาคาร|การไฟฟ้า|กฟน|กฟภ|ประปา|สรรพากร|ตำรวจ|ไปรษณีย์|ขนส่ง|พัสดุ|ทางด่วน|M-Flow|รัฐบาล|ดิจิทัลวอลเล็ต|กสทช|ศาล|นิติกร|ดีเอสไอ|DSI|ปปง',
   caseSensitive: false,
 );
 

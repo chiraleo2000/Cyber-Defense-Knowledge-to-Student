@@ -59,6 +59,10 @@ void main() {
       final merchant = scanMessage('เชิญเข้า OpenChat ทำบัตรร้านค้าและสร้างเครดิต');
       expect(merchant.categoriesHit.contains('merchant'), isTrue);
       expect(merchant.score, greaterThanOrEqualTo(18));
+
+      final court = scanMessage('นิติกรศาลแขวงแจ้งไม่มาตามนัดศาล จะส่งสายตรวจไปตามตัว');
+      expect(court.categoriesHit.contains('authority'), isTrue);
+      expect(court.score, greaterThanOrEqualTo(15));
     });
 
     test('empty text scores 0', () {

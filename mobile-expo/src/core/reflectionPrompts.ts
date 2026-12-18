@@ -3,6 +3,7 @@ import { tierFor } from './scoring';
 
 export type GuardianScenario =
   | 'authoritySafe'
+  | 'courtOfficer'
   | 'romanceAi'
   | 'merchantOrJob'
   | 'cryptoInvest'
@@ -33,6 +34,16 @@ export interface DemoGuardianScenario {
 }
 
 export const DEMO_GUARDIAN_SCENARIOS: readonly DemoGuardianScenario[] = [
+  {
+    id: 'court_officer_impersonation',
+    title: 'มุกใหม่! อ้างเป็นนิติกรศาล ขู่ส่งคนไปตามถึงบ้าน',
+    subtitle: 'จากข่าวเตือนภัย 17 ธ.ค. 2569 (ปลอมเป็นนิติกรศาลหลอกให้ตกใจ)',
+    channel: 'social',
+    appPackage: 'jp.naver.line.android',
+    sampleText:
+      'สวัสดีครับ โทรจากนิติกรศาลแขวง แจ้งว่าคุณไม่มาตามนัดศาล มีคดีค้างอยู่ ' +
+      'ถ้าไม่รีบคุยเพื่อเคลียร์คดีและตรวจสอบสำนวนตอนนี้ จะส่งสายตรวจไปตามตัวถึงบ้าน ห้ามบอกใครนะครับ',
+  },
   {
     id: 'authority_safe',
     title: 'ขู่คดีบัญชีม้า + สอนงัดตู้เซฟ (2.8 ล้าน)',
@@ -168,7 +179,23 @@ function hasRiskySocialLink(text: string): boolean {
   return false;
 }
 
-function pickScenario(categories: readonly string[]): GuardianScenario {
+const COURT_IMPERSONATION_WORDS = new Set([
+  'นิติกรศาล',
+  'นิติกร',
+  'ศาลแขวง',
+  'ศาลจังหวัด',
+  'เจ้าหน้าที่ศาล',
+  'หมายนัดศาล',
+  'ไม่มาตามนัดศาล',
+  'ส่งสายตรวจ',
+  'เคลียร์คดี',
+  'ตรวจสอบสำนวน',
+]);
+
+function pickScenario(
+  categories: readonly string[],
+  matchedWords: readonly string[]
+): GuardianScenario {
   if (categories.includes('cyberattack')) return 'cyberattackRemote';
   if (categories.includes('smishing')) return 'smsPhishing';
   if (categories.includes('romance')) return 'romanceAi';
@@ -176,6 +203,9 @@ function pickScenario(categories: readonly string[]): GuardianScenario {
     return 'merchantOrJob';
   }
   if (categories.includes('crypto')) return 'cryptoInvest';
+  if (matchedWords.some((w) => COURT_IMPERSONATION_WORDS.has(w))) {
+    return 'courtOfficer';
+  }
   return 'authoritySafe';
 }
 
@@ -246,12 +276,21 @@ function questionsFor(
         ],
         'คนแปลกหน้าทักแชท: ไม่เชื่อ ไม่รีบ ไม่โอน ไม่บอกรหัส',
       ];
+    case 'courtOfficer':
+      return [
+        [
+          'มีคนโทรหรือทักมาอ้างว่าเป็นนิติกรศาล เจ้าหน้าที่ศาล หรือขู่ว่าจะให้คนมาตามถึงบ้านใช่ไหม?',
+          'เขาเร่งให้รีบคุยต่อทางแชทส่วนตัว ขอให้โอนเงินเคลียร์เรื่อง หรือสั่งห้ามบอกคนใกล้ตัวใช่ไหม?',
+          'ถ้าวางสายตอนนี้แล้วถามคนใกล้ตัว หรือโทรเช็กกับสายด่วน 1441 ก่อน จะปลอดภัยกว่าไหม?',
+        ],
+        'อย่าเพิ่งตกใจ! หน่วยงานรัฐหรือศาลจะไม่โทรหรือทักแชทส่วนตัวมาเร่งให้โอนเงิน วางสายแล้วโทร 1441 หรือปรึกษาคนใกล้ตัวทันที',
+      ];
     case 'authoritySafe':
       return [
         [
           'เขาห้ามคุณวางสาย ห้ามบอกพ่อแม่/เพื่อน หรือสั่งเปิดวิดีโอคอลค้างไว้ใช่ไหม?',
-          'หน่วยงานรัฐจริงไม่เคยสั่งให้โอนตรวจสอบ หรือแตะต้องตู้เซฟ/ทองคำที่บ้าน — ทำไมเขาถึงเร่ง?',
-          'ถ้าวางสายตอนนี้แล้วโทรเช็กเบอร์ทางการเอง หรือโทร 1441 จะปลอดภัยกว่าไหม?',
+          'หน่วยงานรัฐจริงไม่เคยสั่งให้โอนเงินตรวจสอบ หรือแตะต้องตู้เซฟ/ทองคำที่บ้าน — ทำไมเขาถึงเร่งให้ทำทันที?',
+          'ถ้าวางสายตอนนี้แล้วโทรเช็กเบอร์กลางของหน่วยงานเอง หรือโทร 1441 จะปลอดภัยกว่าไหม?',
         ],
         'วางสายทันที! ห้ามโอน ห้ามเปิดตู้เซฟ ห้ามบอกรหัส OTP แล้วโทร AOC 1441 หรือ 191',
       ];
@@ -341,7 +380,7 @@ export function evaluateSocialPausePrompt(params: {
   const score = Math.min(100, lex.score + linkScore);
 
   if (score >= 15) {
-    const scenario = pickScenario(lex.cats);
+    const scenario = pickScenario(lex.cats, lex.words);
     const tier = tierFor(score);
     const [questions, actionTip] = questionsFor(scenario);
     return {

@@ -28,5 +28,9 @@ void main() {
     final romanceReply = agentOfflineReply('แฟนต่างชาติอ้างติด ตม. ที่สนามบินขอค่าดำเนินการ');
     expect(romanceReply.contains('Romance Scam'), isTrue);
     expect(romanceReply.contains('AI'), isTrue);
+
+    final courtReply = agentOfflineReply('มีคนโทรมาอ้างเป็นนิติกรศาล บอกว่าไม่มาตามนัด');
+    expect(courtReply.contains('นิติกรศาล'), isTrue);
+    expect(courtReply.contains('1441'), isTrue);
   });
 }

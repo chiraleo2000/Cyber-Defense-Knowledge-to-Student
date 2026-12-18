@@ -33,28 +33,33 @@ describe('Automatic Phishing Link Inspector', () => {
     expect(res.tags).toContain('ลิงก์ย่อซ่อนปลายทาง');
   });
 
-  test('flags Punycode xn-- and @ host masking as fraud', () => {
-    const res = inspectPhishingLink(
-      'https://thaipost@xn--p3e-test.vip/claim'
-    );
+  test.each([
+    [
+      'Punycode xn-- and @ host masking',
+      'https://thaipost@xn--p3e-test.vip/claim',
+      'ปลอมโดเมน Punycode/@',
+    ],
+    [
+      'non-standard port + phishing path + risky TLD',
+      'http://mflow-pay.online:8080/confirm-otp',
+      'พอร์ตผิดปกติ',
+    ],
+    [
+      'court lookalike domain',
+      'http://court-verify-th.xyz/case',
+      'โดเมนเลียนแบบหน่วยงาน/ธนาคาร',
+    ],
+  ])('flags %s as fraud', (_label, url, expectedTag) => {
+    const res = inspectPhishingLink(url);
     expect(res.verdict).toBe('fraud');
     expect(res.score).toBeGreaterThanOrEqual(60);
-    expect(res.tags).toContain('ปลอมโดเมน Punycode/@');
+    expect(res.tags).toContain(expectedTag);
   });
 
   test('flags direct IP URL with login path as fraud', () => {
     const res = inspectPhishingLink('http://198.51.100.24/login');
     expect(res.verdict).toBe('fraud');
     expect(res.tags).toContain('IP URL ตรง');
-  });
-
-  test('flags non-standard port + phishing path + risky TLD as fraud', () => {
-    const res = inspectPhishingLink(
-      'http://mflow-pay.online:8080/confirm-otp'
-    );
-    expect(res.verdict).toBe('fraud');
-    expect(res.score).toBeGreaterThanOrEqual(60);
-    expect(res.tags).toContain('พอร์ตผิดปกติ');
   });
 
   test('recognizes verified official HTTPS Thai bank domain as safe', () => {

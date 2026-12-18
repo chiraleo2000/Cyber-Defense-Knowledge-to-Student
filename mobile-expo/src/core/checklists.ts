@@ -8,14 +8,14 @@ export interface ChecklistItem {
 
 export const QUIZ_ITEMS: readonly ChecklistItem[] = [
   {
-    question: 'มีคนโทรมาอ้างเป็นเจ้าหน้าที่ราชการ ตำรวจ หรือค่ายมือถือ',
+    question: 'มีคนโทรหรือทักมาอ้างว่าเป็นตำรวจ นิติกรศาล เจ้าหน้าที่รัฐ หรือค่ายมือถือ',
     weight: 8,
     icon: 'badge',
     gotoRoutes: ['scan'],
   },
   {
     question:
-      'เมื่อขอเลขที่คดีหรือเอกสารยืนยันตัวตน ฝ่ายตรงข้ามให้ไม่ได้หรือหลบเลี่ยง',
+      'พอจะขอวางสายเพื่อเช็กเองกับหน่วยงาน ฝ่ายตรงข้ามกลับบ่ายเบี่ยงหรือรีบเร่งให้เชื่อทันที',
     weight: 10,
     icon: 'doc',
     gotoRoutes: ['image'],
@@ -113,7 +113,7 @@ export const QUIZ_ITEMS: readonly ChecklistItem[] = [
 
 export const VIDEO_ITEMS: readonly ChecklistItem[] = [
   {
-    question: 'ใช้แอปส่วนตัว เช่น LINE, Facetime, Telegram แทนช่องทางราชการ',
+    question: 'ใช้แอปแชทส่วนตัว เช่น LINE, Facetime, Telegram โทรมาขู่หรือเร่งให้ทำตาม',
     weight: 20,
   },
   {
@@ -125,11 +125,11 @@ export const VIDEO_ITEMS: readonly ChecklistItem[] = [
     weight: 10,
   },
   {
-    question: 'เอกสารราชการที่ส่งมาไม่มีเลขที่หนังสือหรือลายเซ็นที่ตรวจสอบได้',
+    question: 'ส่งรูปเอกสารหรือบัตรมาทางแชทแล้วเร่งให้เชื่อ โดยไม่ให้เวลาเอาไปเช็กเอง',
     weight: 20,
   },
   {
-    question: 'ปฏิเสธแจ้งเลขคดี หรือไม่ยอมให้โทรกลับเบอร์กลางของหน่วยงาน',
+    question: 'ไม่ยอมให้วางสายเพื่อโทรเช็กเองกับเบอร์กลางของหน่วยงานหรือคนใกล้ตัว',
     weight: 20,
   },
   {
@@ -193,11 +193,11 @@ export const INVEST_ITEMS: readonly ChecklistItem[] = [
 
 export const IMAGE_ITEMS: readonly ChecklistItem[] = [
   {
-    question: 'ไม่มีเลขที่หนังสือ ตราครุฑ หรือลายเซ็นที่ตรวจสอบย้อนกลับได้',
+    question: 'ส่งรูปเอกสารอ้างว่าเป็นของหน่วยงานรัฐมาทางแชทส่วนตัวแล้วเร่งให้ทำตามทันที',
     weight: 25,
   },
   {
-    question: 'ใช้ฟอนต์ไม่สม่ำเสมอ มีคำสะกดผิด หรือจัดวางไม่เป็นทางการ',
+    question: 'ตัวหนังสือดูแปลก ๆ ฟอนต์ไม่สม่ำเสมอ มีคำสะกดผิด หรือดูเหมือนตัดแปะ',
     weight: 20,
   },
   {
@@ -205,7 +205,7 @@ export const IMAGE_ITEMS: readonly ChecklistItem[] = [
     weight: 20,
   },
   {
-    question: 'ไม่มีวันที่ เวลา หรือหมายเลขอ้างอิงที่ตรวจสอบได้',
+    question: 'รายละเอียดในภาพดูคลุมเครือ ไม่ชัดเจน หรือไม่ยอมให้เราไปเช็กเองกับหน่วยงาน',
     weight: 15,
   },
   {

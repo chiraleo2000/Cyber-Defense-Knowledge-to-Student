@@ -88,4 +88,15 @@ describe('3-Factor Rule-Based SMS & Cyberattack Analyzer', () => {
     expect(res.linkAnalyses).toHaveLength(1);
     expect(res.hasPhishingFraudLink).toBe(true);
   });
+
+  test('detects court legal officer impersonation SMS with lookalike link', () => {
+    const res = analyzeSmsMessage({
+      sender: '0912345678',
+      body: 'นิติกรศาลแจ้งคุณไม่มาตามนัดศาล หากไม่รีบยืนยันตัวตนและตรวจสอบสำนวนภายในวันนี้จะส่งสายตรวจไปตามตัวที่บ้าน คลิก https://court-verify-th.xyz/case',
+    });
+    expect(res.level).toBe('danger');
+    expect(res.score).toBeGreaterThanOrEqual(70);
+    expect(res.detectedCategories).toContain('authority');
+    expect(res.hasPhishingFraudLink).toBe(true);
+  });
 });

@@ -19,6 +19,7 @@ describe('reflectionPrompts & Guardian evaluation', () => {
   });
 
   test.each<[string, string, GuardianScenario]>([
+    ['court_officer_impersonation', 'LINE', 'courtOfficer'],
     ['romance_ai', 'WhatsApp', 'romanceAi'],
     ['job_openchat', 'LINE', 'merchantOrJob'],
     ['sms_phishing', 'SMS (Messages)', 'smsPhishing'],

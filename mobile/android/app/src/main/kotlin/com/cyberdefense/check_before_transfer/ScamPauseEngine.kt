@@ -34,6 +34,8 @@ object ScamPauseEngine {
                 "บก.สอท", "หมายจับ", "หมายศาล", "เจ้าหน้าที่ AIS", "สำนักงานใหญ่",
                 "ตำรวจไซเบอร์", "กรมสอบสวนคดีพิเศษ", "ห้องสอบสวน", "Telegram", "เทเลแกรม",
                 "กสทช.", "ศาลอาญา", "เจ้าหน้าที่ธนาคาร", "กรมสรรพากร", "กรมพัฒนาธุรกิจการค้า",
+                "นิติกรศาล", "นิติกร", "ศาลแขวง", "ศาลจังหวัด", "เจ้าหน้าที่ศาล",
+                "หมายนัดศาล", "ไม่มาตามนัดศาล", "ส่งสายตรวจ", "ตรวจสอบสำนวน", "เคลียร์คดี",
             ),
         ),
         LexiconGroup(
@@ -157,7 +159,7 @@ object ScamPauseEngine {
     private val ipUrlRegex = Regex("""(?i)(?:https?|hxxps?)://\d{1,3}(?:\.\d{1,3}){3}""")
     private val punycodeOrAtRegex = Regex("""(xn--|[a-zA-Z0-9]@[a-zA-Z0-9.-]+)""")
     private val brandLookalikeRegex = Regex(
-        """(?i)\b(kbank|kasikorn|scb|ktb|krungthai|bbl|bangkokbank|ttb|gsb|baac|truemoney|thaipost|kerry|flash|jnt|mflow|m-flow|mea|pea|rd|dsi|police)\b""",
+        """(?i)\b(kbank|kasikorn|scb|ktb|krungthai|bbl|bangkokbank|ttb|gsb|baac|truemoney|thaipost|kerry|flash|jnt|mflow|m-flow|mea|pea|rd|dsi|police|coj|court)\b""",
     )
     private val officialDomainRegex = Regex(
         """(?i)(?:go\.th|or\.th|ac\.th|kasikornbank\.com|scb\.co\.th|krungthai\.com|bangkokbank\.com|ttbbank\.com|gsb\.or\.th|truemoney\.com|thailandpost\.co\.th|ais\.th|true\.th)\b""",
@@ -280,7 +282,7 @@ object ScamPauseEngine {
         val score = (phoneScore + linkScore + wordScore).coerceAtMost(100)
 
         if (score >= 15) {
-            val scenario = pickScenario(categoriesHit)
+            val scenario = pickScenario(categoriesHit, wordsHit)
             val (questions, tip) = questionsForScenario(scenario)
             val tier = tierFor(score)
             return PauseAssessment(
@@ -376,16 +378,30 @@ object ScamPauseEngine {
         actionTip = "",
     )
 
-    private fun pickScenario(categories: List<String>): String {
+    private val courtImpersonationWords = setOf(
+        "นิติกรศาล", "นิติกร", "ศาลแขวง", "ศาลจังหวัด", "เจ้าหน้าที่ศาล",
+        "หมายนัดศาล", "ไม่มาตามนัดศาล", "ส่งสายตรวจ", "เคลียร์คดี", "ตรวจสอบสำนวน",
+    )
+
+    private fun pickScenario(categories: List<String>, matchedWords: List<String>): String {
         if (categories.contains("cyberattack")) return "cyberattack_remote"
         if (categories.contains("smishing")) return "sms_phishing"
         if (categories.contains("romance")) return "romance_ai"
         if (categories.contains("merchant") || categories.contains("job")) return "merchant_or_job"
         if (categories.contains("crypto")) return "crypto_invest"
+        if (matchedWords.any { courtImpersonationWords.contains(it) }) return "court_officer"
         return "authority_safe"
     }
 
     private fun questionsForScenario(scenario: String): Pair<List<String>, String> = when (scenario) {
+        "court_officer" -> Pair(
+            listOf(
+                "มีคนโทรหรือทักมาอ้างว่าเป็นนิติกรศาล เจ้าหน้าที่ศาล หรือขู่ว่าจะให้คนมาตามถึงบ้านใช่ไหม?",
+                "เขาเร่งให้รีบคุยต่อทางแชทส่วนตัว ขอให้โอนเงินเคลียร์เรื่อง หรือสั่งห้ามบอกคนใกล้ตัวใช่ไหม?",
+                "ถ้าวางสายตอนนี้แล้วถามคนใกล้ตัว หรือโทรเช็กกับสายด่วน 1441 ก่อน จะปลอดภัยกว่าไหม?",
+            ),
+            "อย่าเพิ่งตกใจ! หน่วยงานรัฐหรือศาลจะไม่โทรหรือทักแชทส่วนตัวมาเร่งให้โอนเงิน วางสายแล้วโทร 1441 หรือปรึกษาคนใกล้ตัวทันที",
+        )
         "cyberattack_remote" -> Pair(
             listOf(
                 "มีคนสั่งให้โหลดแอป AnyDesk / TeamViewer หรือเปิดสิทธิ์ Accessibility (การช่วยเหลือพิเศษ) ใช่ไหม?",
