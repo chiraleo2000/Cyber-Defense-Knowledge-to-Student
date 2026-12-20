@@ -472,3 +472,79 @@ body { overflow-x: hidden; }
   .doc { box-shadow: none; border: none; padding: 0; max-width: none; }
   body { padding-bottom: 0; }
 }
+
+/* Dashboard สถิติภัยออนไลน์ (ธ.ค. 2569) */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.stat-card {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--navy);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.stat-card.stat-danger { border-top-color: var(--red); }
+.stat-card.stat-amber { border-top-color: var(--amber); }
+.stat-num {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+}
+.stat-card.stat-danger .stat-num { color: var(--red); }
+.stat-card.stat-amber .stat-num { color: var(--amber-ink); }
+.stat-lbl {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 4px;
+}
+.stat-sub {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.stat-bars {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 12px 0 20px;
+}
+.stat-bars-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.stat-bar-row {
+  display: grid;
+  grid-template-columns: 180px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  margin: 7px 0;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+.stat-bar-row b { text-align: right; color: var(--navy); }
+.stat-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--navy);
+}
+.stat-bar-fill.amber { background: var(--amber); }
+.stat-bar-fill.red { background: var(--red); }
+@media (max-width: 520px) {
+  .stat-bar-row { grid-template-columns: 135px 1fr 38px; font-size: 0.8rem; }
+}
