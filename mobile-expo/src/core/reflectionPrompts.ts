@@ -4,6 +4,7 @@ import { tierFor } from './scoring';
 export type GuardianScenario =
   | 'authoritySafe'
   | 'courtOfficer'
+  | 'virtualKidnapping'
   | 'recoveryScam'
   | 'phoneBorrowScam'
   | 'romanceAi'
@@ -36,6 +37,16 @@ export interface DemoGuardianScenario {
 }
 
 export const DEMO_GUARDIAN_SCENARIOS: readonly DemoGuardianScenario[] = [
+  {
+    id: 'virtual_kidnapping_udon',
+    title: 'กักขังทิพย์! นศ.ปี 3 เปิดโรงแรม + ขู่ยายไถ่ตัว 1 แสน',
+    subtitle: 'จากข่าวช่อง 7HD 20 ธ.ค. 2569 (จ.อุดรธานี — ช่วยปลอดภัยแล้ว)',
+    channel: 'social',
+    appPackage: 'jp.naver.line.android',
+    sampleText:
+      'จับตัวประกันหลานสาวไว้แล้วเพราะติดหนี้พนัน สั่งเปิดห้องพักและจ่ายค่าห้องให้ตัดขาดการติดต่อ ' +
+      'ถ้าไม่โอนไถ่ตัว 1 แสนบาทจะตัดนิ้วส่งขายต่างประเทศ',
+  },
   {
     id: 'recovery_lost_item_scam',
     title: 'ช้ำซ้ำซ้อน! โพสต์ตามรถหาย โดนสวมรอยตำรวจหลอกโอนค่าไถ่',
@@ -230,6 +241,19 @@ const PHONE_BORROW_WORDS = new Set([
   'ปลดล็อกแอปธนาคาร',
 ]);
 
+const VIRTUAL_KIDNAPPING_WORDS = new Set([
+  'ตัดนิ้ว',
+  'ขายต่างประเทศ',
+  'จับตัวประกัน',
+  'ไถ่ตัว',
+  'ติดหนี้พนัน',
+  'ไม่รับรองความปลอดภัย',
+  'เปิดห้องพัก',
+  'จ่ายค่าห้อง',
+  'ตัดขาดการติดต่อ',
+  'ห้ามติดต่อใคร',
+]);
+
 const SCENARIO_BY_CATEGORY: ReadonlyArray<[string, GuardianScenario]> = [
   ['cyberattack', 'cyberattackRemote'],
   ['smishing', 'smsPhishing'],
@@ -248,6 +272,9 @@ function pickScenario(
   }
   if (matchedWords.some((w) => RECOVERY_SCAM_WORDS.has(w))) {
     return 'recoveryScam';
+  }
+  if (matchedWords.some((w) => VIRTUAL_KIDNAPPING_WORDS.has(w))) {
+    return 'virtualKidnapping';
   }
   const catMatch = SCENARIO_BY_CATEGORY.find(([cat]) =>
     categories.includes(cat)
@@ -325,6 +352,15 @@ function questionsFor(
           'หยุดหายใจ 5 วินาที แล้วถามคนใกล้ตัวก่อนตอบตกลงหรือโอนเงิน',
         ],
         'คนแปลกหน้าทักแชท: ไม่เชื่อ ไม่รีบ ไม่โอน ไม่บอกรหัส',
+      ];
+    case 'virtualKidnapping':
+      return [
+        [
+          'คนโทรมาอ้างว่าจับตัวลูกหลานไว้หรือสั่งให้เปิดห้องพักโรงแรมแยกตัวออกจากครอบครัวใช่ไหม?',
+          'เช็กด้วย "รหัสลับครอบครัว" หรือโทรหาเพื่อนสนิท/หอพัก/อาจารย์ผ่านเบอร์เดิมที่บันทึกไว้แล้วหรือยัง?',
+          'อย่าโอนเงินให้เบอร์ที่โทรกลับไม่ได้! รีบโทร 191 ช่วยตรวจโรงแรมใกล้มหาวิทยาลัย และโทร 1441 ทันที',
+        ],
+        'ระวังมุกกักขังทิพย์! ห้ามโอนเงินค่าไถ่ โทร 191 ช่วยตามหาลูกหลานและ 1441 (หากเครียด/ตกใจโทรสายด่วนสุขภาพจิต 1323 ได้ 24 ชม.)',
       ];
     case 'recoveryScam':
       return [

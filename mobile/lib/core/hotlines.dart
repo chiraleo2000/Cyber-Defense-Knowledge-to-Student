@@ -23,6 +23,10 @@ const List<Hotline> kHotlines = [
     number: '1599',
     name: 'สายด่วนตำรวจไซเบอร์ (บช.สอท.)',
   ),
+  Hotline(
+    number: '1323',
+    name: 'สายด่วนสุขภาพจิต (กรมสุขภาพจิต 24 ชม.)',
+  ),
 ];
 
 const String kDisclaimerText =

@@ -70,6 +70,14 @@ void main() {
       expect(workpoint.categoriesHit.contains('money'), isTrue);
       expect(workpoint.categoriesHit.contains('romance'), isTrue);
       expect(workpoint.categoriesHit.contains('cyberattack'), isTrue);
+
+      final kidnap = scanMessage(
+        'จับตัวประกันเปิดห้องพักจ่ายค่าห้องขู่ตัดนิ้วขายต่างประเทศ และหมอทหาร UN ให้สแกน QR ยืนยันตัวตน',
+      );
+      expect(kidnap.categoriesHit.contains('threat'), isTrue);
+      expect(kidnap.categoriesHit.contains('control'), isTrue);
+      expect(kidnap.categoriesHit.contains('romance'), isTrue);
+      expect(kidnap.categoriesHit.contains('bec_phishing'), isTrue);
     });
 
     test('empty text scores 0', () {

@@ -20,6 +20,11 @@ export const HOTLINES: readonly Hotline[] = [
     name: 'สายด่วนตำรวจไซเบอร์ (บช.สอท.)',
     telUri: 'tel:1599',
   },
+  {
+    number: '1323',
+    name: 'สายด่วนสุขภาพจิต (กรมสุขภาพจิต 24 ชม.)',
+    telUri: 'tel:1323',
+  },
 ];
 
 export const DISCLAIMER_TEXT =

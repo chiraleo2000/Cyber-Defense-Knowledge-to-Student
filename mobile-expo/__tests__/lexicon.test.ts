@@ -83,4 +83,25 @@ describe('LEXICON & scanMessage', () => {
       ])
     );
   });
+
+  test('detects virtual kidnapping, UN military doctor, and fake QR keywords', () => {
+    const res = scanMessage(
+      'จับตัวประกันสั่งเปิดห้องพักและจ่ายค่าห้องขู่ตัดนิ้วขายต่างประเทศ พร้อมหมอทหาร UN ให้สแกน QR ยืนยันตัวตน'
+    );
+    expect(res.categoriesHit.has('threat')).toBe(true);
+    expect(res.categoriesHit.has('control')).toBe(true);
+    expect(res.categoriesHit.has('romance')).toBe(true);
+    expect(res.categoriesHit.has('bec_phishing')).toBe(true);
+    expect(res.hits.map((h) => h.word)).toEqual(
+      expect.arrayContaining([
+        'จับตัวประกัน',
+        'เปิดห้องพัก',
+        'จ่ายค่าห้อง',
+        'ตัดนิ้ว',
+        'ขายต่างประเทศ',
+        'หมอทหาร UN',
+        'สแกน QR ยืนยันตัวตน',
+      ])
+    );
+  });
 });

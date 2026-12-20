@@ -47,6 +47,14 @@ void main() {
       );
       expect(doctor.shouldAlert, isTrue);
       expect(doctor.scenario, GuardianScenario.romanceAi);
+
+      final kidnap = evaluateSocialPausePrompt(
+        sourceLabel: 'LINE',
+        text: 'จับตัวประกันหลานสาวสั่งเปิดห้องพักและจ่ายค่าห้องขู่ตัดนิ้วส่งขายต่างประเทศ',
+      );
+      expect(kidnap.shouldAlert, isTrue);
+      expect(kidnap.scenario, GuardianScenario.virtualKidnapping);
+      expect(kidnap.actionTip, contains('1323'));
     });
 
     test('detects romance AI airport customs scam', () {

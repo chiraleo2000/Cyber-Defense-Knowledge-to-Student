@@ -109,4 +109,15 @@ describe('3-Factor Rule-Based SMS & Cyberattack Analyzer', () => {
     expect(res.level).not.toBe('safe');
     expect(res.matchedKeywords).toContain('ค่าไถ่รถ');
   });
+
+  test('detects virtual kidnapping ransom SMS from +697 prefix', () => {
+    const sample = SMS_SAMPLES.find((s) => s.sender === '+6970819999')!;
+    const res = analyzeSmsMessage({
+      sender: sample.sender,
+      body: sample.body,
+    });
+    expect(res.level).toBe('danger');
+    expect(res.score).toBeGreaterThanOrEqual(70);
+    expect(res.detectedCategories).toContain('threat');
+  });
 });

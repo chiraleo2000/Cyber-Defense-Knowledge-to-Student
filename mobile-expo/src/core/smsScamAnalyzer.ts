@@ -88,6 +88,11 @@ export const SMS_SAMPLES: readonly SmsSample[] = [
     body: 'สวัสดีครับ ตำรวจโทรแจ้งว่าเจอรถจักรยานยนต์ที่โพสต์ตามหาอยู่ร้านมือสอง ให้รีบโอนค่าไถ่รถและโอนค่ามัดจำรับของ 17,000 บาทภายในวันนี้',
   },
   {
+    label: 'กักขังทิพย์! ขู่ญาติจับตัวหลานติดหนี้พนัน เรียกไถ่ตัว 1 แสน',
+    sender: '+6970819999',
+    body: 'จับตัวประกันหลานสาวไว้แล้วเพราะติดหนี้พนัน สั่งเปิดห้องพักและตัดขาดการติดต่อ ต้องโอนไถ่ตัว 100,000 บาทภายในวันนี้ หากไม่โอนจะตัดนิ้วส่งขายต่างประเทศ ไม่รับรองความปลอดภัย',
+  },
+  {
     label: 'SMS ปกติ (ไม่มีลิงก์)',
     sender: '0812345678',
     body: 'ถึงบ้านแล้วนะ เดี๋ยวเย็นนี้เจอกันที่ร้านอาหารเดิม 6 โมงเย็น',
@@ -444,6 +449,12 @@ function evaluateWordFactor(params: {
     wordScore += clamp(Math.round(lex.score * 0.75), 15, 42);
     if (detectedCategories.includes('cyberattack')) {
       wordScore += 8;
+    }
+    if (
+      detectedCategories.includes('threat') &&
+      detectedCategories.includes('control')
+    ) {
+      wordScore += 10;
     }
     for (const h of lex.hits) {
       if (!matchedKeywords.includes(h.word)) {

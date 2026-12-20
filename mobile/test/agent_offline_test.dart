@@ -44,5 +44,10 @@ void main() {
     final doctorReply = agentOfflineReply('ชายอ้างเป็นทหารแพทย์อเมริกันให้โอนเงินซ้ำ');
     expect(doctorReply.contains('ทหารแพทย์อเมริกัน'), isTrue);
     expect(doctorReply.contains('โอนซ้ำ'), isTrue);
+
+    final kidnapReply = agentOfflineReply('โทรขู่จับตัวประกันหลานสาวจะตัดนิ้วเรียกไถ่ตัว 1 แสน');
+    expect(kidnapReply.contains('191'), isTrue);
+    expect(kidnapReply.contains('1441'), isTrue);
+    expect(kidnapReply.contains('1323'), isTrue);
   });
 }

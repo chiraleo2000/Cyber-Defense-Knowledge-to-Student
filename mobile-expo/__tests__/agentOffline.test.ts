@@ -43,6 +43,21 @@ describe('agentOfflineReply', () => {
       ['ขอยืมโทรศัพท์', '1441'],
     ],
     [
+      'virtual kidnapping ransom query',
+      'มีคนโทรขู่จับตัวประกันหลานติดหนี้พนันจะตัดนิ้วเรียกไถ่ตัว 1 แสน',
+      ['กักขังทิพย์', '191', '1323'],
+    ],
+    [
+      'UN military doctor romance query',
+      'ชายอ้างเป็นหมอทหาร UN ในเยเมนให้ช่วยเขียนจดหมายลาพักร้อน',
+      ['UN', 'Romance Scam'],
+    ],
+    [
+      'fake QR code quishing query',
+      'มีป้ายให้สแกน QR ยืนยันตัวตนที่หน้าร้าน',
+      ['Quishing', '1441'],
+    ],
+    [
       'benign fallback query',
       'สวัสดีครับ มีคำถามทั่วไป',
       ['1441/191'],

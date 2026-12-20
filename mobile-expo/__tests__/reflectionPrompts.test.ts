@@ -19,6 +19,7 @@ describe('reflectionPrompts & Guardian evaluation', () => {
   });
 
   test.each<[string, string, GuardianScenario]>([
+    ['virtual_kidnapping_udon', 'LINE', 'virtualKidnapping'],
     ['recovery_lost_item_scam', 'LINE', 'recoveryScam'],
     ['phone_borrow_bank_scam', 'LINE', 'phoneBorrowScam'],
     ['court_officer_impersonation', 'LINE', 'courtOfficer'],
