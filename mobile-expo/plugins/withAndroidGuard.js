@@ -1,10 +1,11 @@
 const { withAndroidManifest } = require('expo/config-plugins');
 
+// v1.0 Play Store build requests only minimal, actively used permissions.
+// Overlay/call-screening permissions (SYSTEM_ALERT_WINDOW, READ_PHONE_STATE,
+// READ_CONTACTS) are reserved for a future dedicated native build with
+// prominent in-app disclosure so v1.0 avoids Sensitive Permissions rejection.
 const GUARD_PERMISSIONS = [
   'android.permission.POST_NOTIFICATIONS',
-  'android.permission.SYSTEM_ALERT_WINDOW',
-  'android.permission.READ_PHONE_STATE',
-  'android.permission.READ_CONTACTS',
   'android.permission.VIBRATE',
 ];
 

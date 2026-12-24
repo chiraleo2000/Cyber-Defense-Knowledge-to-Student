@@ -1,0 +1,32 @@
+# Exclude dependencies, build outputs, tests, and all private credentials from EAS Build archives.
+# Note: .easignore takes precedence over .gitignore for EAS Build uploads.
+node_modules/
+.expo/
+dist/
+web-build/
+coverage/
+__tests__/
+
+# Signing keys & store credentials
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+*service-account*.json
+*google-play*.json
+
+# Local environment & logs
+.env
+.env.*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.tsbuildinfo
+
+# Generated native folders
+/ios
+/android
