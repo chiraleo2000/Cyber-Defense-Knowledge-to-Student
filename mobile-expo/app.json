@@ -49,7 +49,8 @@
           "photosPermission": "แอปต้องการเข้าถึงรูปภาพเพื่อตรวจข้อมูล EXIF บนเครื่องโดยไม่อัปโหลดภาพออก"
         }
       ],
-      "./plugins/withAndroidGuard"
+      "./plugins/withAndroidGuard",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
