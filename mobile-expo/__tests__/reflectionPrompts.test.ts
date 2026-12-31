@@ -5,7 +5,7 @@ import {
   GuardianScenario,
 } from '@/core/reflectionPrompts';
 
-describe('reflectionPrompts & Guardian evaluation', () => {
+describe('reflectionPrompts & Police-Blacklist-Only Guardian evaluation', () => {
   test('detects authority safe-cracking scam scenario', () => {
     const s = DEMO_GUARDIAN_SCENARIOS.find((x) => x.id === 'authority_safe')!;
     const res = evaluateSocialPausePrompt({
@@ -40,17 +40,27 @@ describe('reflectionPrompts & Guardian evaluation', () => {
     }
   );
 
-  test('routes American military doctor romance lure to romanceAi', () => {
+  test('alerts on email with dangerous .pdf.zip attachment and password lure', () => {
     const res = evaluateSocialPausePrompt({
-      sourceLabel: 'LINE',
-      text: 'ชายอ้างเป็นทหารแพทย์อเมริกันหลอกให้โอนเงินซ้ำในวันถัดไป',
+      sourceLabel: 'อีเมล (Mail)',
+      text: 'ส่งเอกสารแจ้งหนี้ กรุณาแตกไฟล์ รหัสเปิดไฟล์: 2569',
+      attachments: ['invoice.pdf.zip'],
     });
     expect(res.shouldAlert).toBe(true);
-    expect(res.scenario).toBe('romanceAi');
-    expect(res.actionTip).toContain('1441');
+    expect(res.score).toBeGreaterThanOrEqual(60);
+    expect(res.matchedCategories).toContain('cyberattack');
   });
 
-  test('triggers gentle stranger nudge for unknown sender without scam keywords', () => {
+  test('does NOT nudge on benign unknown chat by default (strangerNudgeEnabled defaults to false)', () => {
+    const res = evaluateSocialPausePrompt({
+      sourceLabel: 'LINE',
+      text: 'สวัสดีครับ มาส่งพัสดุหน้าหอแล้วนะครับ',
+      isKnownContact: false,
+    });
+    expect(res.shouldAlert).toBe(false);
+  });
+
+  test('allows explicit opt-in gentle stranger nudge when user turns it on', () => {
     const res = evaluateSocialPausePrompt({
       sourceLabel: 'LINE',
       text: 'สวัสดีครับ ขอสอบถามเรื่องทั่วไปหน่อยครับ',
@@ -61,12 +71,34 @@ describe('reflectionPrompts & Guardian evaluation', () => {
     expect(res.scenario).toBe('strangerSocial');
   });
 
-  test('evaluates unknown incoming call without blocking', () => {
-    const unknown = evaluateIncomingCallPrompt({ isKnownContact: false });
-    expect(unknown.shouldAlert).toBe(true);
-    expect(unknown.scenario).toBe('unknownCall');
+  test('incoming call alerts ONLY on Police Blacklist or +697/+698/+699 (not every unknown call)', () => {
+    const voip = evaluateIncomingCallPrompt({
+      phoneNumber: '+6970981234',
+      isKnownContact: false,
+    });
+    expect(voip.shouldAlert).toBe(true);
+    expect(voip.scenario).toBe('policeBlacklistedCall');
+    expect(voip.score).toBeGreaterThanOrEqual(80);
 
+    const blacklisted = evaluateIncomingCallPrompt({
+      phoneNumber: '+66998887766',
+      policeBlacklist: ['099-888-7766'],
+      isKnownContact: false,
+    });
+    expect(blacklisted.shouldAlert).toBe(true);
+    expect(blacklisted.scenario).toBe('policeBlacklistedCall');
+
+    // Realistic benign delivery rider / unknown Thai mobile — must stay quiet!
+    const rider = evaluateIncomingCallPrompt({
+      phoneNumber: '0891234567',
+      policeBlacklist: ['099-888-7766'],
+      isKnownContact: false,
+    });
+    expect(rider.shouldAlert).toBe(false);
+
+    // Known contact always quiet
     const known = evaluateIncomingCallPrompt({
+      phoneNumber: '0812345678',
       isKnownContact: true,
       isHiddenOrPrivate: false,
     });

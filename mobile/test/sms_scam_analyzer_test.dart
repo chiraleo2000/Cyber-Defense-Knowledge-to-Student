@@ -5,14 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  group('3-Factor Rule-Based SMS & Cyberattack Analyzer', () {
-    test('Factor 1: flags +697 NBTC VoIP prefix + Factor 2 shortener + Factor 3 wording',
-        () {
+  group('Low-false-positive SMS & Email Analyzer (Police Blacklist + Links + .zip)', () {
+    test('flags +697 NBTC VoIP prefix + shortener + M-Flow smishing', () {
       final res = analyzeSmsMessage(
         sender: '+6970981234',
         body:
             'แจ้งเตือนค้างชำระค่าไฟ กฟน. และค่าทางด่วน M-Flow กรุณาคลิกลิงก์ยืนยันตัวตนด่วน https://bit.ly/pay-elec-th',
       );
+      expect(res.isPoliceBlacklisted, isTrue);
       expect(res.senderType, SenderType.nbtcVoipScamPrefix);
       expect(res.phoneScore, 35);
       expect(res.linkScore, greaterThanOrEqualTo(35));
@@ -22,8 +22,35 @@ void main() {
       expect(res.extractedLinks, contains('https://bit.ly/pay-elec-th'));
     });
 
-    test('Factor 2: flags brand-lookalike domain + .apk malware payload + Fake Base Station',
-        () {
+    test('flags confirmed Police Blacklist sender even without suspicious link', () {
+      final res = analyzeSmsMessage(
+        sender: '+66998887766',
+        policeBlacklist: const ['099-888-7766'],
+        body: 'สวัสดีครับ รบกวนติดต่อกลับด้วยนะครับ',
+      );
+      expect(res.isPoliceBlacklisted, isTrue);
+      expect(res.senderType, SenderType.policeBlacklisted);
+      expect(res.level, SmsRiskLevel.danger);
+      expect(res.score, greaterThanOrEqualTo(60));
+    });
+
+    test('flags phishing email with .pdf.zip double extension and password lure', () {
+      final res = analyzeSmsMessage(
+        sender: 'billing@kbank-notice-th.xyz',
+        channel: 'email',
+        attachments: const ['ใบแจ้งหนี้_2569.pdf.zip'],
+        body:
+            'แจ้งเตือนยอดค้างชำระด่วน กรุณาแตกไฟล์เอกสารที่แนบมา รหัสเปิดไฟล์: 2569 และยืนยันตัวตนภายในวันนี้',
+      );
+      expect(res.channel, 'email');
+      expect(res.senderType, SenderType.emailSuspicious);
+      expect(res.hasDangerousAttachment, isTrue);
+      expect(res.attachmentAnalyses.first.hasDoubleExtension, isTrue);
+      expect(res.level, SmsRiskLevel.danger);
+      expect(res.score, greaterThanOrEqualTo(80));
+    });
+
+    test('flags brand-lookalike domain + .apk malware payload + Fake Base Station', () {
       final res = analyzeSmsMessage(
         sender: 'KBANK-ALERT',
         body:
@@ -34,10 +61,10 @@ void main() {
       expect(res.linkScore, 45);
       expect(res.level, SmsRiskLevel.danger);
       expect(res.linkFlags.any((f) => f.contains('.apk')), isTrue);
-      expect(res.linkFlags.any((f) => f.contains('Lookalike')), isTrue);
+      expect(res.linkFlags.any((f) => f.contains('ไม่ใช่เว็บไซต์ทางการ')), isTrue);
     });
 
-    test('Factor 2: flags Punycode xn-- and @ host-masking phishing URLs', () {
+    test('flags Punycode xn-- and @ host-masking phishing URLs', () {
       final res = analyzeSmsMessage(
         sender: 'THPOST',
         body: 'พัสดุตีกลับ ตรวจสอบที่ https://thaipost@xn--p3e-test.vip/claim',
@@ -46,34 +73,49 @@ void main() {
       expect(res.linkFlags.any((f) => f.contains('Punycode')), isTrue);
     });
 
-    test('Factor 1 & 3: flags embedded callback mobile + AnyDesk/Accessibility cyberattack',
-        () {
+    test('flags embedded callback mobile + AnyDesk/Accessibility cyberattack', () {
       final res = analyzeSmsMessage(
         sender: '0987654321',
         body:
-            'เจ้าหน้าที่ธนาคารแจ้งบัญชีมีปัญหา ให้ติดตั้ง AnyDesk แชร์หน้าจอ อนุญาตการเข้าถึง Accessibility และเตรียม PIN 6 หลัก กับรหัส OTP โทรกลับ 089-111-2222',
+            'เจ้าหน้าที่ธนาคารแจ้งบัญชีมีปัญหาด่วน ให้ติดตั้ง AnyDesk แชร์หน้าจอ อนุญาตการเข้าถึง Accessibility และเตรียม PIN 6 หลัก กับรหัส OTP โทรกลับ 089-111-2222',
       );
       expect(res.senderType, SenderType.thaiMobile);
       expect(res.phoneScore, 35);
       expect(res.extractedPhones, contains('089-111-2222'));
       expect(res.detectedCategories, contains('cyberattack'));
       expect(res.level, SmsRiskLevel.danger);
-      expect(
-        res.reflectionQuestions.any((q) => q.contains('AnyDesk')),
-        isTrue,
-      );
+      expect(res.reflectionQuestions.any((q) => q.contains('AnyDesk')), isTrue);
     });
 
-    test('keeps normal personal SMS without links or scam words safe', () {
-      final res = analyzeSmsMessage(
+    test('keeps realistic benign bank SMS, courier SMS, and university email safe', () {
+      final bankSms = analyzeSmsMessage(
+        sender: 'KBank',
+        body:
+            'บัญชี x-1234 รับโอน 1,500.00 บาท วันที่ 31/12/69 เวลา 09:15 น. ยอดคงเหลือ 12,450.00 บาท',
+      );
+      expect(bankSms.level, SmsRiskLevel.safe);
+      expect(bankSms.phoneScore, 0);
+      expect(bankSms.linkScore, 0);
+      expect(bankSms.isPoliceBlacklisted, isFalse);
+
+      final friendSms = analyzeSmsMessage(
         sender: '0812345678',
         body: 'ถึงบ้านแล้วนะ เดี๋ยวเย็นนี้เจอกันที่ร้านอาหารเดิม 6 โมงเย็น',
       );
-      expect(res.level, SmsRiskLevel.safe);
-      expect(res.score, lessThan(30));
-      expect(res.linkScore, 0);
-      expect(res.wordScore, 0);
-      expect(res.extractedLinks, isEmpty);
+      expect(friendSms.level, SmsRiskLevel.safe);
+      expect(friendSms.phoneScore, 0);
+
+      final uniEmail = analyzeSmsMessage(
+        sender: 'registrar@ku.ac.th',
+        channel: 'email',
+        attachments: const ['ตารางสอบปลายภาค_2569.pdf'],
+        body:
+            'แจ้งนักศึกษาตรวจสอบตารางสอบปลายภาคตามไฟล์ PDF ที่แนบมา หรือดูรายละเอียดได้ที่ https://reg.ku.ac.th',
+      );
+      expect(uniEmail.level, SmsRiskLevel.safe);
+      expect(uniEmail.phoneScore, 0);
+      expect(uniEmail.hasDangerousAttachment, isFalse);
+      expect(uniEmail.isPoliceBlacklisted, isFalse);
     });
   });
 

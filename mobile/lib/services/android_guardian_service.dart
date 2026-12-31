@@ -68,7 +68,7 @@ class GuardianConfigModel {
         socialGuardEnabled: true,
         callGuardEnabled: true,
         overlayPopupEnabled: true,
-        strangerNudgeEnabled: true,
+        strangerNudgeEnabled: false,
         watchedPackages: kMonitoredSocialApps.keys.toList(),
       );
 
@@ -227,7 +227,7 @@ class AndroidGuardianService {
       socialGuardEnabled: prefs.getBool(_prefSocial) ?? true,
       callGuardEnabled: prefs.getBool(_prefCall) ?? true,
       overlayPopupEnabled: prefs.getBool(_prefOverlay) ?? true,
-      strangerNudgeEnabled: prefs.getBool(_prefStranger) ?? true,
+      strangerNudgeEnabled: prefs.getBool(_prefStranger) ?? false,
       watchedPackages:
           prefs.getStringList(_prefPackages) ?? kMonitoredSocialApps.keys.toList(),
     );
@@ -333,15 +333,18 @@ class AndroidGuardianService {
     }
 
     final sourceLabel = channelType == 'call'
-        ? 'จำลองสายเข้าเบอร์แปลก'
+        ? 'จำลองสายใน Blacklist ตำรวจ'
         : 'จำลอง ${kMonitoredSocialApps[appPackage] ?? 'แชทโซเชียล'}';
     final result = channelType == 'call'
-        ? evaluateIncomingCallPrompt(isKnownContact: false)
+        ? evaluateIncomingCallPrompt(
+            phoneNumber: text.trim().isEmpty ? '+6970981234' : text.trim(),
+            isKnownContact: false,
+          )
         : evaluateSocialPausePrompt(
             sourceLabel: sourceLabel,
             text: text,
             isKnownContact: false,
-            strangerNudgeEnabled: true,
+            strangerNudgeEnabled: false,
           );
 
     final record = GuardianAlertRecord(

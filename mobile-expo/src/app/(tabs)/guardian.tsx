@@ -82,8 +82,9 @@ export default function GuardianScreen() {
 
       <Text style={styles.title}>เกราะแจ้งเตือนก่อนโดนหลอก</Text>
       <Text style={styles.subtitle}>
-        เมื่อมีสายเบอร์แปลกโทรเข้า หรือมีข้อความโซเชียลมีเดียที่เข้าข่ายเสี่ยง
-        ระบบจะเด้ง Pop-up ตั้งคำถาม 3 ข้อทันทีเพื่อเบรกความตกใจก่อนโอนเงิน
+        แจ้งเตือนสายเรียกเข้าเฉพาะเบอร์ใน Blacklist ตำรวจ / AOC 1441 / DE-fence
+        และรหัส +697/+698/+699 (ไม่เตือนทุกเบอร์แปลกเพื่อลดการรบกวน)
+        พร้อมตรวจ SMS อีเมล ลิงก์ และไฟล์แนบ .zip/.apk แบบไม่เพิ่มภาระ
       </Text>
 
       <View style={styles.capBanner}>
@@ -134,9 +135,9 @@ export default function GuardianScreen() {
 
         <View style={styles.switchRow}>
           <View style={styles.switchLabelWrap}>
-            <Text style={styles.switchItem}>เตือนเมื่อรับสายเบอร์แปลกหน้า</Text>
+            <Text style={styles.switchItem}>เตือนเฉพาะสาย Blacklist ตำรวจ</Text>
             <Text style={styles.switchSub}>
-              แจ้งเตือนตั้งสติทันทีเมื่อเบอร์ไม่อยู่ในรายชื่อ (ไม่ตัดสาย)
+              เตือนเฉพาะเบอร์ใน Blacklist ตำรวจ / AOC 1441 และรหัส +697/+698/+699 (ไม่เตือนเบอร์ทั่วไป)
             </Text>
           </View>
           <Switch
@@ -154,10 +155,10 @@ export default function GuardianScreen() {
         <View style={styles.switchRow}>
           <View style={styles.switchLabelWrap}>
             <Text style={styles.switchItem}>
-              โหมดเตือนคนแปลกหน้า (Nudge)
+              โหมดเตือนคนแปลกหน้า (Nudge — ปิดเป็นค่าเริ่มต้น)
             </Text>
             <Text style={styles.switchSub}>
-              เตือนเบาๆ เมื่อคนนอกรายชื่อทักมา แม้ยังไม่พบคำศัพท์มิจฉาชีพ
+              เปิดเฉพาะเมื่อต้องการเตือนทุกแชทจากคนนอกรายชื่อ (อาจมีแจ้งเตือนถี่ขึ้น)
             </Text>
           </View>
           <Switch

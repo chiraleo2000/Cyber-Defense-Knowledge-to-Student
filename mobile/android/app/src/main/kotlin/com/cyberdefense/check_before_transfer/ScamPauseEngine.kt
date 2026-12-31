@@ -122,6 +122,8 @@ object ScamPauseEngine {
                 "ดาวน์โหลดแอป", "ติดตั้งแอป", ".apk",
                 "กฟน.", "กฟภ.", "คืนภาษี", "เงินดิจิทัล", "แลกพอยต์", "รับรางวัล",
                 "แอดไลน์", "ลงทะเบียนรับสิทธิ์",
+                "แจกของขวัญปีใหม่", "คูปองส่วนลดปีใหม่", "รับเงินฟรีส่งท้ายปี",
+                "รหัสเปิดไฟล์", "แตกไฟล์",
             ),
         ),
         LexiconGroup(
@@ -163,7 +165,10 @@ object ScamPauseEngine {
     private val riskyTldRegex = Regex(
         """(?i)\.(?:xyz|top|vip|cc|icu|click|loan|work|site|online|shop|buzz|cfd|sbs|tk|ml|ga|cf|gq|pw|monster)(?:/|\b|\?|$)""",
     )
-    private val malwareExtRegex = Regex("""(?i)\.(?:apk|exe|msi|scr|bat|vbs|zip)(?:\?|$|\s|\b)""")
+    private val malwareExtRegex = Regex("""(?i)\.(?:apk|exe|msi|scr|bat|vbs|zip|rar|7z)(?:\?|$|\s|\b)""")
+    private val doubleExtRegex = Regex("""(?i)\.(?:pdf|doc|docx|xls|xlsx|jpg|jpeg|png|txt)\.(?:zip|rar|7z|exe|apk|scr|bat|vbs|js|ps1|docm|xlsm|html|htm|iso)(?:\?|$|\s|\b)""")
+    private val passwordArchiveLureRegex = Regex("""(?i)(?:รหัสเปิดไฟล์|รหัสผ่านไฟล์|รหัสแตกไฟล์|แตกไฟล์|ใส่รหัส|password\s*[:=]|pass\s*[:=]|pw\s*[:=]|unzip|extract)""")
+    private val archiveExtRegex = Regex("""(?i)\.(?:zip|rar|7z|tar|gz)(?:\?|$|\s|\b)""")
     private val ipUrlRegex = Regex("""(?i)(?:https?|hxxps?)://\d{1,3}(?:\.\d{1,3}){3}""")
     private val punycodeOrAtRegex = Regex("""(xn--|[a-zA-Z0-9]@[a-zA-Z0-9.-]+)""")
     private val brandLookalikeRegex = Regex(
@@ -180,15 +185,35 @@ object ScamPauseEngine {
         else -> "อันตรายเฉียบพลัน"
     }
 
+    private fun normalizePhone(raw: String): String {
+        val cleaned = raw.trim().replace(Regex("""[\s\-()]"""), "")
+        return if (cleaned.startsWith("00")) "+${cleaned.drop(2)}" else cleaned
+    }
+
+    private fun isPhoneInBlacklist(compact: String, blacklist: Set<String>): Boolean {
+        if (blacklist.isEmpty() || compact.isEmpty()) return false
+        val candidates = mutableSetOf(compact)
+        if (compact.startsWith("+66") && compact.length >= 11) {
+            candidates.add("0${compact.drop(3)}")
+        } else if (Regex("""^0\d{8,9}$""").matches(compact)) {
+            candidates.add("+66${compact.drop(1)}")
+        }
+        return blacklist.any { entry ->
+            val norm = normalizePhone(entry)
+            norm.isNotEmpty() && candidates.contains(norm)
+        }
+    }
+
     fun analyzeSocialMessage(
         sourceLabel: String,
         text: String,
         isKnownContact: Boolean?,
-        strangerNudgeEnabled: Boolean,
+        strangerNudgeEnabled: Boolean = false,
         sender: String = "",
+        policeBlacklistNumbers: Set<String> = emptySet(),
     ): PauseAssessment {
         val trimmed = text.trim()
-        val compactSender = sender.trim().replace(Regex("""[\s-]"""), "")
+        val compactSender = normalizePhone(sender)
         if (trimmed.isEmpty() && compactSender.isEmpty()) {
             return emptyAssessment()
         }
@@ -196,37 +221,50 @@ object ScamPauseEngine {
         val lower = trimmed.lowercase()
         val categoriesHit = mutableListOf<String>()
         val wordsHit = mutableListOf<String>()
+        val hasUrl = urlRegex.containsMatchIn(trimmed)
+        val hasDoubleExt = doubleExtRegex.containsMatchIn(trimmed)
+        val hasArchive = archiveExtRegex.containsMatchIn(trimmed)
+        val hasPwdLure = passwordArchiveLureRegex.containsMatchIn(trimmed)
+        val isDangerousArchive = hasArchive && (hasPwdLure || sourceLabel.startsWith("SMS", ignoreCase = true))
 
-        // Factor 1: Phone / Sender rules
+        // Factor 1: Police Blacklist / Sender rules (low false-positive)
         var phoneScore = 0
+        var isBlacklistedSender = false
         if (compactSender.isNotEmpty()) {
             when {
                 nbtcVoipPrefixRegex.containsMatchIn(compactSender) -> {
                     phoneScore += 35
-                    wordsHit.add("เบอร์ VoIP +697/+698")
+                    isBlacklistedSender = true
+                    wordsHit.add("เบอร์ VoIP +697/+698/+699")
                     categoriesHit.add("smishing")
                 }
-                foreignPrefixRegex.matches(compactSender) -> {
-                    phoneScore += 25
-                    wordsHit.add("เบอร์ต่างประเทศ")
+                isPhoneInBlacklist(compactSender, policeBlacklistNumbers) -> {
+                    phoneScore += 35
+                    isBlacklistedSender = true
+                    wordsHit.add("เบอร์ใน Blacklist ตำรวจ")
+                    categoriesHit.add("smishing")
                 }
-                thaiMobileRegex.matches(compactSender) && urlRegex.containsMatchIn(trimmed) -> {
+                foreignPrefixRegex.matches(compactSender) && (hasUrl || hasDoubleExt || isDangerousArchive) -> {
+                    phoneScore += 25
+                    wordsHit.add("เบอร์ต่างประเทศแนบลิงก์/ไฟล์เสี่ยง")
+                }
+                thaiMobileRegex.matches(compactSender) && (hasUrl || hasDoubleExt || isDangerousArchive) -> {
                     phoneScore += 20
-                    wordsHit.add("เบอร์มือถือแนบลิงก์")
+                    wordsHit.add("เบอร์มือถือแนบลิงก์/ไฟล์เสี่ยง")
                 }
             }
         }
         if (embeddedVoipRegex.containsMatchIn(trimmed)) {
             phoneScore += 25
-            if (!wordsHit.contains("เบอร์ VoIP +697/+698")) {
-                wordsHit.add("เบอร์ VoIP +697/+698")
+            isBlacklistedSender = true
+            if (!wordsHit.contains("เบอร์ VoIP +697/+698/+699")) {
+                wordsHit.add("เบอร์ VoIP +697/+698/+699")
             }
         }
         if (phoneScore > 35) phoneScore = 35
 
-        // Factor 2: Link & Cyberattack Payload rules
+        // Factor 2: Link & Attachment (.zip / double-extension) rules
         var linkScore = 0
-        val hasUrl = urlRegex.containsMatchIn(trimmed)
         if (hasUrl) {
             linkScore += 20
             if (shortenerRegex.containsMatchIn(trimmed)) {
@@ -262,6 +300,15 @@ object ScamPauseEngine {
                 categoriesHit.add("smishing")
             }
         }
+        if (hasDoubleExt) {
+            linkScore = 45
+            wordsHit.add("ไฟล์นามสกุลซ้อนอันตราย (.pdf.zip/.exe)")
+            if (!categoriesHit.contains("cyberattack")) categoriesHit.add("cyberattack")
+        } else if (isDangerousArchive) {
+            linkScore = linkScore.coerceAtLeast(40)
+            wordsHit.add("ไฟล์บีบอัด .zip/.rar เสี่ยงสูง")
+            if (!categoriesHit.contains("cyberattack")) categoriesHit.add("cyberattack")
+        }
         if (linkScore > 45) linkScore = 45
 
         // Factor 3: Wording & 12-category social engineering taxonomy
@@ -287,7 +334,8 @@ object ScamPauseEngine {
             wordScore = 45
         }
 
-        val score = (phoneScore + linkScore + wordScore).coerceAtMost(100)
+        val rawScore = phoneScore + linkScore + wordScore
+        val score = (if (hasDoubleExt || isDangerousArchive || isBlacklistedSender) rawScore.coerceAtLeast(60) else rawScore).coerceAtMost(100)
 
         if (score >= 15) {
             val scenario = pickScenario(categoriesHit, wordsHit)
@@ -326,49 +374,42 @@ object ScamPauseEngine {
         return emptyAssessment()
     }
 
+    /**
+     * Alerts ONLY on numbers confirmed in the Thai Police / AOC 1441 / DE-fence blacklist
+     * or NBTC scam VoIP prefixes (+697/+698/+699). Ordinary unknown callers do NOT alert.
+     */
     fun analyzeIncomingCall(
         isKnownContact: Boolean?,
         isHiddenOrPrivate: Boolean,
         phoneNumber: String? = null,
+        policeBlacklistNumbers: Set<String> = emptySet(),
     ): PauseAssessment {
         if (isKnownContact == true && !isHiddenOrPrivate) {
             return emptyAssessment()
         }
 
-        val compact = phoneNumber?.trim()?.replace(Regex("""[\s-]"""), "").orEmpty()
+        val compact = normalizePhone(phoneNumber.orEmpty())
         val isVoipPrefix = compact.isNotEmpty() && nbtcVoipPrefixRegex.containsMatchIn(compact)
-        val isForeign = compact.isNotEmpty() && foreignPrefixRegex.matches(compact)
+        val isBlacklisted = compact.isNotEmpty() && isPhoneInBlacklist(compact, policeBlacklistNumbers)
 
-        if (isVoipPrefix) {
-            val (questions, tip) = questionsForScenario("voip_scam_call")
-            return PauseAssessment(
-                shouldAlert = true,
-                score = 80,
-                tier = tierFor(80),
-                scenario = "voip_scam_call",
-                headline = "สายต่างประเทศเสี่ยงสูง (+697/+698) — ห้ามหลงเชื่อ",
-                matchedCategories = listOf("voip_scam_prefix"),
-                matchedWords = listOf("รหัส +697/+698 (กสทช. เตือน)"),
-                questions = questions,
-                actionTip = tip,
-            )
+        if (!isVoipPrefix && !isBlacklisted) {
+            return emptyAssessment()
         }
 
-        val (questions, tip) = questionsForScenario("unknown_call")
-        val score = if (isForeign) 55 else 35
-        val label = when {
-            isHiddenOrPrivate -> "สายไม่แสดงเบอร์ / VoIP"
-            isForeign -> "สายเข้าจากเบอร์ต่างประเทศ"
-            else -> "สายเข้าจากเบอร์แปลกหน้า"
+        val (questions, tip) = questionsForScenario("voip_scam_call")
+        val headline = if (isVoipPrefix) {
+            "สายต่างประเทศเสี่ยงสูง (+697/+698/+699) — วางสายทันที"
+        } else {
+            "เบอร์ใน Blacklist ตำรวจ / AOC 1441 — ห้ามหลงเชื่อ"
         }
         return PauseAssessment(
             shouldAlert = true,
-            score = score,
-            tier = tierFor(score),
-            scenario = "unknown_call",
-            headline = "$label — หยุดคิดก่อนเชื่อ",
-            matchedCategories = listOf("unknown_caller"),
-            matchedWords = if (isForeign) listOf("เบอร์ต่างประเทศ") else emptyList(),
+            score = 85,
+            tier = tierFor(85),
+            scenario = "police_blacklisted_call",
+            headline = headline,
+            matchedCategories = listOf(if (isVoipPrefix) "voip_scam_prefix" else "police_blacklist"),
+            matchedWords = listOf(if (isVoipPrefix) "รหัส +697/+698/+699 (กสทช. เตือน)" else "Blacklist ตำรวจ / AOC 1441"),
             questions = questions,
             actionTip = tip,
         )

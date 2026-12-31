@@ -15,6 +15,10 @@ import {
 
 import { openTel, SosBar } from '@/components/sos-bar';
 import {
+  AttachmentAnalysis,
+  AttachmentVerdict,
+} from '@/core/attachmentInspector';
+import {
   LinkPhishingAnalysis,
   LinkPhishingVerdict,
 } from '@/core/linkPhishingInspector';
@@ -22,6 +26,7 @@ import {
   analyzeSmsMessage,
   CATEGORY_THAI_LABELS,
   extractUrls,
+  MessageChannel,
   SMS_SAMPLES,
   SmsAnalysisResult,
   SmsRiskLevel,
@@ -108,6 +113,87 @@ function FactorMeter({
           ]}
         />
       </View>
+    </View>
+  );
+}
+
+function attachmentVerdictStyle(verdict: AttachmentVerdict): {
+  color: string;
+  bg: string;
+  badgeText: string;
+} {
+  if (verdict === 'danger') {
+    return {
+      color: AppTheme.danger,
+      bg: AppTheme.ribbonBg,
+      badgeText: '🚫 ไฟล์แนบอันตราย / ห้ามเปิดหรือแตกไฟล์',
+    };
+  }
+  if (verdict === 'suspicious') {
+    return {
+      color: AppTheme.warn,
+      bg: AppTheme.warnBg,
+      badgeText: '⚠️ ไฟล์แนบควรตรวจแหล่งที่มาก่อนเปิด',
+    };
+  }
+  return {
+    color: AppTheme.safe,
+    bg: AppTheme.safeBg,
+    badgeText: '✅ ไฟล์เอกสารทั่วไป',
+  };
+}
+
+function parseAttachmentList(raw: string): string[] {
+  return raw
+    .split(/[\n,;]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
+function AttachmentRiskCard({
+  item,
+}: Readonly<{
+  item: AttachmentAnalysis;
+}>) {
+  const vs = attachmentVerdictStyle(item.verdict);
+  return (
+    <View
+      style={[
+        styles.linkCard,
+        { backgroundColor: vs.bg, borderColor: vs.color },
+      ]}>
+      <View style={styles.linkCardHeader}>
+        <Text style={[styles.linkVerdictText, { color: vs.color }]}>
+          {vs.badgeText}
+        </Text>
+        <View style={[styles.linkScorePill, { backgroundColor: vs.color }]}>
+          <Text style={styles.linkScorePillText}>{item.score}/100</Text>
+        </View>
+      </View>
+
+      <Text selectable style={[styles.nonClickableLinkText, { color: vs.color }]}>
+        {item.fileName}
+      </Text>
+
+      {item.tags.length > 0 ? (
+        <View style={styles.chipWrap}>
+          {item.tags.map((tag) => (
+            <View key={tag} style={[styles.tagChip, { borderColor: vs.color }]}>
+              <Text style={[styles.tagChipText, { color: vs.color }]}>{tag}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {item.reasons.length > 0 ? (
+        <View style={styles.reasonList}>
+          {item.reasons.map((reason) => (
+            <Text key={reason} style={styles.reasonText}>
+              • {reason}
+            </Text>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -206,12 +292,12 @@ function SmsResultCard({
           คะแนนแยกตาม 3 ปัจจัยหลัก (Rule-Based Breakdown)
         </Text>
         <FactorMeter
-          label={`1. เบอร์โทร / ผู้ส่ง (${result.senderTypeLabel})`}
+          label={`1. ผู้ส่ง / Blacklist ตำรวจ (${result.senderTypeLabel})`}
           score={result.phoneScore}
           maxScore={35}
         />
         <FactorMeter
-          label="2. ลิงก์ฟิชชิ่ง / โดเมนปลอม / ไฟล์อันตราย (.apk)"
+          label="2. ลิงก์ฟิชชิ่ง / ไฟล์แนบ (.zip / .apk / นามสกุลซ้อน)"
           score={result.linkScore}
           maxScore={45}
         />
@@ -241,6 +327,17 @@ function SmsResultCard({
           </Text>
           {result.linkAnalyses.map((item) => (
             <PhishingLinkCard key={item.rawUrl} item={item} />
+          ))}
+        </View>
+      ) : null}
+
+      {result.attachmentAnalyses.length > 0 ? (
+        <View style={styles.sectionBlock}>
+          <Text style={styles.dangerHeading}>
+            ผลตรวจไฟล์แนบ / .zip อัตโนมัติ ({result.attachmentAnalyses.length} ไฟล์):
+          </Text>
+          {result.attachmentAnalyses.map((item) => (
+            <AttachmentRiskCard key={item.fileName} item={item} />
           ))}
         </View>
       ) : null}
@@ -313,7 +410,9 @@ export default function SmsScreen() {
   }>();
   const agentRef = useRef(new AgentService());
   const lastAutoClipboardRef = useRef<string>('');
+  const [channel, setChannel] = useState<MessageChannel>('sms');
   const [sender, setSender] = useState('');
+  const [attachmentsText, setAttachmentsText] = useState('');
   const [body, setBody] = useState('');
   const [autoClipboardFilter, setAutoClipboardFilter] = useState(true);
   const [autoClipDetected, setAutoClipDetected] = useState(false);
@@ -336,19 +435,20 @@ export default function SmsScreen() {
     }
   }, [params.sender, params.text, params.url]);
 
-  // Automatic real-time 3-Factor + Phishing filter whenever sender or body changes
+  // Automatic real-time 3-Factor + Phishing + Attachment filter whenever inputs change
   useEffect(() => {
-    if (!sender.trim() && !body.trim()) {
+    const attachments = parseAttachmentList(attachmentsText);
+    if (!sender.trim() && !body.trim() && attachments.length === 0) {
       setResult(null);
       setAiExplanation(null);
       return;
     }
     const timer = setTimeout(() => {
-      setResult(analyzeSmsMessage({ body, sender }));
+      setResult(analyzeSmsMessage({ body, sender, channel, attachments }));
       setAiExplanation(null);
     }, 200);
     return () => clearTimeout(timer);
-  }, [body, sender]);
+  }, [attachmentsText, body, channel, sender]);
 
   const checkClipboardAutomatically = useCallback(async () => {
     if (!autoClipboardFilter) return;
@@ -381,10 +481,21 @@ export default function SmsScreen() {
   }, [checkClipboardAutomatically]);
 
   const applySample = (sample: SmsSample) => {
+    const nextChannel: MessageChannel = sample.channel ?? 'sms';
+    const nextAttachments = sample.attachments ?? [];
     setAutoClipDetected(false);
+    setChannel(nextChannel);
     setSender(sample.sender);
+    setAttachmentsText(nextAttachments.join(', '));
     setBody(sample.body);
-    setResult(analyzeSmsMessage({ body: sample.body, sender: sample.sender }));
+    setResult(
+      analyzeSmsMessage({
+        body: sample.body,
+        sender: sample.sender,
+        channel: nextChannel,
+        attachments: nextAttachments,
+      })
+    );
     setAiExplanation(null);
   };
 
@@ -394,7 +505,14 @@ export default function SmsScreen() {
     lastAutoClipboardRef.current = text;
     setAutoClipDetected(false);
     setBody(text);
-    setResult(analyzeSmsMessage({ body: text, sender }));
+    setResult(
+      analyzeSmsMessage({
+        body: text,
+        sender,
+        channel,
+        attachments: parseAttachmentList(attachmentsText),
+      })
+    );
     setAiExplanation(null);
   };
 
@@ -430,10 +548,10 @@ export default function SmsScreen() {
         </Text>
       </View>
 
-      <Text style={styles.title}>กรองฟิชชิ่ง & ตรวจลิงก์เสี่ยงอัตโนมัติ</Text>
+      <Text style={styles.title}>กรองฟิชชิ่ง ลิงก์ & ไฟล์แนบ (.zip)</Text>
       <Text style={styles.subtitle}>
-        ตรวจสอบอัตโนมัติทั้งเบอร์โทร (+697/+698, Fake Base Station) •
-        ลิงก์ฟิชชิ่ง (โดเมนเลียนแบบ, ลิงก์ย่อ, .apk, IP, Punycode, พอร์ตแปลก) • คำลวง 12 หมวด
+        ตรวจทั้ง SMS และอีเมล: เบอร์ Blacklist ตำรวจ / +697/+698/+699 •
+        ลิงก์ฟิชชิ่ง • ไฟล์แนบอันตราย (.pdf.zip, .apk, .exe, รหัสเปิดไฟล์) • ลดการเตือนมั่วกับข้อความปกติ
       </Text>
 
       <View style={styles.autoToggleCard}>
@@ -481,11 +599,61 @@ export default function SmsScreen() {
           </Text>
         </View>
 
-        <Text style={styles.inputLabel}>เบอร์โทร หรือ ชื่อผู้ส่ง (ปัจจัยที่ 1)</Text>
+        <View style={styles.channelRow}>
+          <Pressable
+            onPress={() => setChannel('sms')}
+            style={[
+              styles.channelChip,
+              channel === 'sms' && styles.channelChipActive,
+            ]}>
+            <Text
+              style={[
+                styles.channelChipText,
+                channel === 'sms' && styles.channelChipTextActive,
+              ]}>
+              SMS
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setChannel('email')}
+            style={[
+              styles.channelChip,
+              channel === 'email' && styles.channelChipActive,
+            ]}>
+            <Text
+              style={[
+                styles.channelChipText,
+                channel === 'email' && styles.channelChipTextActive,
+              ]}>
+              อีเมล (Mail)
+            </Text>
+          </Pressable>
+        </View>
+
+        <Text style={styles.inputLabel}>
+          {channel === 'email'
+            ? 'อีเมลผู้ส่ง (ปัจจัยที่ 1)'
+            : 'เบอร์โทร หรือ ชื่อผู้ส่ง (ปัจจัยที่ 1)'}
+        </Text>
         <TextInput
           value={sender}
           onChangeText={setSender}
-          placeholder="เช่น +6970981234, 0981234567 หรือ KBANK-ALERT"
+          placeholder={
+            channel === 'email'
+              ? 'เช่น billing@kbank-notice-th.xyz หรือ registrar@ku.ac.th'
+              : 'เช่น +6970981234, 0981234567 หรือ KBank'
+          }
+          placeholderTextColor={AppTheme.inkFaint}
+          style={styles.input}
+        />
+
+        <Text style={styles.inputLabel}>
+          ชื่อไฟล์แนบ (ถ้ามี — คั่นด้วยเครื่องหมายจุลภาค)
+        </Text>
+        <TextInput
+          value={attachmentsText}
+          onChangeText={setAttachmentsText}
+          placeholder="เช่น ใบแจ้งหนี้.pdf.zip, statement.zip, report.pdf"
           placeholderTextColor={AppTheme.inkFaint}
           style={styles.input}
         />
@@ -515,6 +683,7 @@ export default function SmsScreen() {
           <Pressable
             onPress={() => {
               setSender('');
+              setAttachmentsText('');
               setBody('');
               setAutoClipDetected(false);
               setResult(null);
@@ -679,6 +848,30 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: AppTheme.safe,
+  },
+  channelRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  channelChip: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: AppTheme.line,
+    backgroundColor: AppTheme.white,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+  },
+  channelChipActive: {
+    backgroundColor: AppTheme.accent,
+    borderColor: AppTheme.accent,
+  },
+  channelChipText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: AppTheme.inkSoft,
+  },
+  channelChipTextActive: {
+    color: AppTheme.white,
   },
   inputLabel: {
     fontSize: 12.5,

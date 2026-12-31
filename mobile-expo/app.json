@@ -46,7 +46,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "แอปต้องการเข้าถึงรูปภาพเพื่อตรวจข้อมูล EXIF บนเครื่องโดยไม่อัปโหลดภาพออก"
+          "photosPermission": "แอปต้องการเข้าถึงรูปภาพเพื่อตรวจข้อมูล EXIF บนเครื่องโดยไม่อัปโหลดภาพออก",
+          "microphonePermission": false
         }
       ],
       "./plugins/withAndroidGuard",
@@ -60,6 +61,12 @@
       "eas": {
         "projectId": "7ffec819-2031-4f7b-8f11-7d8b41713905"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7ffec819-2031-4f7b-8f11-7d8b41713905"
     }
   }
 }

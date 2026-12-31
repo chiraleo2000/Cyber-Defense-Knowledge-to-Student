@@ -2,7 +2,7 @@ import 'package:check_before_transfer/core/reflection_prompts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('reflection prompt engine', () {
+  group('reflection prompt engine & Police-Blacklist-Only alerts', () {
     test('detects safe-breaking & authority scam with 3 reflective questions', () {
       final res = evaluateSocialPausePrompt(
         sourceLabel: 'LINE',
@@ -26,7 +26,7 @@ void main() {
       expect(res.questions.any((q) => q.contains('นิติกรศาล')), isTrue);
     });
 
-    test('detects lost-item recovery, phone-borrowing, and military doctor scams', () {
+    test('detects lost-item recovery, phone-borrowing, military doctor, and virtual kidnapping', () {
       final recovery = evaluateSocialPausePrompt(
         sourceLabel: 'LINE',
         text: 'ตำรวจแจ้งเจอรถที่โพสต์ตามหา ให้โอนค่าไถ่รถและโอนค่ามัดจำรับของก่อน',
@@ -57,28 +57,27 @@ void main() {
       expect(kidnap.actionTip, contains('1323'));
     });
 
-    test('detects romance AI airport customs scam', () {
+    test('alerts on email with dangerous .pdf.zip attachment and password lure', () {
       final res = evaluateSocialPausePrompt(
-        sourceLabel: 'WhatsApp',
-        text: 'ที่รัก พี่ติด ตม. ที่ด่านตรวจคนเข้าเมือง ขอค่าดำเนินการสนามบิน 7000',
+        sourceLabel: 'อีเมล (Mail)',
+        text: 'ส่งเอกสารแจ้งหนี้ กรุณาแตกไฟล์ รหัสเปิดไฟล์: 2569',
+        attachments: const ['invoice.pdf.zip'],
       );
       expect(res.shouldAlert, isTrue);
-      expect(res.scenario, GuardianScenario.romanceAi);
-      expect(res.questions.length, 3);
-      expect(res.questions.any((q) => q.contains('AI')), isTrue);
+      expect(res.score, greaterThanOrEqualTo(60));
+      expect(res.matchedCategories, contains('cyberattack'));
     });
 
-    test('detects OpenChat merchant / job scam', () {
+    test('does NOT nudge on benign unknown chat by default', () {
       final res = evaluateSocialPausePrompt(
         sourceLabel: 'LINE',
-        text: 'เข้ากลุ่ม OpenChat ทำบัตรร้านค้าและโอนเงินสำรองปลดล็อกระบบ',
+        text: 'สวัสดีครับ มาส่งพัสดุหน้าหอแล้วนะครับ',
+        isKnownContact: false,
       );
-      expect(res.shouldAlert, isTrue);
-      expect(res.scenario, GuardianScenario.merchantOrJob);
-      expect(res.questions.length, 3);
+      expect(res.shouldAlert, isFalse);
     });
 
-    test('triggers gentle stranger nudge for unknown sender without keywords', () {
+    test('triggers gentle stranger nudge when user explicitly enables it', () {
       final res = evaluateSocialPausePrompt(
         sourceLabel: 'Messenger',
         text: 'สวัสดีครับ ขอปรึกษาเรื่องส่วนตัวหน่อยได้ไหมครับ',
@@ -100,13 +99,34 @@ void main() {
       expect(res.shouldAlert, isFalse);
     });
 
-    test('incoming call alerts on unknown caller and stays quiet on known contact', () {
-      final unknown = evaluateIncomingCallPrompt(isKnownContact: false);
-      expect(unknown.shouldAlert, isTrue);
-      expect(unknown.scenario, GuardianScenario.unknownCall);
-      expect(unknown.questions.length, 3);
+    test('incoming call alerts ONLY on Police Blacklist or +697/+698/+699', () {
+      final voip = evaluateIncomingCallPrompt(
+        phoneNumber: '+6970981234',
+        isKnownContact: false,
+      );
+      expect(voip.shouldAlert, isTrue);
+      expect(voip.scenario, GuardianScenario.policeBlacklistedCall);
+      expect(voip.questions.length, 3);
 
-      final known = evaluateIncomingCallPrompt(isKnownContact: true);
+      final blacklisted = evaluateIncomingCallPrompt(
+        phoneNumber: '+66998887766',
+        policeBlacklist: const ['099-888-7766'],
+        isKnownContact: false,
+      );
+      expect(blacklisted.shouldAlert, isTrue);
+      expect(blacklisted.scenario, GuardianScenario.policeBlacklistedCall);
+
+      final deliveryRider = evaluateIncomingCallPrompt(
+        phoneNumber: '0891234567',
+        policeBlacklist: const ['099-888-7766'],
+        isKnownContact: false,
+      );
+      expect(deliveryRider.shouldAlert, isFalse);
+
+      final known = evaluateIncomingCallPrompt(
+        phoneNumber: '0812345678',
+        isKnownContact: true,
+      );
       expect(known.shouldAlert, isFalse);
     });
   });

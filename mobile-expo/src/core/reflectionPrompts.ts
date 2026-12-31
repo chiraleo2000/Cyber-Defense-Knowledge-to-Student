@@ -1,4 +1,6 @@
+import { inspectAllAttachments } from './attachmentInspector';
 import { LEXICON } from './lexicon';
+import { isPoliceBlacklistedPhone } from './policeBlacklist';
 import { tierFor } from './scoring';
 
 export type GuardianScenario =
@@ -12,6 +14,7 @@ export type GuardianScenario =
   | 'cryptoInvest'
   | 'smsPhishing'
   | 'cyberattackRemote'
+  | 'policeBlacklistedCall'
   | 'unknownCall'
   | 'strangerSocial';
 
@@ -126,12 +129,12 @@ export const DEMO_GUARDIAN_SCENARIOS: readonly DemoGuardianScenario[] = [
       'เจ้าหน้าที่ธนาคารแจ้งบัญชีถูกล็อก ให้ติดตั้ง AnyDesk แชร์หน้าจอ อนุญาตการเข้าถึง Accessibility และแจ้ง PIN 6 หลัก',
   },
   {
-    id: 'unknown_call',
-    title: 'สายเข้าจากเบอร์แปลกหน้า (ไม่อยู่ในรายชื่อ)',
-    subtitle: 'จำลองการเตือนทันทีเมื่อมีสายแปลกโทรเข้า',
+    id: 'police_blacklist_call',
+    title: 'สายเข้าจากเบอร์ Blacklist ตำรวจ / +697 (VoIP)',
+    subtitle: 'แจ้งเตือนเฉพาะเบอร์ใน Blacklist ตำรวจและรหัส +697/+698/+699 (ลดการรบกวน)',
     channel: 'call',
     appPackage: '',
-    sampleText: '',
+    sampleText: '+6970981234',
   },
 ];
 
@@ -335,6 +338,15 @@ function questionsFor(
         ],
         'การันตีกำไรคริปโตคือสัญญาณแดง หยุดโอนเพิ่มและตรวจใบอนุญาต ก.ล.ต.',
       ];
+    case 'policeBlacklistedCall':
+      return [
+        [
+          'เบอร์นี้ตรงกับรายการ Blacklist ของตำรวจ / AOC 1441 หรือรหัสสายต่างประเทศเสี่ยงสูง (+697/+698/+699)',
+          'เขากำลังอ้างเป็นตำรวจ ค่ายมือถือ หรือธนาคาร และเร่งให้รีบตัดสินใจใช่ไหม?',
+          'กฎเหล็ก: วางสายทันที แล้วโทรเช็กเบอร์ทางการที่หาเอง หรือโทร 1441',
+        ],
+        'เตือนภัยสายใน Blacklist ตำรวจ / +697! วางสายทันทีและโทร AOC 1441 (บล็อกสาย +697 กด *138*1#)',
+      ];
     case 'unknownCall':
       return [
         [
@@ -467,21 +479,66 @@ const EMPTY_PAUSE_RESULT: PausePromptResult = {
 export function evaluateSocialPausePrompt(params: {
   sourceLabel: string;
   text: string;
+  sender?: string;
+  attachments?: readonly string[];
+  policeBlacklist?: readonly string[];
   isKnownContact?: boolean;
   strangerNudgeEnabled?: boolean;
 }): PausePromptResult {
   const {
     sourceLabel,
     text,
+    sender,
+    attachments,
+    policeBlacklist,
     isKnownContact = false,
-    strangerNudgeEnabled = true,
+    strangerNudgeEnabled = false,
   } = params;
   const trimmed = text.trim();
-  if (!trimmed) return EMPTY_PAUSE_RESULT;
+  if (!trimmed && !sender?.trim() && (attachments?.length ?? 0) === 0) {
+    return EMPTY_PAUSE_RESULT;
+  }
 
   const lex = scanLexiconCaseInsensitive(trimmed.toLowerCase());
   const linkScore = scoreSocialLinks(trimmed, sourceLabel, lex.cats, lex.words);
-  const score = Math.min(100, lex.score + linkScore);
+  const channel: 'sms' | 'email' = sourceLabel.toLowerCase().includes('mail') ||
+    sourceLabel.includes('อีเมล')
+    ? 'email'
+    : 'sms';
+  const attResults = inspectAllAttachments({
+    explicitAttachments: attachments,
+    bodyText: trimmed,
+    channel,
+    hasScamWording: lex.score > 0,
+  });
+  const hasDangerousAtt = attResults.some((a) => a.verdict === 'danger');
+  if (hasDangerousAtt) {
+    const first = attResults.find((a) => a.verdict === 'danger')!;
+    addUniqueWord(lex.words, `ไฟล์อันตราย ${first.fileName}`);
+    if (!lex.cats.includes('cyberattack')) lex.cats.push('cyberattack');
+  }
+
+  const blacklistHit = isPoliceBlacklistedPhone(sender, policeBlacklist);
+  if (blacklistHit.blacklisted) {
+    addUniqueWord(
+      lex.words,
+      blacklistHit.matchedRule === 'voipPrefix'
+        ? 'เบอร์ +697/+698/+699'
+        : 'เบอร์ใน Blacklist ตำรวจ'
+    );
+  }
+
+  const rawScore =
+    lex.score +
+    linkScore +
+    (hasDangerousAtt ? 60 : 0) +
+    (blacklistHit.blacklisted ? 35 : 0);
+  const score = Math.min(
+    100,
+    hasDangerousAtt || blacklistHit.blacklisted
+      ? Math.max(rawScore, 60)
+      : rawScore
+  );
 
   if (score >= 15) {
     const scenario = pickScenario(lex.cats, lex.words);
@@ -518,7 +575,13 @@ export function evaluateSocialPausePrompt(params: {
   return EMPTY_PAUSE_RESULT;
 }
 
+/**
+ * Alerts ONLY on phone numbers confirmed in the Thai Police / AOC 1441 / DE-fence blacklist
+ * or NBTC scam VoIP prefixes (+697/+698/+699). Ordinary unknown numbers do NOT alert.
+ */
 export function evaluateIncomingCallPrompt(params?: {
+  phoneNumber?: string;
+  policeBlacklist?: readonly string[];
   isKnownContact?: boolean;
   isHiddenOrPrivate?: boolean;
 }): PausePromptResult {
@@ -528,23 +591,39 @@ export function evaluateIncomingCallPrompt(params?: {
   if (isKnownContact && !isHiddenOrPrivate) {
     return {
       ...EMPTY_PAUSE_RESULT,
+      scenario: 'policeBlacklistedCall',
+    };
+  }
+
+  const check = isPoliceBlacklistedPhone(
+    params?.phoneNumber,
+    params?.policeBlacklist
+  );
+  if (!check.blacklisted) {
+    return {
+      ...EMPTY_PAUSE_RESULT,
       scenario: 'unknownCall',
     };
   }
 
-  const [questions, actionTip] = questionsFor('unknownCall');
-  const label = isHiddenOrPrivate
-    ? 'สายไม่แสดงเบอร์ / VoIP'
-    : 'สายเข้าจากเบอร์แปลกหน้า';
+  const [questions, actionTip] = questionsFor('policeBlacklistedCall');
+  const isVoip = check.matchedRule === 'voipPrefix';
+  const headline = isVoip
+    ? 'สายต่างประเทศเสี่ยงสูง (+697/+698/+699) — วางสายทันที'
+    : 'เบอร์ใน Blacklist ตำรวจ / AOC 1441 — ห้ามหลงเชื่อ';
 
   return {
     shouldAlert: true,
-    score: 35,
-    tierLabel: 'เฝ้าระวัง',
-    scenario: 'unknownCall',
-    headline: `${label} — หยุดคิดก่อนเชื่อ`,
-    matchedCategories: ['unknown_caller'],
-    matchedWords: [],
+    score: 85,
+    tierLabel: 'อันตรายเฉียบพลัน',
+    scenario: 'policeBlacklistedCall',
+    headline,
+    matchedCategories: [
+      isVoip ? 'voip_scam_prefix' : 'police_blacklist',
+    ],
+    matchedWords: [
+      isVoip ? 'รหัส +697/+698/+699 (กสทช. เตือน)' : 'Blacklist ตำรวจ / AOC 1441',
+    ],
     questions,
     actionTip,
   };

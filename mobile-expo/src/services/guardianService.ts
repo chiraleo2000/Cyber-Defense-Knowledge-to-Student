@@ -45,7 +45,7 @@ export function defaultGuardianConfig(): GuardianConfig {
     socialGuardEnabled: true,
     callGuardEnabled: true,
     overlayPopupEnabled: true,
-    strangerNudgeEnabled: true,
+    strangerNudgeEnabled: false,
     watchedPackages: Object.keys(MONITORED_SOCIAL_APPS),
   };
 }
@@ -140,17 +140,20 @@ class GuardianService {
   }): GuardianAlertRecord {
     const sourceLabel =
       params.channelType === 'call'
-        ? 'จำลองสายเข้าเบอร์แปลก'
+        ? 'จำลองสายใน Blacklist ตำรวจ'
         : `จำลอง ${MONITORED_SOCIAL_APPS[params.appPackage] ?? 'แชทโซเชียล'}`;
 
     const result =
       params.channelType === 'call'
-        ? evaluateIncomingCallPrompt({ isKnownContact: false })
+        ? evaluateIncomingCallPrompt({
+            phoneNumber: params.text.trim() || '+6970981234',
+            isKnownContact: false,
+          })
         : evaluateSocialPausePrompt({
             sourceLabel,
             text: params.text,
             isKnownContact: false,
-            strangerNudgeEnabled: params.strangerNudgeEnabled ?? true,
+            strangerNudgeEnabled: params.strangerNudgeEnabled ?? false,
           });
 
     const record: GuardianAlertRecord = {

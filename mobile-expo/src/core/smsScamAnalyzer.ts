@@ -1,3 +1,7 @@
+import {
+  AttachmentAnalysis,
+  inspectAllAttachments,
+} from './attachmentInspector';
 import { scanMessage } from './lexicon';
 import {
   extractHostAndParts,
@@ -9,21 +13,32 @@ import {
   LinkPhishingVerdict,
   RISKY_TLDS,
 } from './linkPhishingInspector';
+import {
+  inspectEmailSender,
+  isPoliceBlacklistedPhone,
+} from './policeBlacklist';
 
 export type SmsRiskLevel = 'safe' | 'suspicious' | 'danger';
+export type MessageChannel = 'sms' | 'email';
 
 export type SenderType =
   | 'none'
   | 'officialHotline'
+  | 'policeBlacklisted'
   | 'nbtcVoipScamPrefix'
   | 'foreignNumber'
   | 'thaiMobile'
-  | 'alphanumericBrand';
+  | 'alphanumericBrand'
+  | 'emailOfficial'
+  | 'emailNormal'
+  | 'emailSuspicious';
 
 export interface SmsSample {
   label: string;
   sender: string;
   body: string;
+  channel?: MessageChannel;
+  attachments?: readonly string[];
 }
 
 export interface SmsAnalysisResult {
@@ -31,6 +46,8 @@ export interface SmsAnalysisResult {
   phoneScore: number; // max 35
   linkScore: number; // max 45
   wordScore: number; // max 45
+  channel: MessageChannel;
+  isPoliceBlacklisted: boolean;
   senderType: SenderType;
   senderTypeLabel: string;
   level: SmsRiskLevel;
@@ -40,6 +57,8 @@ export interface SmsAnalysisResult {
   linkAnalyses: LinkPhishingAnalysis[];
   highestLinkVerdict: LinkPhishingVerdict | 'none';
   hasPhishingFraudLink: boolean;
+  attachmentAnalyses: AttachmentAnalysis[];
+  hasDangerousAttachment: boolean;
   extractedPhones: string[];
   phoneFlags: string[];
   linkFlags: string[];
@@ -55,47 +74,64 @@ export const SMS_SAMPLES: readonly SmsSample[] = [
   {
     label: '+697 ค้างค่าไฟ/M-Flow + ลิงก์ย่อ',
     sender: '+6970981234',
+    channel: 'sms',
     body: 'แจ้งเตือนค้างชำระค่าไฟ กฟน. และค่าทางด่วน M-Flow กรุณาคลิกลิงก์ยืนยันตัวตนด่วนภายในวันนี้ https://bit.ly/pay-elec-th',
+  },
+  {
+    label: 'ลิงก์ปลอมแจกของขวัญปีใหม่ / คูปอง',
+    sender: '0987654321',
+    channel: 'sms',
+    body: 'ยินดีด้วย! คุณได้รับสิทธิ์แจกของขวัญปีใหม่และคูปองส่วนลดปีใหม่ 2,000 บาท กดรับเงินฟรีส่งท้ายปีภายในวันนี้ https://newyear-gift-th.vip/claim',
+  },
+  {
+    label: 'อีเมลปลอมแนบไฟล์ .pdf.zip + รหัสเปิดไฟล์',
+    sender: 'billing@kbank-notice-th.xyz',
+    channel: 'email',
+    attachments: ['ใบแจ้งหนี้_2569.pdf.zip'],
+    body: 'แจ้งเตือนยอดค้างชำระด่วน กรุณาแตกไฟล์เอกสารที่แนบมา รหัสเปิดไฟล์: 2569 และยืนยันตัวตนภายในวันนี้',
   },
   {
     label: 'Fake Base Station ธนาคาร + .apk',
     sender: 'KBANK-ALERT',
+    channel: 'sms',
     body: 'บัญชีถูกล็อกชั่วคราว กรุณาดาวน์โหลดแอปและติดตั้งแอปยืนยันตัวตนที่ http://kbank-verify-th.xyz/app-security.apk',
   },
   {
     label: 'หลอกรีโมท AnyDesk + PIN/OTP',
     sender: '0987654321',
+    channel: 'sms',
     body: 'เจ้าหน้าที่ธนาคารแจ้งบัญชีมีปัญหา ให้ติดตั้ง AnyDesk แชร์หน้าจอ อนุญาตการเข้าถึง Accessibility และเตรียม PIN 6 หลัก กับรหัส OTP โทรกลับ 089-111-2222',
-  },
-  {
-    label: 'พัสดุตีกลับ + เว็บ .xyz + เบอร์มือถือ',
-    sender: 'EXPRESSTH',
-    body: 'พัสดุตกค้างไม่สามารถจัดส่งได้ กรุณาอัปเดตข้อมูลที่อยู่และชำระค่าส่งพัสดุที่ https://parcel-check-th.xyz/track หรือโทร 0912345678',
-  },
-  {
-    label: 'ขู่คดี / แบล็กเมล์ + Telegram',
-    sender: '+85512345678',
-    body: 'ตำรวจไซเบอร์แจ้งคุณเอี่ยวคดีฟอกเงินบัญชีม้า ห้ามบอกใคร เข้า Telegram ห้องสอบสวนด่วน มิฉะนั้นจะออกหมายจับและประจาน',
   },
   {
     label: 'มุกใหม่ปลอมเป็นนิติกรศาล + ลิงก์ปลอม',
     sender: '0912345678',
+    channel: 'sms',
     body: 'นิติกรศาลแจ้งคุณไม่มาตามนัดศาล หากไม่รีบยืนยันตัวตนและตรวจสอบสำนวนภายในวันนี้จะส่งสายตรวจไปตามตัวที่บ้าน คลิก https://court-verify-th.xyz/case',
   },
   {
     label: 'ช้ำซ้ำซ้อน! สวมรอยตำรวจอ้างเจอรถหาย เรียกค่าไถ่',
     sender: '0923456789',
+    channel: 'sms',
     body: 'สวัสดีครับ ตำรวจโทรแจ้งว่าเจอรถจักรยานยนต์ที่โพสต์ตามหาอยู่ร้านมือสอง ให้รีบโอนค่าไถ่รถและโอนค่ามัดจำรับของ 17,000 บาทภายในวันนี้',
   },
   {
-    label: 'กักขังทิพย์! ขู่ญาติจับตัวหลานติดหนี้พนัน เรียกไถ่ตัว 1 แสน',
+    label: 'กักขังทิพย์! ขู่ญาติจับตัวหลานติดหนี้พนัน',
     sender: '+6970819999',
+    channel: 'sms',
     body: 'จับตัวประกันหลานสาวไว้แล้วเพราะติดหนี้พนัน สั่งเปิดห้องพักและตัดขาดการติดต่อ ต้องโอนไถ่ตัว 100,000 บาทภายในวันนี้ หากไม่โอนจะตัดนิ้วส่งขายต่างประเทศ ไม่รับรองความปลอดภัย',
   },
   {
-    label: 'SMS ปกติ (ไม่มีลิงก์)',
-    sender: '0812345678',
-    body: 'ถึงบ้านแล้วนะ เดี๋ยวเย็นนี้เจอกันที่ร้านอาหารเดิม 6 โมงเย็น',
+    label: 'SMS ธนาคารจริง (แจ้งยอดปกติ ไม่มีลิงก์)',
+    sender: 'KBank',
+    channel: 'sms',
+    body: 'บัญชี x-1234 รับโอน 1,500.00 บาท วันที่ 31/12/69 เวลา 09:15 น. ยอดคงเหลือ 12,450.00 บาท',
+  },
+  {
+    label: 'อีเมลมหาวิทยาลัยจริง + ไฟล์ .pdf',
+    sender: 'registrar@ku.ac.th',
+    channel: 'email',
+    attachments: ['ตารางสอบปลายภาค_2569.pdf'],
+    body: 'แจ้งนักศึกษาตรวจสอบตารางสอบปลายภาคตามไฟล์ PDF ที่แนบมา หรือดูรายละเอียดได้ที่ https://reg.ku.ac.th',
   },
 ];
 
@@ -142,7 +178,7 @@ const BARE_URL_TLDS = new Set([
   'win',
 ]);
 
-const MALWARE_EXT_REGEX = /\.(?:apk|exe|msi|scr|bat|vbs|zip)(?:\?|$|\s|\b)/i;
+const MALWARE_EXT_REGEX = /\.(?:apk|exe|msi|scr|bat|vbs|zip|rar|7z)(?:\?|$|\s|\b)/i;
 const IP_URL_REGEX = /(?:https?|hxxps?):\/\/\d{1,3}(?:\.\d{1,3}){3}/i;
 const PUNYCODE_OR_AT_REGEX = /(?:xn--|[a-z0-9]@[a-z0-9.-]+)/i;
 const DOT_TLD_REGEX = /\.([a-z]{2,10})(?:[/?\s]|$)/gi;
@@ -155,7 +191,7 @@ const URGENCY_REGEX =
   /ด่วน|ภายในวันนี้|ภายใน\s*\d+\s*(?:ชม|ชั่วโมง|นาที)|ถูกระงับ|ถูกล็อก|ถูกตัด|หมดอายุ|ดำเนินการทันที|มิฉะนั้น|อายัด|หมายจับ|ประจาน/i;
 
 export const CATEGORY_THAI_LABELS: Record<string, string> = {
-  smishing: 'SMS หลอกลวง (Smishing)',
+  smishing: 'SMS/อีเมลหลอกลวง (Smishing/Phishing)',
   cyberattack: 'โจมตีไซเบอร์ / รีโมท / ดูดข้อมูล',
   authority: 'แอบอ้างเจ้าหน้าที่/หน่วยงาน',
   threat: 'ข่มขู่คดี/อายัด/แบล็กเมล์',
@@ -210,54 +246,99 @@ function hasRiskyTld(text: string, links: readonly string[]): boolean {
   return false;
 }
 
-function classifySender(
-  trimmedSender: string,
-  links: readonly string[],
-  claimsOrg: boolean
-): {
+function classifySender(params: {
+  trimmedSender: string;
+  channel: MessageChannel;
+  hasNonOfficialLink: boolean;
+  hasDangerousAttachment: boolean;
+  claimsOrg: boolean;
+  hasUrgency: boolean;
+  policeBlacklist?: readonly string[];
+  emailDomainBlacklist?: readonly string[];
+}): {
   phoneScore: number;
+  isPoliceBlacklisted: boolean;
   senderType: SenderType;
   senderTypeLabel: string;
   phoneFlags: string[];
 } {
-  const phoneFlags: string[] = [];
-  const compactSender = trimmedSender.replaceAll(/[\s-]/g, '');
-  if (!compactSender) {
+  const { trimmedSender, channel, hasNonOfficialLink, hasDangerousAttachment } =
+    params;
+  if (!trimmedSender) {
     return {
       phoneScore: 0,
+      isPoliceBlacklisted: false,
       senderType: 'none',
       senderTypeLabel: 'ไม่ได้ระบุผู้ส่ง',
-      phoneFlags,
+      phoneFlags: [],
     };
   }
 
-  if (NBTC_VOIP_SCAM_REGEX.test(compactSender)) {
-    phoneFlags.push(
-      'ผู้ส่งขึ้นต้นด้วย +697 / +698 / +699 ซึ่งเป็นรหัสสายโทร/VoIP จากต่างประเทศที่ กสทช. ระบุให้เฝ้าระวังมิจฉาชีพสูงสุด'
+  if (channel === 'email' || trimmedSender.includes('@')) {
+    const emailRes = inspectEmailSender(
+      trimmedSender,
+      params.emailDomainBlacklist
     );
     return {
+      phoneScore: emailRes.score,
+      isPoliceBlacklisted: emailRes.isBlacklisted,
+      senderType: emailRes.senderType,
+      senderTypeLabel: emailRes.label,
+      phoneFlags: emailRes.flags,
+    };
+  }
+
+  const phoneFlags: string[] = [];
+  const compactSender = trimmedSender.replaceAll(/[\s-]/g, '');
+  const blacklistCheck = isPoliceBlacklistedPhone(
+    compactSender,
+    params.policeBlacklist
+  );
+  if (blacklistCheck.blacklisted) {
+    phoneFlags.push(blacklistCheck.reason);
+    const isVoip = blacklistCheck.matchedRule === 'voipPrefix';
+    return {
       phoneScore: 35,
-      senderType: 'nbtcVoipScamPrefix',
-      senderTypeLabel: 'เบอร์ VoIP ต่างประเทศเสี่ยงสูง (+697/+698/+699)',
+      isPoliceBlacklisted: true,
+      senderType: isVoip ? 'nbtcVoipScamPrefix' : 'policeBlacklisted',
+      senderTypeLabel: isVoip
+        ? 'เบอร์ VoIP ต่างประเทศเสี่ยงสูง (+697/+698/+699)'
+        : 'เบอร์อยู่ใน Blacklist ตำรวจ / AOC 1441',
       phoneFlags,
     };
   }
 
-  if (OFFICIAL_SHORTCODE_REGEX.test(compactSender) && links.length === 0) {
+  if (OFFICIAL_SHORTCODE_REGEX.test(compactSender) && !hasNonOfficialLink) {
     return {
       phoneScore: 0,
+      isPoliceBlacklisted: false,
       senderType: 'officialHotline',
       senderTypeLabel: `เบอร์สายด่วนทางการ (${compactSender})`,
       phoneFlags,
     };
   }
 
+  const hasHighRiskSignal =
+    hasNonOfficialLink ||
+    hasDangerousAttachment ||
+    (params.claimsOrg && params.hasUrgency);
+
   if (FOREIGN_SENDER_REGEX.test(compactSender)) {
-    phoneFlags.push(
-      `ผู้ส่งเป็นเบอร์ต่างประเทศ (${trimmedSender}) แต่ส่งข้อความภาษาไทย/อ้างหน่วยงานหรือแนบลิงก์`
-    );
+    if (hasHighRiskSignal) {
+      phoneFlags.push(
+        `ผู้ส่งเป็นเบอร์ต่างประเทศ (${trimmedSender}) และมีสัญญาณลิงก์/ไฟล์แนบ/คำเร่งรัดที่น่าสงสัย`
+      );
+      return {
+        phoneScore: 25,
+        isPoliceBlacklisted: false,
+        senderType: 'foreignNumber',
+        senderTypeLabel: `เบอร์ต่างประเทศ (${trimmedSender})`,
+        phoneFlags,
+      };
+    }
     return {
-      phoneScore: claimsOrg || links.length > 0 ? 30 : 20,
+      phoneScore: 0,
+      isPoliceBlacklisted: false,
       senderType: 'foreignNumber',
       senderTypeLabel: `เบอร์ต่างประเทศ (${trimmedSender})`,
       phoneFlags,
@@ -265,28 +346,42 @@ function classifySender(
   }
 
   if (THAI_MOBILE_SENDER_REGEX.test(compactSender)) {
-    const suspicious = claimsOrg || links.length > 0;
-    phoneFlags.push(
-      suspicious
-        ? `ผู้ส่งเป็นเบอร์มือถือส่วนตัว (${trimmedSender}) แต่แอบอ้างหน่วยงานหรือแนบลิงก์ (หน่วยงานจริงไม่ใช้เบอร์ส่วนตัวส่งแจ้งเตือน)`
-        : 'ส่งจากเบอร์มือถือทั่วไป — หากไม่ใช่คนรู้จักในรายชื่อให้ระวังมิจฉาชีพ'
-    );
+    if (hasHighRiskSignal) {
+      phoneFlags.push(
+        `ผู้ส่งเป็นเบอร์มือถือส่วนตัว (${trimmedSender}) แต่แนบลิงก์/ไฟล์อันตรายหรือแอบอ้างหน่วยงานแบบเร่งรัด`
+      );
+      return {
+        phoneScore: 20,
+        isPoliceBlacklisted: false,
+        senderType: 'thaiMobile',
+        senderTypeLabel: `เบอร์มือถือทั่วไป (${trimmedSender})`,
+        phoneFlags,
+      };
+    }
     return {
-      phoneScore: suspicious ? 25 : 0,
+      phoneScore: 0,
+      isPoliceBlacklisted: false,
       senderType: 'thaiMobile',
-      senderTypeLabel: `เบอร์มือถือส่วนตัว (${trimmedSender})`,
+      senderTypeLabel: `เบอร์มือถือทั่วไป (${trimmedSender})`,
       phoneFlags,
     };
   }
 
-  const hasLinks = links.length > 0;
-  if (hasLinks) {
+  if (hasNonOfficialLink || hasDangerousAttachment) {
     phoneFlags.push(
-      `ชื่อผู้ส่ง "${trimmedSender}" แนบลิงก์มาด้วย — มิจฉาชีพใช้เครื่องส่งสัญญาณปลอม (Fake Base Station) ปลอมชื่อธนาคาร/หน่วยงานได้`
+      `ชื่อผู้ส่ง "${trimmedSender}" แนบลิงก์หรือไฟล์เสี่ยงมาด้วย — มิจฉาชีพปลอมชื่อธนาคาร/หน่วยงาน (Fake Base Station) ได้`
     );
+    return {
+      phoneScore: 20,
+      isPoliceBlacklisted: false,
+      senderType: 'alphanumericBrand',
+      senderTypeLabel: `ชื่อผู้ส่งแบบตัวอักษร (${trimmedSender})`,
+      phoneFlags,
+    };
   }
   return {
-    phoneScore: hasLinks ? 20 : 0,
+    phoneScore: 0,
+    isPoliceBlacklisted: false,
     senderType: 'alphanumericBrand',
     senderTypeLabel: `ชื่อผู้ส่งแบบตัวอักษร (${trimmedSender})`,
     phoneFlags,
@@ -295,141 +390,174 @@ function classifySender(
 
 function evaluatePhoneFactor(params: {
   trimmedSender: string;
-  links: readonly string[];
+  channel: MessageChannel;
+  hasNonOfficialLink: boolean;
+  hasDangerousAttachment: boolean;
   embeddedPhones: readonly string[];
   claimsOrg: boolean;
   hasUrgency: boolean;
+  policeBlacklist?: readonly string[];
+  emailDomainBlacklist?: readonly string[];
 }) {
-  const { phoneScore: baseScore, senderType, senderTypeLabel, phoneFlags } =
-    classifySender(params.trimmedSender, params.links, params.claimsOrg);
-  let phoneScore = baseScore;
+  const senderRes = classifySender(params);
+  let phoneScore = senderRes.phoneScore;
+  let isPoliceBlacklisted = senderRes.isPoliceBlacklisted;
+  const phoneFlags = [...senderRes.phoneFlags];
 
   if (params.embeddedPhones.length > 0) {
-    const hasVoipInBody = params.embeddedPhones.some((p) =>
-      NBTC_VOIP_SCAM_REGEX.test(p.replaceAll(/[\s-]/g, ''))
+    const blacklistedBodyPhone = params.embeddedPhones.find(
+      (p) => isPoliceBlacklistedPhone(p, params.policeBlacklist).blacklisted
     );
-    if (hasVoipInBody) {
-      phoneScore += 30;
-      phoneFlags.push(
-        'พบเบอร์ VoIP ต่างประเทศ (+697/+698) อยู่ในเนื้อหาข้อความ'
+    if (blacklistedBodyPhone) {
+      const hasVoip = NBTC_VOIP_SCAM_REGEX.test(
+        blacklistedBodyPhone.replaceAll(/[\s-]/g, '')
       );
-    } else if (params.claimsOrg || params.hasUrgency) {
+      phoneScore += 30;
+      isPoliceBlacklisted = true;
+      phoneFlags.push(
+        hasVoip
+          ? 'พบเบอร์ VoIP ต่างประเทศ (+697/+698/+699) อยู่ในเนื้อหาข้อความ'
+          : `พบเบอร์ใน Blacklist ตำรวจ (${blacklistedBodyPhone}) อยู่ในเนื้อหาข้อความ`
+      );
+    } else if (params.claimsOrg && params.hasUrgency) {
       phoneScore += 15;
       phoneFlags.push(
-        `ข้อความอ้างหน่วยงานแต่ให้โทรกลับเบอร์มือถือ/เบอร์ส่วนตัว (${params.embeddedPhones.join(', ')}) แทนเบอร์ Call Center ทางการ`
+        `ข้อความอ้างหน่วยงานแบบเร่งรัดและให้โทรกลับเบอร์ส่วนตัว (${params.embeddedPhones.join(', ')})`
       );
     }
   }
 
   return {
     phoneScore: Math.min(35, phoneScore),
-    senderType,
-    senderTypeLabel,
+    isPoliceBlacklisted,
+    senderType: senderRes.senderType,
+    senderTypeLabel: senderRes.senderTypeLabel,
     phoneFlags,
   };
 }
 
-function evaluateLinkFactor(
-  trimmedBody: string,
-  links: readonly string[]
-): {
+function evaluateLinkAndAttachmentFactor(params: {
+  trimmedBody: string;
+  channel: MessageChannel;
+  links: readonly string[];
+  linkAnalyses: readonly LinkPhishingAnalysis[];
+  attachmentAnalyses: readonly AttachmentAnalysis[];
+}): {
   linkScore: number;
   linkFlags: string[];
-  linkAnalyses: LinkPhishingAnalysis[];
   highestLinkVerdict: LinkPhishingVerdict | 'none';
   hasPhishingFraudLink: boolean;
+  hasDangerousAttachment: boolean;
 } {
-  if (links.length === 0) {
-    return {
-      linkScore: 0,
-      linkFlags: [],
-      linkAnalyses: [],
-      highestLinkVerdict: 'none',
-      hasPhishingFraudLink: false,
-    };
-  }
-
-  const linkAnalyses = inspectAllPhishingLinks(links);
-  const highest = linkAnalyses[0];
+  const { trimmedBody, channel, links, linkAnalyses, attachmentAnalyses } =
+    params;
   const hasPhishingFraudLink = linkAnalyses.some((a) => a.verdict === 'fraud');
-  const allOfficialSafe = linkAnalyses.every(
-    (a) => a.isOfficialDomain && a.verdict === 'safe'
+  const hasDangerousAttachment = attachmentAnalyses.some(
+    (a) => a.verdict === 'danger'
+  );
+  const hasSuspiciousAttachment = attachmentAnalyses.some(
+    (a) => a.verdict === 'suspicious'
   );
 
+  let linkScore = 0;
   const linkFlags: string[] = [];
-  if (allOfficialSafe) {
-    linkFlags.push(
-      `พบลิงก์โดเมนทางการที่ยืนยันแล้ว (${highest.host}) — แต่เพื่อความปลอดภัยสูงสุดควรเปิดแอปทางการด้วยตนเอง`
+  const highestLinkVerdict: LinkPhishingVerdict | 'none' =
+    linkAnalyses.length > 0 ? linkAnalyses[0].verdict : 'none';
+
+  if (linkAnalyses.length > 0) {
+    const highest = linkAnalyses[0];
+    const allOfficialSafe = linkAnalyses.every(
+      (a) => a.isOfficialDomain && a.verdict === 'safe'
     );
-    return {
-      linkScore: 5,
-      linkFlags,
-      linkAnalyses,
-      highestLinkVerdict: highest.verdict,
-      hasPhishingFraudLink: false,
-    };
+
+    if (allOfficialSafe) {
+      linkFlags.push(
+        `พบลิงก์โดเมนทางการที่ยืนยันแล้ว (${highest.host}) — แต่เพื่อความปลอดภัยสูงสุดควรเปิดแอป/เว็บทางการด้วยตนเอง`
+      );
+      linkScore = channel === 'email' ? 0 : 5;
+    } else {
+      linkScore = 25;
+      linkFlags.push(
+        channel === 'email'
+          ? `พบลิงก์ภายนอกในอีเมล (${links.length} ลิงก์) — ตรวจสอบโดเมนปลายทางก่อนคลิกเสมอ`
+          : `พบลิงก์แนบใน SMS (${links.length} ลิงก์) — ธนาคารและหน่วยงานรัฐจริงใช้กฎ Zero-Link SMS`
+      );
+
+      const hosts = links.map((l) => extractHostAndParts(l).host);
+      if (links.some((l, idx) => isShortenerLink(l, hosts[idx]))) {
+        linkScore += 15;
+        linkFlags.push(
+          'พบลิงก์ย่อหรือลิงก์พาออกแชท (bit.ly, lin.ee, wa.me, t.me) เพื่อซ่อนโดเมนปลายทางจริง'
+        );
+      }
+      if (hasRiskyTld(trimmedBody, links)) {
+        linkScore += 20;
+        linkFlags.push(
+          'พบโดเมนความเสี่ยงสูง (.xyz, .top, .vip, .cc, .icu, .click, .tk ฯลฯ) ที่เว็บปลอมนิยมใช้'
+        );
+      }
+      if (MALWARE_EXT_REGEX.test(trimmedBody)) {
+        linkScore += 35;
+        linkFlags.push(
+          'พบลิงก์หรือคำชวนดาวน์โหลดไฟล์ติดตั้ง/ไฟล์บีบอัด (.apk / .exe / .zip) — เสี่ยงมัลแวร์สูง'
+        );
+      }
+      if (IP_URL_REGEX.test(trimmedBody)) {
+        linkScore += 25;
+        linkFlags.push(
+          'ลิงก์ชี้ตรงไปยัง IP Address แทนชื่อโดเมนทางการ (สัญญาณ Phishing/Malware ชัดเจน)'
+        );
+      }
+      if (PUNYCODE_OR_AT_REGEX.test(trimmedBody)) {
+        linkScore += 20;
+        linkFlags.push(
+          'พบเทคนิคปลอมโดเมนแบบ Punycode (xn--) หรือซ่อนโฮสต์ด้วยเครื่องหมาย @'
+        );
+      }
+
+      const lookalike = hosts.find(
+        (h) => h.length > 0 && hasThaiBrandToken(h) && !isOfficialThaiDomain(h)
+      );
+      if (lookalike) {
+        linkScore += 25;
+        linkFlags.push(
+          `โดเมน "${lookalike}" แอบใส่ชื่อธนาคาร/หน่วยงานไทยโดยไม่ใช่เว็บไซต์ทางการ (Lookalike Domain)`
+        );
+      }
+
+      if (hasPhishingFraudLink) {
+        linkScore = Math.max(linkScore, 40);
+        linkFlags.push(
+          `ระบบกรองฟิชชิ่งอัตโนมัติระบุลิงก์ "${highest.host || highest.rawUrl}" เข้าข่ายฟิชชิ่ง/หลอกลวงฉ้อโกง (${highest.score}/100)`
+        );
+      }
+    }
   }
 
-  let linkScore = 25;
-  linkFlags.push(
-    `พบลิงก์แนบใน SMS (${links.length} ลิงก์) — ธนาคารและหน่วยงานรัฐจริงใช้กฎ Zero-Link SMS (ไม่ส่งลิงก์ให้กด)`
-  );
-
-  const hosts = links.map((l) => extractHostAndParts(l).host);
-  if (links.some((l, idx) => isShortenerLink(l, hosts[idx]))) {
-    linkScore += 15;
-    linkFlags.push(
-      'พบลิงก์ย่อหรือลิงก์พาออกแชท (bit.ly, lin.ee, wa.me, t.me) เพื่อซ่อนโดเมนปลายทางจริง'
-    );
-  }
-  if (hasRiskyTld(trimmedBody, links)) {
-    linkScore += 20;
-    linkFlags.push(
-      'พบโดเมนความเสี่ยงสูง (.xyz, .top, .vip, .cc, .icu, .click, .tk ฯลฯ) ที่เว็บปลอมนิยมใช้'
-    );
-  }
-  if (MALWARE_EXT_REGEX.test(trimmedBody)) {
-    linkScore += 35;
-    linkFlags.push(
-      'พบลิงก์ดาวน์โหลดไฟล์ติดตั้ง (.apk / .exe / .zip) — เสี่ยงมัลแวร์ดูดเงิน/ควบคุมเครื่องสูงสุด'
-    );
-  }
-  if (IP_URL_REGEX.test(trimmedBody)) {
-    linkScore += 25;
-    linkFlags.push(
-      'ลิงก์ชี้ตรงไปยัง IP Address แทนชื่อโดเมนทางการ (สัญญาณ Phishing/Malware ชัดเจน)'
-    );
-  }
-  if (PUNYCODE_OR_AT_REGEX.test(trimmedBody)) {
-    linkScore += 20;
-    linkFlags.push(
-      'พบเทคนิคปลอมโดเมนแบบ Punycode (xn--) หรือซ่อนโฮสต์ด้วยเครื่องหมาย @'
-    );
+  for (const att of attachmentAnalyses) {
+    if (att.verdict === 'danger') {
+      linkFlags.push(
+        `ไฟล์แนบอันตราย "${att.fileName}": ${att.reasons[0] ?? att.verdictLabel}`
+      );
+    } else if (att.verdict === 'suspicious') {
+      linkFlags.push(
+        `ไฟล์แนบควรระวัง "${att.fileName}": ${att.reasons[0] ?? att.verdictLabel}`
+      );
+    }
   }
 
-  const lookalike = hosts.find(
-    (h) => h.length > 0 && hasThaiBrandToken(h) && !isOfficialThaiDomain(h)
-  );
-  if (lookalike) {
-    linkScore += 25;
-    linkFlags.push(
-      `โดเมน "${lookalike}" แอบใส่ชื่อธนาคาร/หน่วยงานไทยโดยไม่ใช่เว็บไซต์ทางการ (Lookalike Domain)`
-    );
-  }
-
-  if (hasPhishingFraudLink) {
+  if (hasDangerousAttachment) {
     linkScore = Math.max(linkScore, 40);
-    linkFlags.push(
-      `ระบบกรองฟิชชิ่งอัตโนมัติระบุลิงก์ "${highest.host || highest.rawUrl}" เข้าข่ายฟิชชิ่ง/หลอกลวงฉ้อโกง (${highest.score}/100)`
-    );
+  } else if (hasSuspiciousAttachment) {
+    linkScore = Math.max(linkScore, 20);
   }
 
   return {
     linkScore: Math.min(45, linkScore),
     linkFlags,
-    linkAnalyses,
-    highestLinkVerdict: highest.verdict,
+    highestLinkVerdict,
     hasPhishingFraudLink,
+    hasDangerousAttachment,
   };
 }
 
@@ -490,57 +618,71 @@ function buildRiskVerdict(params: {
   phoneScore: number;
   linkScore: number;
   wordScore: number;
+  channel: MessageChannel;
   isCyberattack: boolean;
   hasPhishingFraudLink: boolean;
+  hasDangerousAttachment: boolean;
+  isPoliceBlacklisted: boolean;
 }) {
   const {
     totalScore,
     phoneScore,
     linkScore,
     wordScore,
+    channel,
     isCyberattack,
     hasPhishingFraudLink,
+    hasDangerousAttachment,
+    isPoliceBlacklisted,
   } = params;
+
+  const isDanger =
+    totalScore >= 60 ||
+    hasPhishingFraudLink ||
+    hasDangerousAttachment ||
+    isPoliceBlacklisted;
 
   let level: SmsRiskLevel = 'safe';
   let levelLabel = 'ยังไม่พบสัญญาณอันตรายชัดเจน (ปลอดภัยเบื้องต้น)';
   let summary =
-    'ไม่พบเบอร์เสี่ยง ลิงก์อันตราย หรือคำหลอกลวงเด่นชัด แต่หากเป็นคนแปลกหน้าควรใช้วิจารณญาณและไม่เปิดเผย OTP/PIN';
+    'ไม่พบเบอร์ใน Blacklist ตำรวจ ลิงก์ฟิชชิ่ง ไฟล์แนบอันตราย หรือคำหลอกลวงเด่นชัด แต่ยังคงไม่ควรเปิดเผย OTP/PIN ให้ใคร';
 
-  if (totalScore >= 60 || hasPhishingFraudLink) {
+  if (isDanger) {
     level = 'danger';
-    levelLabel = 'อันตราย / เสี่ยงฟิชชิ่งฉ้อโกง (ห้ามกดลิงก์และห้ามโทรกลับ)';
+    levelLabel = 'อันตราย / เสี่ยงฟิชชิ่งฉ้อโกง (ห้ามกดลิงก์และห้ามเปิดไฟล์แนบ)';
     summary =
-      `ระบบกรองฟิชชิ่ง 3 ปัจจัยตรวจพบความเสี่ยงสูง (เบอร์/ผู้ส่ง ${phoneScore} + ลิงก์ ${linkScore} + การใช้คำ ${wordScore}) ` +
-      'ห้ามคลิกลิงก์ ห้ามติดตั้งไฟล์ .apk หรือแอปควบคุมหน้าจอ และห้ามบอกรหัส OTP/PIN เด็ดขาด';
+      `ระบบกรอง 3 ปัจจัยตรวจพบความเสี่ยงสูง (ผู้ส่ง/Blacklist ${phoneScore} + ลิงก์/ไฟล์แนบ ${linkScore} + การใช้คำ ${wordScore}) ` +
+      'ห้ามคลิกลิงก์ ห้ามแตกไฟล์ .zip หรือเปิดไฟล์แนบต้องสงสัย และห้ามบอกรหัส OTP/PIN เด็ดขาด';
   } else if (totalScore >= 30) {
     level = 'suspicious';
     levelLabel = 'เข้าข่ายหลอกลวง / ควรระวัง';
     summary =
-      'พบสัญญาณเสี่ยงจากเบอร์ผู้ส่ง ลิงก์ หรือคำชวนเชื่อ อย่าเพิ่งทำรายการตามข้อความนี้ ' +
-      'ให้เปิดแอปทางการหรือโทรเบอร์กลางของหน่วยงานด้วยตนเองก่อน';
+      'พบสัญญาณเสี่ยงจากผู้ส่ง ลิงก์/ไฟล์แนบ หรือคำชวนเชื่อ อย่าเพิ่งทำรายการตามข้อความนี้ ' +
+      'ให้เปิดแอปทางการหรือติดต่อหน่วยงานด้วยตนเองก่อน';
   }
 
-  const reflectionQuestions = isCyberattack
+  const reflectionQuestions = isCyberattack || hasDangerousAttachment
     ? [
-        'มีใครสั่งให้ดาวน์โหลดไฟล์ .apk ติดตั้ง AnyDesk/TeamViewer หรือเปิดสิทธิ์ Accessibility ใช่ไหม?',
-        'มีคนขอให้แชร์หน้าจอ บอก PIN 6 หลัก เลขหลังบัตร CVV หรือรหัส OTP ใช่ไหม?',
-        'ถ้าปิดเน็ต วางสาย แล้วโทรหาธนาคารด้วยเบอร์หลังบัตรหรือ AOC 1441 จะปลอดภัยกว่าไหม?',
+        'ไฟล์แนบมีนามสกุลซ้อน (เช่น .pdf.zip / .pdf.exe) หรือมีคนให้ใส่รหัสเปิดไฟล์ใช่ไหม?',
+        'มีใครสั่งให้โหลดไฟล์ .apk ติดตั้ง AnyDesk/TeamViewer หรือเปิดสิทธิ์ Accessibility ใช่ไหม?',
+        'ถ้าไม่เปิดไฟล์นี้แล้วเช็กผ่านแอป/เบอร์ทางการหรือ AOC 1441 จะปลอดภัยกว่าไหม?',
       ]
     : [
-        'ฉันได้ทำธุรกรรม สั่งพัสดุ หรือมีคดีกับหน่วยงานที่อ้างในข้อความนี้จริงหรือไม่?',
-        'ทำไมผู้ส่งจึงเป็นเบอร์แปลก/+697 หรือส่งลิงก์ให้กดแทนที่จะให้ตรวจสอบในแอปทางการ?',
-        'หากลบข้อความนี้แล้วเปิดแอปทางการหรือโทรเบอร์ทางการที่หาเอง (หรือ 1441) จะปลอดภัยกว่าไหม?',
+        'ฉันได้ทำธุรกรรม สั่งพัสดุ หรือติดต่อหน่วยงานที่อ้างในข้อความนี้จริงหรือไม่?',
+        channel === 'email'
+          ? 'โดเมนอีเมลผู้ส่งตรงกับเว็บไซต์ทางการจริงหรือไม่ และทำไมต้องรีบกดลิงก์/เปิดไฟล์?'
+          : 'ทำไมผู้ส่งจึงส่งลิงก์ให้กดหรืออยู่ใน Blacklist แทนที่จะให้เช็กในแอปทางการ?',
+        'หากลบข้อความนี้แล้วเปิดแอปทางการหรือโทร AOC 1441 จะปลอดภัยกว่าไหม?',
       ];
 
-  const recommendedActions = isCyberattack
+  const recommendedActions = isCyberattack || hasDangerousAttachment
     ? [
-        'ห้ามติดตั้งไฟล์ .apk หรือแอปควบคุมหน้าจอ (AnyDesk / TeamViewer) และห้ามเปิดสิทธิ์ Accessibility',
+        'ห้ามแตกไฟล์ .zip/.rar ที่ส่งพร้อมรหัสเปิดไฟล์ และห้ามเปิดไฟล์นามสกุลซ้อนหรือไฟล์ติดตั้ง (.apk/.exe/.docm)',
         'หากเผลอติดตั้งหรือเปิดรีโมทแล้ว ให้เปิดโหมดเครื่องบิน/ปิด Wi-Fi ทันที แล้วรีบติดต่อธนาคารและโทร AOC 1441',
-        'แจ้งบล็อกเบอร์/SMS มิจฉาชีพผ่านค่ายมือถือ (*1185#) หรือแอป DE-fence',
+        'แจ้งบล็อกเบอร์/ข้อความมิจฉาชีพผ่านค่ายมือถือ (*1185#) หรือแอป DE-fence',
       ]
     : [
-        'ห้ามกดลิงก์ใน SMS และห้ามโทรกลับเบอร์มือถือที่แนบมาในข้อความ',
+        'ห้ามกดลิงก์ใน SMS/อีเมล และห้ามโทรกลับเบอร์มือถือหรือเบอร์ใน Blacklist ที่แนบมา',
         'ตรวจสอบสถานะผ่านแอปทางการของธนาคาร/การไฟฟ้า/ขนส่งด้วยตนเอง',
         'แจ้งบล็อก SMS มิจฉาชีพผ่านค่ายมือถือ (เช่น AIS *1185#), แอป DE-fence หรือโทร AOC 1441',
       ];
@@ -549,33 +691,47 @@ function buildRiskVerdict(params: {
 }
 
 /**
- * Comprehensive 3-Factor Rule-Based & Automatic Phishing Link Analyzer
- * (Phone/Sender + Per-Link Phishing Filter + Wording/Taxonomy).
- * Runs 100% on-device without uploading SMS content.
+ * Low-false-positive 3-Factor Rule-Based Analyzer for SMS & Email
+ * (Police Blacklist/Sender + Automatic Phishing Link & Attachment/ZIP Filter + Wording).
+ * Runs 100% on-device without uploading content.
  */
 export function analyzeSmsMessage(params: {
   body: string;
   sender?: string;
+  channel?: MessageChannel;
+  attachments?: readonly string[];
+  policeBlacklist?: readonly string[];
+  emailDomainBlacklist?: readonly string[];
 }): SmsAnalysisResult {
   const trimmedBody = params.body.trim();
   const trimmedSender = (params.sender ?? '').trim();
+  const channel: MessageChannel =
+    params.channel ?? (trimmedSender.includes('@') ? 'email' : 'sms');
 
-  if (!trimmedBody && !trimmedSender) {
+  if (
+    !trimmedBody &&
+    !trimmedSender &&
+    (params.attachments?.length ?? 0) === 0
+  ) {
     return {
       score: 0,
       phoneScore: 0,
       linkScore: 0,
       wordScore: 0,
+      channel,
+      isPoliceBlacklisted: false,
       senderType: 'none',
       senderTypeLabel: 'ยังไม่ระบุผู้ส่ง',
       level: 'safe',
       levelLabel: 'ยังไม่มีข้อความ',
       summary:
-        'ระบบจะกรองลิงก์ฟิชชิ่งและข้อความหลอกลวงให้อัตโนมัติทันทีที่วางหรือรับข้อความ/ลิงก์',
+        'ระบบจะกรองเบอร์ใน Blacklist ตำรวจ ลิงก์ฟิชชิ่ง และไฟล์แนบ/.zip ให้อัตโนมัติทันทีที่วางข้อความ',
       extractedLinks: [],
       linkAnalyses: [],
       highestLinkVerdict: 'none',
       hasPhishingFraudLink: false,
+      attachmentAnalyses: [],
+      hasDangerousAttachment: false,
       extractedPhones: [],
       phoneFlags: [],
       linkFlags: [],
@@ -589,18 +745,14 @@ export function analyzeSmsMessage(params: {
   }
 
   const links = extractUrls(trimmedBody);
+  const linkAnalyses = inspectAllPhishingLinks(links);
+  const hasNonOfficialLink = linkAnalyses.some(
+    (a) => !(a.isOfficialDomain && a.verdict === 'safe')
+  );
   const embeddedPhones = extractEmbeddedPhones(trimmedBody);
   const claimsOrg = ORG_CLAIM_REGEX.test(trimmedBody);
   const hasUrgency = URGENCY_REGEX.test(trimmedBody);
 
-  const phone = evaluatePhoneFactor({
-    trimmedSender,
-    links,
-    embeddedPhones,
-    claimsOrg,
-    hasUrgency,
-  });
-  const link = evaluateLinkFactor(trimmedBody, links);
   const word = evaluateWordFactor({
     trimmedBody,
     links,
@@ -608,44 +760,83 @@ export function analyzeSmsMessage(params: {
     hasUrgency,
   });
 
-  const baseTotal = phone.phoneScore + link.linkScore + word.wordScore;
+  const attachmentAnalyses = inspectAllAttachments({
+    explicitAttachments: params.attachments,
+    bodyText: trimmedBody,
+    channel,
+    hasScamWording: word.wordScore > 0 || (claimsOrg && hasUrgency),
+  });
+
+  const linkAndAtt = evaluateLinkAndAttachmentFactor({
+    trimmedBody,
+    channel,
+    links,
+    linkAnalyses,
+    attachmentAnalyses,
+  });
+
+  const phone = evaluatePhoneFactor({
+    trimmedSender,
+    channel,
+    hasNonOfficialLink,
+    hasDangerousAttachment: linkAndAtt.hasDangerousAttachment,
+    embeddedPhones,
+    claimsOrg,
+    hasUrgency,
+    policeBlacklist: params.policeBlacklist,
+    emailDomainBlacklist: params.emailDomainBlacklist,
+  });
+
+  const baseTotal = phone.phoneScore + linkAndAtt.linkScore + word.wordScore;
+  const forceDanger =
+    linkAndAtt.hasPhishingFraudLink ||
+    linkAndAtt.hasDangerousAttachment ||
+    phone.isPoliceBlacklisted;
   const totalScore = clamp(
-    link.hasPhishingFraudLink ? Math.max(baseTotal, 60) : baseTotal,
+    forceDanger ? Math.max(baseTotal, 60) : baseTotal,
     0,
     100
   );
   const isCyberattack =
     word.detectedCategories.includes('cyberattack') ||
+    linkAndAtt.hasDangerousAttachment ||
     MALWARE_EXT_REGEX.test(trimmedBody);
 
   const verdict = buildRiskVerdict({
     totalScore,
     phoneScore: phone.phoneScore,
-    linkScore: link.linkScore,
+    linkScore: linkAndAtt.linkScore,
     wordScore: word.wordScore,
+    channel,
     isCyberattack,
-    hasPhishingFraudLink: link.hasPhishingFraudLink,
+    hasPhishingFraudLink: linkAndAtt.hasPhishingFraudLink,
+    hasDangerousAttachment: linkAndAtt.hasDangerousAttachment,
+    isPoliceBlacklisted: phone.isPoliceBlacklisted,
   });
 
   return {
     score: totalScore,
     phoneScore: phone.phoneScore,
-    linkScore: link.linkScore,
+    linkScore: linkAndAtt.linkScore,
     wordScore: word.wordScore,
+    channel,
+    isPoliceBlacklisted: phone.isPoliceBlacklisted,
     senderType: phone.senderType,
     senderTypeLabel: phone.senderTypeLabel,
     level: verdict.level,
     levelLabel: verdict.levelLabel,
     summary: verdict.summary,
     extractedLinks: links,
-    linkAnalyses: link.linkAnalyses,
-    highestLinkVerdict: link.highestLinkVerdict,
-    hasPhishingFraudLink: link.hasPhishingFraudLink,
+    linkAnalyses,
+    highestLinkVerdict: linkAndAtt.highestLinkVerdict,
+    hasPhishingFraudLink: linkAndAtt.hasPhishingFraudLink,
+    attachmentAnalyses,
+    hasDangerousAttachment: linkAndAtt.hasDangerousAttachment,
     extractedPhones: embeddedPhones,
     phoneFlags: phone.phoneFlags,
-    linkFlags: link.linkFlags,
+    linkFlags: linkAndAtt.linkFlags,
     wordFlags: word.wordFlags,
-    redFlags: [...phone.phoneFlags, ...link.linkFlags, ...word.wordFlags],
+    redFlags: [...phone.phoneFlags, ...linkAndAtt.linkFlags, ...word.wordFlags],
     matchedKeywords: word.matchedKeywords,
     detectedCategories: word.detectedCategories,
     reflectionQuestions: verdict.reflectionQuestions,

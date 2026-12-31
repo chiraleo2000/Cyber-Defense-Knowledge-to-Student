@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "webapp-source/check-kon-oon.html LEXICON + checklist weights",
-  "syncedAt": "2569-12-20",
+  "syncedAt": "2569-12-31",
   "tiers": [
     {"maxExclusive": 30, "id": "safe", "label": "ปลอดภัย"},
     {"maxExclusive": 60, "id": "watch", "label": "เฝ้าระวัง"},
@@ -228,7 +228,12 @@
         "แลกพอยต์",
         "รับรางวัล",
         "แอดไลน์",
-        "ลงทะเบียนรับสิทธิ์"
+        "ลงทะเบียนรับสิทธิ์",
+        "แจกของขวัญปีใหม่",
+        "คูปองส่วนลดปีใหม่",
+        "รับเงินฟรีส่งท้ายปี",
+        "รหัสเปิดไฟล์",
+        "แตกไฟล์"
       ]
     },
     {
@@ -274,6 +279,12 @@
       ]
     }
   ],
+  "policeBlacklist": {
+    "source": "Thai Police / AOC 1441 / DE-fence / NBTC verified scam prefixes & synced blacklist",
+    "voipScamPrefixes": ["+697", "+698", "+699"],
+    "numbers": [],
+    "emailDomains": []
+  },
   "editSoftwareHints": [
     "photoshop",
     "canva",
