@@ -6,12 +6,17 @@ Cross-platform **iOS & Android** React Native (TypeScript) + Expo Router impleme
 
 ## Key Features (100% On-Device First)
 
-- **Automatic Phishing Filter & Risky-Link Fraud Detector (`/sms`)**
-  - Inspects messages and URLs **automatically** in real time (debounced on input + **Automatic Clipboard Phishing Shield** when returning from SMS/LINE/WhatsApp + deep links `checkbeforetransfer://sms?text=...`).
-  - Per-link analysis via `src/core/linkPhishingInspector.ts` detects `.apk`/`.exe`/`.zip` payloads, brand lookalike domains, URL shorteners, risky TLDs, direct IP URLs, Punycode (`xn--`), `@` host-masking, non-standard ports, and unencrypted HTTP—always displayed **defanged and non-clickable** (`hxxp://...[.]...`).
-- **3-Factor Rule Engine + 12-Category Lexicon (`/scan`, `/sms`)**: Scores Phone/Sender (`0–35`), Link/Payload (`0–45`), and Wording/Social Engineering (`0–45`).
-- **Interactive Guardian Modal Simulator (`/guardian`)**: Cross-platform `PausePromptModal` ("หยุด 10 วินาที!") with 6 real Thai scam case simulations + custom message tester and in-memory alert history.
-- **Full Triage Suite**: 16-question Risk Quiz (`/`), Video Call (`/video`), Image/EXIF Check (`/image`), Voice Dictation (`/voice`), Romance Scam (`/romance`), Investment Fraud (`/invest`), SOS Hotlines `1441 / 191 / 1599` (`/help`), and Pathumma AI / Offline Fallback (`/agent`).
+- **Automatic Phishing, Email & `.zip` Attachment Filter (`/sms`)**
+  - Switch cleanly between **`SMS`** and **`อีเมล (Mail)`** channels with an optional attachment filename input.
+  - Inspects messages, URLs, and attachments **automatically** in real time (debounced on input + **Automatic Clipboard Phishing Shield** + deep links `checkbeforetransfer://sms?text=...`).
+  - Per-link analysis (`src/core/linkPhishingInspector.ts`) displays links **defanged and non-clickable** (`hxxp://...[.]...`).
+  - Attachment analysis (`src/core/attachmentInspector.ts`) detects double extensions (`.pdf.zip`, `.pdf.exe`), executables/macros/scripts (`.apk`, `.exe`, `.docm`, `.mobileconfig`), password-protected `.zip`/`.rar` lures (`รหัสเปิดไฟล์`/`แตกไฟล์`), and phishing `.html`/`.svg`.
+- **Low-False-Positive Police-Blacklist-Only Guard (`/guardian`)**:
+  - Uses `src/core/policeBlacklist.ts` (DE-fence 3-tier model): **incoming call alerts fire ONLY on confirmed Police / AOC 1441 blacklist numbers or NBTC scam VoIP prefixes (`+697`/`+698`/`+699`)** — ordinary unknown numbers (e.g., delivery riders) do NOT alert to prevent alert fatigue.
+  - `strangerNudgeEnabled` defaults to **`false`** (explicit opt-in).
+  - Interactive `PausePromptModal` ("หยุด 10 วินาที!") with real Thai scam case simulations, custom message tester, and in-memory alert history.
+- **OTA Updates (`expo-updates`)**: Configured for EAS channel/branch `production` (`runtimeVersion: { policy: "appVersion" }`).
+- **Full Triage Suite**: 16-question Risk Quiz (`/`), Video Call (`/video`), Image/EXIF Check (`/image`), Voice Dictation (`/voice`), Romance Scam (`/romance`), Investment Fraud (`/invest`), SOS Hotlines `1441 / 191 / 1599 / 1323` + Family Safe-Word (`/help`), and Pathumma AI / Offline Fallback (`/agent`).
 
 ---
 
@@ -113,14 +118,30 @@ cd mobile-expo
 
 npm run sync:rules   # Copies ../shared/scam-rules.json -> assets/scam-rules.json
 npm run typecheck    # TypeScript strict check (tsc --noEmit)
-npm test             # Jest unit tests (7 suites, 38 tests)
+npm test -- --watchAll=false --coverage --collectCoverageFrom="src/core/**/*.ts"
 npm run check:bundle # Compiles iOS & Android Metro bundles into dist/
 npx expo-doctor      # Validates Expo SDK 58 config & dependencies (20/20 checks)
 ```
 
-### Latest Verified Results
+### Latest Verified Results (Dec 31, 2026)
+
+![Cross-Platform Full Coverage Summary](../docs/assets/readme/test-coverage-summary-2569-12-31.png)
+
 - `tsc --noEmit`: **0 errors**
-- `npm test` (Jest): **7/7 suites, 38/38 tests PASS**
-- `expo export --platform ios --platform android`: **PASS** (iOS `1213` modules / Android `1360` modules)
+- `npm test` (Jest with `--coverage` on `src/core/**/*.ts`): **10/10 suites, 97/97 tests PASS**
+  - **All core files:** `88.03%` Stmts | `75.24%` Branch | `95.28%` Funcs | `91.06%` Lines
+  - **100% Lines:** `agentOffline.ts`, `hotlines.ts`, `lexicon.ts`, `theme.ts`
+  - **90%+ Lines:** `attachmentInspector.ts` (`96.55%`), `scoring.ts` (`96.15%`), `linkPhishingInspector.ts` (`94.54%`), `reflectionPrompts.ts` (`93.65%`), `policeBlacklist.ts` (`93.33%`, `84.00%` Branch), `smsScamAnalyzer.ts` (`91.58%`)
+  - **Remaining:** `exif.ts` (`76.34%`), `familySafeWord.ts` (`57.89%`)
+- `expo export --platform ios --platform android`: **PASS** (iOS `1224` modules / `2.9MB` `.hbc`, Android `1373` modules / `3.2MB` `.hbc`)
 - `npx expo-doctor`: **20/20 checks PASS**
-- Live Emulator (`Pixel_API_36`): Verified Home, Automatic Phishing Filter (`/sms`), Guardian Pop-up Modal (`/guardian`), SOS (`/help`), and AI Assistant (`/agent`) in Expo Go with 0 runtime errors.
+- **EAS Production Android `.aab`:** Build ID `b5173bd0-3c7a-4902-b6bf-c44bfcd2afad` (`FINISHED`, `version: 1.0.0`, `versionCode: 3`, channel `production`)
+- **Live Emulator (`Pixel_API_36`, Expo Go `58.0.7`):** **7/7 screens verified** with **0 `ReactNativeJS` errors**:
+
+| Home (`1441/191/1599/1323`) | New Year Phishing (`92/100`) | Email `.pdf.zip` (`95/100`) | Benign `KBank` SMS (`0/100`) |
+|---|---|---|---|
+| ![Home](../docs/assets/readme/expo/expo-01-home.png) | ![New Year SMS](../docs/assets/readme/expo/expo-02-sms-newyear-phish.png) | ![Email .pdf.zip](../docs/assets/readme/expo/expo-03-email-zip-danger.png) | ![Benign KBank](../docs/assets/readme/expo/expo-04-benign-safe.png) |
+
+| Guardian Blacklist-Only | `+697` Blacklist Modal | SOS & Family Safe-Word |
+|---|---|---|
+| ![Guardian Settings](../docs/assets/readme/expo/expo-05-guardian-settings.png) | ![+697 Modal](../docs/assets/readme/expo/expo-06-guardian-blacklist-modal.png) | ![SOS & Safe-Word](../docs/assets/readme/expo/expo-07-sos-safeword.png) |

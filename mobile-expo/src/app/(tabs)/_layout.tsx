@@ -1,9 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { ColorValue, Pressable, StyleSheet, View } from 'react-native';
 
 import { DisclaimerBanner } from '@/components/disclaimer-banner';
 import { AppTheme } from '@/core/theme';
+
+type TabIconProps = Readonly<{
+  color: ColorValue;
+  size: number;
+}>;
 
 function HeaderQuickActions() {
   const router = useRouter();
@@ -16,41 +22,73 @@ function HeaderQuickActions() {
         <Ionicons
           name="chatbox-ellipses-outline"
           size={21}
-          color={AppTheme.ink}
+          color={AppTheme.heroInk}
         />
       </Pressable>
       <Pressable
         onPress={() => router.push('/video')}
         accessibilityLabel="ตรวจสอบวิดีโอคอล"
         style={styles.iconBtn}>
-        <Ionicons name="videocam-outline" size={22} color={AppTheme.ink} />
+        <Ionicons name="videocam-outline" size={22} color={AppTheme.heroInk} />
       </Pressable>
       <Pressable
         onPress={() => router.push('/voice')}
         accessibilityLabel="ถอดเสียงสนทนา"
         style={styles.iconBtn}>
-        <Ionicons name="mic-outline" size={21} color={AppTheme.ink} />
+        <Ionicons name="mic-outline" size={21} color={AppTheme.heroInk} />
       </Pressable>
     </View>
   );
+}
+
+function renderHeaderRight() {
+  return <HeaderQuickActions />;
+}
+
+function TabScreenLayout({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <View style={styles.screenWrap}>
+      <DisclaimerBanner />
+      <View style={styles.screenBody}>{children}</View>
+    </View>
+  );
+}
+
+function renderHomeTabIcon({ color, size }: TabIconProps) {
+  return <Ionicons name="home-outline" size={size} color={color as string} />;
+}
+
+function renderScanTabIcon({ color, size }: TabIconProps) {
+  return <Ionicons name="search-outline" size={size} color={color as string} />;
+}
+
+function renderGuardianTabIcon({ color, size }: TabIconProps) {
+  return <Ionicons name="shield-outline" size={size} color={color as string} />;
+}
+
+function renderSosTabIcon({ color, size }: TabIconProps) {
+  return <Ionicons name="warning-outline" size={size} color={color as string} />;
+}
+
+function renderAiTabIcon({ color, size }: TabIconProps) {
+  return <Ionicons name="sparkles-outline" size={size} color={color as string} />;
 }
 
 export default function TabsLayout() {
   return (
     <View style={styles.root}>
       <Tabs
-        screenLayout={({ children }) => (
-          <View style={styles.screenWrap}>
-            <DisclaimerBanner />
-            <View style={styles.screenBody}>{children}</View>
-          </View>
-        )}
+        screenLayout={TabScreenLayout}
         screenOptions={{
-          headerStyle: { backgroundColor: AppTheme.surface },
-          headerTintColor: AppTheme.ink,
+          headerStyle: {
+            backgroundColor: AppTheme.heroBg,
+            borderBottomWidth: 2,
+            borderBottomColor: AppTheme.gold,
+          },
+          headerTintColor: AppTheme.heroInk,
           headerTitleStyle: { fontWeight: '800', fontSize: 18 },
           headerTitle: 'เช็คก่อนโอน',
-          headerRight: () => <HeaderQuickActions />,
+          headerRight: renderHeaderRight,
           tabBarActiveTintColor: AppTheme.accent,
           tabBarInactiveTintColor: AppTheme.inkFaint,
           tabBarStyle: {
@@ -66,45 +104,35 @@ export default function TabsLayout() {
           name="index"
           options={{
             title: 'หน้าแรก',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="home-outline" size={size} color={color as string} />
-            ),
+            tabBarIcon: renderHomeTabIcon,
           }}
         />
         <Tabs.Screen
           name="scan"
           options={{
             title: 'สแกน',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="search-outline" size={size} color={color as string} />
-            ),
+            tabBarIcon: renderScanTabIcon,
           }}
         />
         <Tabs.Screen
           name="guardian"
           options={{
             title: 'ผู้พิทักษ์',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="shield-outline" size={size} color={color as string} />
-            ),
+            tabBarIcon: renderGuardianTabIcon,
           }}
         />
         <Tabs.Screen
           name="help"
           options={{
             title: 'SOS',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="warning-outline" size={size} color={color as string} />
-            ),
+            tabBarIcon: renderSosTabIcon,
           }}
         />
         <Tabs.Screen
           name="agent"
           options={{
             title: 'AI',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="sparkles-outline" size={size} color={color as string} />
-            ),
+            tabBarIcon: renderAiTabIcon,
           }}
         />
       </Tabs>

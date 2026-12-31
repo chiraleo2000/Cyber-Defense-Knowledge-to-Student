@@ -246,6 +246,73 @@ function hasRiskyTld(text: string, links: readonly string[]): boolean {
   return false;
 }
 
+function classifyNonBlacklistPhoneSender(params: {
+  trimmedSender: string;
+  compactSender: string;
+  hasNonOfficialLink: boolean;
+  hasDangerousAttachment: boolean;
+  hasHighRiskSignal: boolean;
+}): {
+  phoneScore: number;
+  isPoliceBlacklisted: boolean;
+  senderType: SenderType;
+  senderTypeLabel: string;
+  phoneFlags: string[];
+} {
+  const {
+    trimmedSender,
+    compactSender,
+    hasNonOfficialLink,
+    hasDangerousAttachment,
+    hasHighRiskSignal,
+  } = params;
+  const phoneFlags: string[] = [];
+
+  if (FOREIGN_SENDER_REGEX.test(compactSender)) {
+    if (hasHighRiskSignal) {
+      phoneFlags.push(
+        `ผู้ส่งเป็นเบอร์ต่างประเทศ (${trimmedSender}) และมีสัญญาณลิงก์/ไฟล์แนบ/คำเร่งรัดที่น่าสงสัย`
+      );
+    }
+    return {
+      phoneScore: hasHighRiskSignal ? 25 : 0,
+      isPoliceBlacklisted: false,
+      senderType: 'foreignNumber',
+      senderTypeLabel: `เบอร์ต่างประเทศ (${trimmedSender})`,
+      phoneFlags,
+    };
+  }
+
+  if (THAI_MOBILE_SENDER_REGEX.test(compactSender)) {
+    if (hasHighRiskSignal) {
+      phoneFlags.push(
+        `ผู้ส่งเป็นเบอร์มือถือส่วนตัว (${trimmedSender}) แต่แนบลิงก์/ไฟล์อันตรายหรือแอบอ้างหน่วยงานแบบเร่งรัด`
+      );
+    }
+    return {
+      phoneScore: hasHighRiskSignal ? 20 : 0,
+      isPoliceBlacklisted: false,
+      senderType: 'thaiMobile',
+      senderTypeLabel: `เบอร์มือถือทั่วไป (${trimmedSender})`,
+      phoneFlags,
+    };
+  }
+
+  const brandRisky = hasNonOfficialLink || hasDangerousAttachment;
+  if (brandRisky) {
+    phoneFlags.push(
+      `ชื่อผู้ส่ง "${trimmedSender}" แนบลิงก์หรือไฟล์เสี่ยงมาด้วย — มิจฉาชีพปลอมชื่อธนาคาร/หน่วยงาน (Fake Base Station) ได้`
+    );
+  }
+  return {
+    phoneScore: brandRisky ? 20 : 0,
+    isPoliceBlacklisted: false,
+    senderType: 'alphanumericBrand',
+    senderTypeLabel: `ชื่อผู้ส่งแบบตัวอักษร (${trimmedSender})`,
+    phoneFlags,
+  };
+}
+
 function classifySender(params: {
   trimmedSender: string;
   channel: MessageChannel;
@@ -288,14 +355,12 @@ function classifySender(params: {
     };
   }
 
-  const phoneFlags: string[] = [];
   const compactSender = trimmedSender.replaceAll(/[\s-]/g, '');
   const blacklistCheck = isPoliceBlacklistedPhone(
     compactSender,
     params.policeBlacklist
   );
   if (blacklistCheck.blacklisted) {
-    phoneFlags.push(blacklistCheck.reason);
     const isVoip = blacklistCheck.matchedRule === 'voipPrefix';
     return {
       phoneScore: 35,
@@ -304,7 +369,7 @@ function classifySender(params: {
       senderTypeLabel: isVoip
         ? 'เบอร์ VoIP ต่างประเทศเสี่ยงสูง (+697/+698/+699)'
         : 'เบอร์อยู่ใน Blacklist ตำรวจ / AOC 1441',
-      phoneFlags,
+      phoneFlags: [blacklistCheck.reason],
     };
   }
 
@@ -314,7 +379,7 @@ function classifySender(params: {
       isPoliceBlacklisted: false,
       senderType: 'officialHotline',
       senderTypeLabel: `เบอร์สายด่วนทางการ (${compactSender})`,
-      phoneFlags,
+      phoneFlags: [],
     };
   }
 
@@ -323,69 +388,13 @@ function classifySender(params: {
     hasDangerousAttachment ||
     (params.claimsOrg && params.hasUrgency);
 
-  if (FOREIGN_SENDER_REGEX.test(compactSender)) {
-    if (hasHighRiskSignal) {
-      phoneFlags.push(
-        `ผู้ส่งเป็นเบอร์ต่างประเทศ (${trimmedSender}) และมีสัญญาณลิงก์/ไฟล์แนบ/คำเร่งรัดที่น่าสงสัย`
-      );
-      return {
-        phoneScore: 25,
-        isPoliceBlacklisted: false,
-        senderType: 'foreignNumber',
-        senderTypeLabel: `เบอร์ต่างประเทศ (${trimmedSender})`,
-        phoneFlags,
-      };
-    }
-    return {
-      phoneScore: 0,
-      isPoliceBlacklisted: false,
-      senderType: 'foreignNumber',
-      senderTypeLabel: `เบอร์ต่างประเทศ (${trimmedSender})`,
-      phoneFlags,
-    };
-  }
-
-  if (THAI_MOBILE_SENDER_REGEX.test(compactSender)) {
-    if (hasHighRiskSignal) {
-      phoneFlags.push(
-        `ผู้ส่งเป็นเบอร์มือถือส่วนตัว (${trimmedSender}) แต่แนบลิงก์/ไฟล์อันตรายหรือแอบอ้างหน่วยงานแบบเร่งรัด`
-      );
-      return {
-        phoneScore: 20,
-        isPoliceBlacklisted: false,
-        senderType: 'thaiMobile',
-        senderTypeLabel: `เบอร์มือถือทั่วไป (${trimmedSender})`,
-        phoneFlags,
-      };
-    }
-    return {
-      phoneScore: 0,
-      isPoliceBlacklisted: false,
-      senderType: 'thaiMobile',
-      senderTypeLabel: `เบอร์มือถือทั่วไป (${trimmedSender})`,
-      phoneFlags,
-    };
-  }
-
-  if (hasNonOfficialLink || hasDangerousAttachment) {
-    phoneFlags.push(
-      `ชื่อผู้ส่ง "${trimmedSender}" แนบลิงก์หรือไฟล์เสี่ยงมาด้วย — มิจฉาชีพปลอมชื่อธนาคาร/หน่วยงาน (Fake Base Station) ได้`
-    );
-    return {
-      phoneScore: 20,
-      isPoliceBlacklisted: false,
-      senderType: 'alphanumericBrand',
-      senderTypeLabel: `ชื่อผู้ส่งแบบตัวอักษร (${trimmedSender})`,
-      phoneFlags,
-    };
-  }
-  return {
-    phoneScore: 0,
-    isPoliceBlacklisted: false,
-    senderType: 'alphanumericBrand',
-    senderTypeLabel: `ชื่อผู้ส่งแบบตัวอักษร (${trimmedSender})`,
-    phoneFlags,
-  };
+  return classifyNonBlacklistPhoneSender({
+    trimmedSender,
+    compactSender,
+    hasNonOfficialLink,
+    hasDangerousAttachment,
+    hasHighRiskSignal,
+  });
 }
 
 function evaluatePhoneFactor(params: {
@@ -436,6 +445,117 @@ function evaluatePhoneFactor(params: {
   };
 }
 
+function scoreExternalLinks(params: {
+  trimmedBody: string;
+  channel: MessageChannel;
+  links: readonly string[];
+  highest: LinkPhishingAnalysis;
+  hasPhishingFraudLink: boolean;
+  linkFlags: string[];
+}): number {
+  const {
+    trimmedBody,
+    channel,
+    links,
+    highest,
+    hasPhishingFraudLink,
+    linkFlags,
+  } = params;
+  let score = 25;
+  linkFlags.push(
+    channel === 'email'
+      ? `พบลิงก์ภายนอกในอีเมล (${links.length} ลิงก์) — ตรวจสอบโดเมนปลายทางก่อนคลิกเสมอ`
+      : `พบลิงก์แนบใน SMS (${links.length} ลิงก์) — ธนาคารและหน่วยงานรัฐจริงใช้กฎ Zero-Link SMS`
+  );
+
+  const hosts = links.map((l) => extractHostAndParts(l).host);
+  if (links.some((l, idx) => isShortenerLink(l, hosts[idx]))) {
+    score += 15;
+    linkFlags.push(
+      'พบลิงก์ย่อหรือลิงก์พาออกแชท (bit.ly, lin.ee, wa.me, t.me) เพื่อซ่อนโดเมนปลายทางจริง'
+    );
+  }
+  if (hasRiskyTld(trimmedBody, links)) {
+    score += 20;
+    linkFlags.push(
+      'พบโดเมนความเสี่ยงสูง (.xyz, .top, .vip, .cc, .icu, .click, .tk ฯลฯ) ที่เว็บปลอมนิยมใช้'
+    );
+  }
+  if (MALWARE_EXT_REGEX.test(trimmedBody)) {
+    score += 35;
+    linkFlags.push(
+      'พบลิงก์หรือคำชวนดาวน์โหลดไฟล์ติดตั้ง/ไฟล์บีบอัด (.apk / .exe / .zip) — เสี่ยงมัลแวร์สูง'
+    );
+  }
+  if (IP_URL_REGEX.test(trimmedBody)) {
+    score += 25;
+    linkFlags.push(
+      'ลิงก์ชี้ตรงไปยัง IP Address แทนชื่อโดเมนทางการ (สัญญาณ Phishing/Malware ชัดเจน)'
+    );
+  }
+  if (PUNYCODE_OR_AT_REGEX.test(trimmedBody)) {
+    score += 20;
+    linkFlags.push(
+      'พบเทคนิคปลอมโดเมนแบบ Punycode (xn--) หรือซ่อนโฮสต์ด้วยเครื่องหมาย @'
+    );
+  }
+
+  const lookalike = hosts.find(
+    (h) => h.length > 0 && hasThaiBrandToken(h) && !isOfficialThaiDomain(h)
+  );
+  if (lookalike) {
+    score += 25;
+    linkFlags.push(
+      `โดเมน "${lookalike}" แอบใส่ชื่อธนาคาร/หน่วยงานไทยโดยไม่ใช่เว็บไซต์ทางการ (Lookalike Domain)`
+    );
+  }
+
+  if (hasPhishingFraudLink) {
+    score = Math.max(score, 40);
+    linkFlags.push(
+      `ระบบกรองฟิชชิ่งอัตโนมัติระบุลิงก์ "${highest.host || highest.rawUrl}" เข้าข่ายฟิชชิ่ง/หลอกลวงฉ้อโกง (${highest.score}/100)`
+    );
+  }
+  return score;
+}
+
+function applyAttachmentFactor(params: {
+  baseScore: number;
+  attachmentAnalyses: readonly AttachmentAnalysis[];
+  linkFlags: string[];
+}): {
+  linkScore: number;
+  hasDangerousAttachment: boolean;
+} {
+  const { attachmentAnalyses, linkFlags } = params;
+  const hasDangerousAttachment = attachmentAnalyses.some(
+    (a) => a.verdict === 'danger'
+  );
+  const hasSuspiciousAttachment = attachmentAnalyses.some(
+    (a) => a.verdict === 'suspicious'
+  );
+
+  for (const att of attachmentAnalyses) {
+    if (att.verdict === 'danger') {
+      linkFlags.push(
+        `ไฟล์แนบอันตราย "${att.fileName}": ${att.reasons[0] ?? att.verdictLabel}`
+      );
+    } else if (att.verdict === 'suspicious') {
+      linkFlags.push(
+        `ไฟล์แนบควรระวัง "${att.fileName}": ${att.reasons[0] ?? att.verdictLabel}`
+      );
+    }
+  }
+
+  let linkScore = params.baseScore;
+  if (hasDangerousAttachment) {
+    linkScore = Math.max(linkScore, 40);
+  } else if (hasSuspiciousAttachment) {
+    linkScore = Math.max(linkScore, 20);
+  }
+  return { linkScore, hasDangerousAttachment };
+}
+
 function evaluateLinkAndAttachmentFactor(params: {
   trimmedBody: string;
   channel: MessageChannel;
@@ -452,112 +572,45 @@ function evaluateLinkAndAttachmentFactor(params: {
   const { trimmedBody, channel, links, linkAnalyses, attachmentAnalyses } =
     params;
   const hasPhishingFraudLink = linkAnalyses.some((a) => a.verdict === 'fraud');
-  const hasDangerousAttachment = attachmentAnalyses.some(
-    (a) => a.verdict === 'danger'
-  );
-  const hasSuspiciousAttachment = attachmentAnalyses.some(
-    (a) => a.verdict === 'suspicious'
-  );
-
-  let linkScore = 0;
   const linkFlags: string[] = [];
   const highestLinkVerdict: LinkPhishingVerdict | 'none' =
     linkAnalyses.length > 0 ? linkAnalyses[0].verdict : 'none';
 
+  let baseScore = 0;
   if (linkAnalyses.length > 0) {
     const highest = linkAnalyses[0];
     const allOfficialSafe = linkAnalyses.every(
       (a) => a.isOfficialDomain && a.verdict === 'safe'
     );
-
     if (allOfficialSafe) {
       linkFlags.push(
         `พบลิงก์โดเมนทางการที่ยืนยันแล้ว (${highest.host}) — แต่เพื่อความปลอดภัยสูงสุดควรเปิดแอป/เว็บทางการด้วยตนเอง`
       );
-      linkScore = channel === 'email' ? 0 : 5;
+      baseScore = channel === 'email' ? 0 : 5;
     } else {
-      linkScore = 25;
-      linkFlags.push(
-        channel === 'email'
-          ? `พบลิงก์ภายนอกในอีเมล (${links.length} ลิงก์) — ตรวจสอบโดเมนปลายทางก่อนคลิกเสมอ`
-          : `พบลิงก์แนบใน SMS (${links.length} ลิงก์) — ธนาคารและหน่วยงานรัฐจริงใช้กฎ Zero-Link SMS`
-      );
-
-      const hosts = links.map((l) => extractHostAndParts(l).host);
-      if (links.some((l, idx) => isShortenerLink(l, hosts[idx]))) {
-        linkScore += 15;
-        linkFlags.push(
-          'พบลิงก์ย่อหรือลิงก์พาออกแชท (bit.ly, lin.ee, wa.me, t.me) เพื่อซ่อนโดเมนปลายทางจริง'
-        );
-      }
-      if (hasRiskyTld(trimmedBody, links)) {
-        linkScore += 20;
-        linkFlags.push(
-          'พบโดเมนความเสี่ยงสูง (.xyz, .top, .vip, .cc, .icu, .click, .tk ฯลฯ) ที่เว็บปลอมนิยมใช้'
-        );
-      }
-      if (MALWARE_EXT_REGEX.test(trimmedBody)) {
-        linkScore += 35;
-        linkFlags.push(
-          'พบลิงก์หรือคำชวนดาวน์โหลดไฟล์ติดตั้ง/ไฟล์บีบอัด (.apk / .exe / .zip) — เสี่ยงมัลแวร์สูง'
-        );
-      }
-      if (IP_URL_REGEX.test(trimmedBody)) {
-        linkScore += 25;
-        linkFlags.push(
-          'ลิงก์ชี้ตรงไปยัง IP Address แทนชื่อโดเมนทางการ (สัญญาณ Phishing/Malware ชัดเจน)'
-        );
-      }
-      if (PUNYCODE_OR_AT_REGEX.test(trimmedBody)) {
-        linkScore += 20;
-        linkFlags.push(
-          'พบเทคนิคปลอมโดเมนแบบ Punycode (xn--) หรือซ่อนโฮสต์ด้วยเครื่องหมาย @'
-        );
-      }
-
-      const lookalike = hosts.find(
-        (h) => h.length > 0 && hasThaiBrandToken(h) && !isOfficialThaiDomain(h)
-      );
-      if (lookalike) {
-        linkScore += 25;
-        linkFlags.push(
-          `โดเมน "${lookalike}" แอบใส่ชื่อธนาคาร/หน่วยงานไทยโดยไม่ใช่เว็บไซต์ทางการ (Lookalike Domain)`
-        );
-      }
-
-      if (hasPhishingFraudLink) {
-        linkScore = Math.max(linkScore, 40);
-        linkFlags.push(
-          `ระบบกรองฟิชชิ่งอัตโนมัติระบุลิงก์ "${highest.host || highest.rawUrl}" เข้าข่ายฟิชชิ่ง/หลอกลวงฉ้อโกง (${highest.score}/100)`
-        );
-      }
+      baseScore = scoreExternalLinks({
+        trimmedBody,
+        channel,
+        links,
+        highest,
+        hasPhishingFraudLink,
+        linkFlags,
+      });
     }
   }
 
-  for (const att of attachmentAnalyses) {
-    if (att.verdict === 'danger') {
-      linkFlags.push(
-        `ไฟล์แนบอันตราย "${att.fileName}": ${att.reasons[0] ?? att.verdictLabel}`
-      );
-    } else if (att.verdict === 'suspicious') {
-      linkFlags.push(
-        `ไฟล์แนบควรระวัง "${att.fileName}": ${att.reasons[0] ?? att.verdictLabel}`
-      );
-    }
-  }
-
-  if (hasDangerousAttachment) {
-    linkScore = Math.max(linkScore, 40);
-  } else if (hasSuspiciousAttachment) {
-    linkScore = Math.max(linkScore, 20);
-  }
+  const att = applyAttachmentFactor({
+    baseScore,
+    attachmentAnalyses,
+    linkFlags,
+  });
 
   return {
-    linkScore: Math.min(45, linkScore),
+    linkScore: Math.min(45, att.linkScore),
     linkFlags,
     highestLinkVerdict,
     hasPhishingFraudLink,
-    hasDangerousAttachment,
+    hasDangerousAttachment: att.hasDangerousAttachment,
   };
 }
 

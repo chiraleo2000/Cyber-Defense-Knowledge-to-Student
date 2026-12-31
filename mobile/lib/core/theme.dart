@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
 
-/// Thai-first, offline-friendly palette — no Google Fonts dependency.
+/// 2027 Year of the Fire Goat (ปีมะแม 2570) × Cyber-Resilient Palette.
+/// Deep Obsidian Teal + Burnished Goat Gold + Warm Alabaster Parchment.
+/// Mirrors mobile-expo/src/core/theme.ts and docs/assets/css/style.css.
 class AppTheme {
-  static const Color ink = Color(0xFF1A1F2E);
-  static const Color inkSoft = Color(0xFF4A5568);
-  static const Color inkFaint = Color(0xFF718096);
-  static const Color surface = Color(0xFFFFFFF8);
-  static const Color surface2 = Color(0xFFF3F0EA);
-  static const Color line = Color(0xFFD9D2C5);
-  static const Color accent = Color(0xFF2C5282);
-  static const Color danger = Color(0xFFC53030);
-  static const Color warn = Color(0xFFB7791F);
-  static const Color safe = Color(0xFF1F7A4C);
-  static const Color ribbonBg = Color(0xFFFFF5F5);
+  static const Color ink = Color(0xFF0F1B2D);
+  static const Color inkSoft = Color(0xFF435064);
+  static const Color inkFaint = Color(0xFF6B7A90);
+  static const Color surface = Color(0xFFFCFBF7);
+  static const Color surface2 = Color(0xFFF4F1E8);
+  static const Color line = Color(0xFFDDD5C4);
+  static const Color accent = Color(0xFF0F766E);
+  static const Color accentSoft = Color(0xFFE6F4F3);
+  static const Color heroBg = Color(0xFF0B2229);
+  static const Color heroSurface = Color(0xFF13343E);
+  static const Color heroInk = Color(0xFFF4FAF9);
+  static const Color heroMuted = Color(0xFFA7D0CC);
+  static const Color gold = Color(0xFFD97706);
+  static const Color goldSoft = Color(0xFFFEF3C7);
+  static const Color goldBorder = Color(0xFFF59E0B);
+  static const Color danger = Color(0xFFB91C1C);
+  static const Color warn = Color(0xFFB45309);
+  static const Color safe = Color(0xFF15803D);
+  static const Color ribbonBg = Color(0xFFFEF2F2);
   static const Color ribbonLine = Color(0xFFFECACA);
 
   static ThemeData light() {
@@ -23,6 +33,7 @@ class AppTheme {
         seedColor: accent,
         brightness: Brightness.light,
         primary: accent,
+        secondary: gold,
         error: danger,
         surface: surface,
       ),
@@ -38,15 +49,15 @@ class AppTheme {
 
     return base.copyWith(
       appBarTheme: const AppBarTheme(
-        backgroundColor: surface,
-        foregroundColor: ink,
+        backgroundColor: heroBg,
+        foregroundColor: heroInk,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontFamily: 'Tahoma',
           fontSize: 18,
           fontWeight: FontWeight.w700,
-          color: ink,
+          color: heroInk,
         ),
       ),
       cardTheme: CardThemeData(

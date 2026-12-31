@@ -60,12 +60,82 @@ const FREE_EMAIL_DOMAINS = new Set([
   'protonmail.com',
 ]);
 
-const ORG_IMPERSONATION_EMAIL_REGEX =
-  /kbank|kasikorn|scb|ktb|krungthai|bbl|bangkokbank|ttb|gsb|baac|truemoney|thaipost|mflow|mea|pea|police|dsi|court|coj|rd\.go|ศาล|นิติกร|ตำรวจ|สรรพากร|การไฟฟ้า|ธนาคาร|ปปง/i;
+const ORG_IMPERSONATION_TOKENS: readonly string[] = [
+  'kbank',
+  'kasikorn',
+  'scb',
+  'ktb',
+  'krungthai',
+  'bbl',
+  'bangkokbank',
+  'ttb',
+  'gsb',
+  'baac',
+  'truemoney',
+  'thaipost',
+  'mflow',
+  'mea',
+  'pea',
+  'police',
+  'dsi',
+  'court',
+  'coj',
+  'rd.go',
+  'ศาล',
+  'นิติกร',
+  'ตำรวจ',
+  'สรรพากร',
+  'การไฟฟ้า',
+  'ธนาคาร',
+  'ปปง',
+];
 
 const BARE_VOIP_REGEX = /^69[789]\d{4,}$/;
 const EMAIL_ANGLE_REGEX = /<([^<>@\s]+@[^<>@\s]+)>/;
-const EMAIL_SIMPLE_REGEX = /([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/i;
+
+function hasOrgImpersonationToken(text: string): boolean {
+  const lower = text.toLowerCase();
+  return ORG_IMPERSONATION_TOKENS.some((token) => lower.includes(token));
+}
+
+const LEADING_TOKEN_PUNCT = new Set(['(', '[', '{', '"', "'", '`']);
+const TRAILING_TOKEN_PUNCT = new Set([
+  ')',
+  ']',
+  '}',
+  '"',
+  "'",
+  '`',
+  ',',
+  ';',
+  ':',
+  '.',
+]);
+
+function trimTokenPunctuation(token: string): string {
+  let start = 0;
+  let end = token.length;
+  while (start < end && LEADING_TOKEN_PUNCT.has(token[start])) {
+    start += 1;
+  }
+  while (end > start && TRAILING_TOKEN_PUNCT.has(token[end - 1])) {
+    end -= 1;
+  }
+  return token.slice(start, end);
+}
+
+function extractPlainEmail(raw: string): string {
+  for (const token of raw.split(/\s+/)) {
+    const cleaned = trimTokenPunctuation(token);
+    const firstAt = cleaned.indexOf('@');
+    if (firstAt <= 0 || firstAt !== cleaned.lastIndexOf('@')) continue;
+    const domain = cleaned.slice(firstAt + 1);
+    if (domain.length >= 3 && domain.includes('.') && !domain.startsWith('.') && !domain.endsWith('.')) {
+      return cleaned;
+    }
+  }
+  return raw;
+}
 
 export function normalizePhoneNumber(raw: string): string {
   const cleaned = raw.trim().replaceAll(/[\s\-()]/g, '');
@@ -159,9 +229,7 @@ function parseEmailHeader(rawSender: string): {
   const trimmed = rawSender.trim();
   const angleMatch = EMAIL_ANGLE_REGEX.exec(trimmed);
   const address = (
-    angleMatch?.[1] ??
-    EMAIL_SIMPLE_REGEX.exec(trimmed)?.[1] ??
-    trimmed
+    angleMatch?.[1] ?? extractPlainEmail(trimmed)
   ).toLowerCase();
   const displayName = angleMatch
     ? trimmed.slice(0, angleMatch.index).trim()
@@ -267,8 +335,8 @@ export function inspectEmailSender(
 
   if (
     FREE_EMAIL_DOMAINS.has(domain) &&
-    (ORG_IMPERSONATION_EMAIL_REGEX.test(displayName) ||
-      ORG_IMPERSONATION_EMAIL_REGEX.test(localPart))
+    (hasOrgImpersonationToken(displayName) ||
+      hasOrgImpersonationToken(localPart))
   ) {
     return {
       senderType: 'emailSuspicious',

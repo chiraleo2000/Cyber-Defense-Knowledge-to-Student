@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
     backgroundColor: AppTheme.warnBg,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#F6E05E',
+    borderColor: AppTheme.goldBorder,
     padding: 10,
   },
   capText: {
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     backgroundColor: AppTheme.white,
   },
   filterChipActive: {
-    backgroundColor: '#EBF4FF',
+    backgroundColor: AppTheme.accentSoft,
     borderColor: AppTheme.accent,
   },
   filterChipText: {

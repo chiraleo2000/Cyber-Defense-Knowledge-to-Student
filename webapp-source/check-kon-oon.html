@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="th">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E7C7B">
+<meta name="theme-color" content="#0B2229">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="เช็คก่อนโอน">
@@ -22,39 +22,42 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
   :root{
-    --bg:#F2F5FA; --surface:#FFFFFF; --surface-2:#EAF0F7;
-    --ink:#171F35; --ink-soft:#525C74; --ink-faint:#8992A6;
-    --line:#DDE3EE;
-    --accent:#0E7C7B; --accent-ink:#065352; --accent-bg:#E4F3F2;
-    --danger:#B23A2E; --danger-ink:#7C281F; --danger-bg:#FBEAE8; --danger-line:#EFC5BE;
-    --warn:#C97A2B; --warn-ink:#8F551C; --warn-bg:#FBF1E1; --warn-line:#EED3AC;
-    --safe:#2F7A5C; --safe-ink:#1F5540; --safe-bg:#E9F5EF; --safe-line:#BFE0CE;
-    --shadow: 0 1px 2px rgba(23,31,53,0.04), 0 8px 24px -12px rgba(23,31,53,0.18);
-    --hero-1:#0B2027; --hero-2:#0E4744; --hero-ink:#F3FAF9; --hero-ink-soft:#BFE3DE;
+    --bg:#F4F1E8; --surface:#FCFBF7; --surface-2:#EDE8DA;
+    --ink:#0F1B2D; --ink-soft:#435064; --ink-faint:#6B7A90;
+    --line:#DDD5C4;
+    --accent:#0F766E; --accent-ink:#0A4F4A; --accent-bg:#E6F4F3;
+    --gold:#D97706; --gold-soft:#FEF3C7; --gold-border:#F59E0B;
+    --danger:#B91C1C; --danger-ink:#7F1D1D; --danger-bg:#FEF2F2; --danger-line:#FECACA;
+    --warn:#B45309; --warn-ink:#78350F; --warn-bg:#FEF7E6; --warn-line:#FDE68A;
+    --safe:#15803D; --safe-ink:#14532D; --safe-bg:#ECFDF5; --safe-line:#BBF7D0;
+    --shadow: 0 1px 2px rgba(11,34,41,0.06), 0 10px 26px -12px rgba(11,34,41,0.22);
+    --hero-1:#091E26; --hero-2:#0F5252; --hero-ink:#F4FAF9; --hero-ink-soft:#A7D0CC;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --bg:#10162A; --surface:#171F38; --surface-2:#1D2744;
-      --ink:#EEF1F8; --ink-soft:#AEB6CC; --ink-faint:#7982A0;
-      --line:#2B3557;
-      --accent:#3FD3C9; --accent-ink:#BFF3EE; --accent-bg:#173A3C;
-      --danger:#FF8577; --danger-ink:#FFE0DA; --danger-bg:#3B2222; --danger-line:#5C332C;
-      --warn:#F2B166; --warn-ink:#FCE7C9; --warn-bg:#3A2D18; --warn-line:#5C4423;
-      --safe:#6FD3A6; --safe-ink:#D9F5E7; --safe-bg:#153427; --safe-line:#255840;
-      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -14px rgba(0,0,0,0.6);
+      --bg:#0B1520; --surface:#122130; --surface-2:#172A3D;
+      --ink:#EEF4F8; --ink-soft:#A8B9C9; --ink-faint:#74889C;
+      --line:#24394E;
+      --accent:#2DD4BF; --accent-ink:#CCFBF1; --accent-bg:#13383B;
+      --gold:#F59E0B; --gold-soft:#3B290D; --gold-border:#D97706;
+      --danger:#F87171; --danger-ink:#FEE2E2; --danger-bg:#3B1C1C; --danger-line:#5C2B2B;
+      --warn:#FBBF24; --warn-ink:#FEF3C7; --warn-bg:#382A12; --warn-line:#5C441D;
+      --safe:#4ADE80; --safe-ink:#DCFCE7; --safe-bg:#133322; --safe-line:#21543A;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 30px -14px rgba(0,0,0,0.65);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"]{
-    --bg:#10162A; --surface:#171F38; --surface-2:#1D2744;
-    --ink:#EEF1F8; --ink-soft:#AEB6CC; --ink-faint:#7982A0;
-    --line:#2B3557;
-    --accent:#3FD3C9; --accent-ink:#BFF3EE; --accent-bg:#173A3C;
-    --danger:#FF8577; --danger-ink:#FFE0DA; --danger-bg:#3B2222; --danger-line:#5C332C;
-    --warn:#F2B166; --warn-ink:#FCE7C9; --warn-bg:#3A2D18; --warn-line:#5C4423;
-    --safe:#6FD3A6; --safe-ink:#D9F5E7; --safe-bg:#153427; --safe-line:#255840;
-    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -14px rgba(0,0,0,0.6);
+    --bg:#0B1520; --surface:#122130; --surface-2:#172A3D;
+    --ink:#EEF4F8; --ink-soft:#A8B9C9; --ink-faint:#74889C;
+    --line:#24394E;
+    --accent:#2DD4BF; --accent-ink:#CCFBF1; --accent-bg:#13383B;
+    --gold:#F59E0B; --gold-soft:#3B290D; --gold-border:#D97706;
+    --danger:#F87171; --danger-ink:#FEE2E2; --danger-bg:#3B1C1C; --danger-line:#5C2B2B;
+    --warn:#FBBF24; --warn-ink:#FEF3C7; --warn-bg:#382A12; --warn-line:#5C441D;
+    --safe:#4ADE80; --safe-ink:#DCFCE7; --safe-bg:#133322; --safe-line:#21543A;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 30px -14px rgba(0,0,0,0.65);
     color-scheme: dark;
   }
   *{box-sizing:border-box;}
@@ -83,10 +86,10 @@
   .ribbon svg{flex:none;margin-top:2px;}
 
   main{padding:0 0 90px;}
-  .hero-band{margin:22px 0 34px;border-radius:22px;background:linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 100%);color:var(--hero-ink);padding:38px 40px 34px;position:relative;overflow:hidden;box-shadow:var(--shadow);}
-  .hero-band::before{content:'';position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle, rgba(63,211,201,0.22) 0%, transparent 70%);}
-  .hero-band::after{content:'';position:absolute;left:-40px;bottom:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle, rgba(178,58,46,0.16) 0%, transparent 70%);}
-  .hero-icon{position:absolute;right:36px;top:36px;width:64px;height:64px;opacity:0.9;}
+  .hero-band{margin:22px 0 34px;border-radius:22px;background:linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 100%);border:1px solid rgba(245,158,11,0.38);color:var(--hero-ink);padding:38px 40px 34px;position:relative;overflow:hidden;box-shadow:var(--shadow);}
+  .hero-band::before{content:'';position:absolute;right:-60px;top:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle, rgba(217,119,6,0.22) 0%, transparent 70%);}
+  .hero-band::after{content:'';position:absolute;left:-40px;bottom:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle, rgba(45,212,191,0.18) 0%, transparent 70%);}
+  .hero-icon{position:absolute;right:34px;top:30px;width:78px;height:78px;opacity:0.92;}
   .hero{position:relative;z-index:1;padding:0;max-width:640px;}
   .kicker{font-family:'Bai Jamjuree',sans-serif;font-size:13px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent-ink);margin:0 0 10px;}
   .hero-band .kicker{color:var(--hero-ink-soft);display:inline-flex;align-items:center;gap:8px;}
@@ -314,7 +317,7 @@
 
 <div class="ribbon">
   <div class="in">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3.5 L21.5 20 H2.5 Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><line x1="12" y1="9.5" x2="12" y2="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="0.9" fill="currentColor"/></svg>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3.5 L21.5 20 H2.5 Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><line x1="12" y1="9.5" x2="12" y2="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="0.9" fill="currentColor"/></svg>
     <div><b>เครื่องมือนี้เป็นการประเมินเบื้องต้นเพื่อช่วยตั้งข้อสังเกตเท่านั้น ไม่ใช่คำตัดสินขั้นสุดท้าย</b> — หากกำลังอยู่ในสถานการณ์ที่รู้สึกไม่ปลอดภัยหรือถูกกดดัน ให้หยุดทำรายการทันที วางสาย แล้วโทรสายด่วน AOC <a href="tel:1441" style="color:inherit;font-weight:700"><b>1441</b></a> หรือแจ้งความที่สถานีตำรวจใกล้บ้านก่อนตัดสินใจใดๆ</div>
   </div>
 </div>
@@ -324,9 +327,14 @@
   <!-- ============ HOME / QUIZ (module 1 = triage) ============ -->
   <section class="mod active" id="mod-quiz">
     <div class="hero-band">
-      <svg class="hero-icon" viewBox="0 0 24 24" fill="none"><path d="M12 3 L19 6 V11 C19 16 16 19.5 12 21 C8 19.5 5 16 5 11 V6 Z" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" opacity="0.85"/><path d="M9 12 L11 14.2 L15.5 9.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/></svg>
+      <svg aria-hidden="true" class="hero-icon" viewBox="0 0 64 64" fill="none">
+        <path d="M18 22 C13 11, 20 5, 25 14" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+        <path d="M46 22 C51 11, 44 5, 39 14" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+        <path d="M32 10 L50 18 V32 C50 45 42 53 32 58 C22 53 14 45 14 32 V18 Z" fill="rgba(15,118,110,0.28)" stroke="#F59E0B" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M24 33 L29.5 38.5 L40.5 26" stroke="#FEF3C7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
       <div class="hero">
-        <p class="kicker">เครื่องมือป้องกันภัยไซเบอร์สำหรับนักศึกษา</p>
+        <p class="kicker">2027 • ปีมะแม Cyber-Resilient — เครื่องมือป้องกันภัยไซเบอร์สำหรับนักศึกษา</p>
         <h1>ก่อนจะโอน ก่อนจะเชื่อ — เช็คสัญญาณอันตรายก่อนสักนิด</h1>
         <p>เลือกสถานการณ์ที่กำลังเผชิญด้านล่าง เพื่อไปยังเครื่องมือตรวจสอบที่ตรงจุดที่สุด หรือทำแบบประเมินโดยละเอียดต่อจากนี้ ทั้งหมดประมวลผลอยู่ในเบราว์เซอร์ของคุณเท่านั้น</p>
         <div class="stat-row">
@@ -359,7 +367,7 @@
         </div>
       </div>
       <div class="card gauge-card" id="quiz-result">
-        <div class="gauge"><svg viewBox="0 0 200 110" id="quiz-gauge"></svg><div class="num mono" id="quiz-score">–</div></div>
+        <div class="gauge"><svg aria-hidden="true" viewBox="0 0 200 110" id="quiz-gauge"></svg><div class="num mono" id="quiz-score">–</div></div>
         <div class="tier-pill tier-green" id="quiz-tier"><span class="d"></span>ยังไม่ได้ประเมิน</div>
         <div class="advice" id="quiz-advice"></div>
         <div class="suggest result-hidden" id="quiz-suggest">
@@ -409,7 +417,7 @@
       </div>
       <div class="card">
         <div class="drop" id="img-drop">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17 L9 12 L13 15.5 L16 13 L20 17" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17 L9 12 L13 15.5 L16 13 L20 17" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
           <div class="t1">คลิกเพื่อเลือกภาพ หรือวางไฟล์ที่นี่</div>
           <div class="t2">รองรับ JPG, PNG — ประมวลผลในเครื่องคุณเท่านั้น</div>
           <label for="img-input" class="sr-only">เลือกไฟล์ภาพหรือเอกสาร</label>
@@ -459,12 +467,12 @@
         <div style="margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start;" id="scan-result-wrap" class="result-hidden">
           <div class="scan-out" id="scan-output"></div>
           <div class="gauge-card" style="min-width:150px;">
-            <div class="gauge" style="width:160px;"><svg viewBox="0 0 200 110" id="scan-gauge"></svg><div class="num mono" id="scan-score" style="font-size:30px;">–</div></div>
+            <div class="gauge" style="width:160px;"><svg aria-hidden="true" viewBox="0 0 200 110" id="scan-gauge"></svg><div class="num mono" id="scan-score" style="font-size:30px;">–</div></div>
             <div class="tier-pill tier-green" id="scan-tier"><span class="d"></span>—</div>
           </div>
         </div>
         <div class="privacy-note">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6"/></svg>
           ข้อความที่วางจะถูกประมวลผลในเบราว์เซอร์ของคุณเท่านั้น ไม่ถูกส่ง บันทึก หรืออัปโหลดไปที่ใดทั้งสิ้น
         </div>
       </div>
@@ -487,20 +495,20 @@
       </div>
       <div class="card">
         <div class="hint-note">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7 V12 L16 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7 V12 L16 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           การถอดเสียงพูดสดขึ้นอยู่กับสิทธิ์ไมโครโฟนที่เบราว์เซอร์/หน้านี้อนุญาต หากปุ่มด้านล่างใช้ไม่ได้ ให้ใช้วิธี "อัปโหลดไฟล์เสียง" แล้วฟังพร้อมพิมพ์ข้อความลงช่องด้านล่างแทนได้ทันที — การสแกนหาคำเข้าข่ายทำงานเหมือนกันทุกวิธี
         </div>
         <div class="mic-row">
           <button class="mic-btn" id="mic-btn"><span class="rec-dot"></span><span id="mic-btn-label">เริ่มถอดเสียงพูดอัตโนมัติ</span></button>
           <label class="file-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
             อัปโหลดไฟล์เสียง
             <input type="file" accept="audio/*" id="audio-input" style="display:none;">
           </label>
           <button class="btn ghost" id="whisper-btn" type="button" disabled>ถอดเสียงจากไฟล์ด้วย AI โอเพนซอร์ส (Whisper)</button>
         </div>
         <div id="whisper-note" class="hint-note result-hidden" style="margin-top:10px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7 V12 L16 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7 V12 L16 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span id="whisper-note-text">ใช้โมเดลโอเพนซอร์ส Whisper ประมวลผลในเบราว์เซอร์ของคุณเองทั้งหมด (ไม่มีการอัปโหลดไฟล์เสียงออกจากเครื่อง) ต้องดาวน์โหลดโมเดลครั้งแรก (~40-80MB) จึงอาจใช้เวลาสักครู่ และความแม่นยำภาษาไทยอาจต่ำกว่าการพิมพ์ฟังเองหรือบริการเฉพาะภาษาไทย</span>
         </div>
         <div id="mic-unsupported" class="unsupported-note result-hidden">เบราว์เซอร์นี้ไม่รองรับหรือไม่อนุญาตให้ใช้การถอดเสียงพูดอัตโนมัติ — ฟังไฟล์เสียงด้านล่างแล้วพิมพ์ข้อความที่ได้ยินลงในช่องด้านล่างแทนได้</div>
@@ -514,12 +522,12 @@
         <div style="margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start;" id="voice-result-wrap" class="result-hidden">
           <div class="scan-out" id="voice-output"></div>
           <div class="gauge-card" style="min-width:150px;">
-            <div class="gauge" style="width:160px;"><svg viewBox="0 0 200 110" id="voice-gauge"></svg><div class="num mono" id="voice-score" style="font-size:30px;">–</div></div>
+            <div class="gauge" style="width:160px;"><svg aria-hidden="true" viewBox="0 0 200 110" id="voice-gauge"></svg><div class="num mono" id="voice-score" style="font-size:30px;">–</div></div>
             <div class="tier-pill tier-green" id="voice-tier"><span class="d"></span>—</div>
           </div>
         </div>
         <div class="privacy-note">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6"/></svg>
           ไฟล์เสียงและข้อความที่ถอดได้จะไม่ถูกอัปโหลดออกจากเครื่องของคุณ การถอดเสียงพูดอัตโนมัติ (ถ้าเบราว์เซอร์รองรับ) อาศัยบริการแปลงเสียงของเบราว์เซอร์เอง
         </div>
       </div>
@@ -601,8 +609,11 @@
           <h3 style="margin:0 0 6px;font-size:17px;">เกราะกันกักขังทิพย์: รหัสลับครอบครัว (Family Safe-Word)</h3>
           <p style="margin:0 0 12px;font-size:13.5px;color:var(--ink-soft);">บันทึกคำถาม/รหัสลับที่รู้เฉพาะคนในครอบครัวไว้บนเครื่องของคุณ (ไม่ส่งออกอินเทอร์เน็ต) เพื่อใช้ถามยืนยันตัวตนทันทีหากมีคนโทรขู่ว่าจับตัวลูกหลานหรือเรียกค่าไถ่</p>
           <div style="display:grid;gap:10px;">
+            <label for="fsw-word" class="sr-only">รหัสลับครอบครัว</label>
             <input id="fsw-word" type="text" placeholder="รหัสลับครอบครัว เช่น ชื่อสัตว์เลี้ยงตัวแรก / เมนูโปรดของยาย" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;box-sizing:border-box;">
+            <label for="fsw-contact" class="sr-only">ชื่อและเบอร์คนใกล้ตัวที่ต้องเช็กกลับทันที</label>
             <input id="fsw-contact" type="text" placeholder="ชื่อ-เบอร์คนใกล้ตัวที่ต้องเช็กกลับทันที (เช่น แม่/เพื่อนสนิท)" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;box-sizing:border-box;">
+            <label for="fsw-campus" class="sr-only">เบอร์หอพัก อาจารย์ที่ปรึกษา หรือสถานีตำรวจใกล้สถานศึกษา</label>
             <input id="fsw-campus" type="text" placeholder="เบอร์หอพัก / อาจารย์ที่ปรึกษา / สภ.ใกล้สถานศึกษา" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;box-sizing:border-box;">
           </div>
           <div class="btn-row" style="margin-top:12px;flex-wrap:wrap;gap:8px;">
@@ -633,7 +644,7 @@
       </div>
       <div class="card">
         <div class="hint-note" id="agent-status-note">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7 V12 L16 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7 V12 L16 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span id="agent-status-text">กำลังตรวจสอบการเชื่อมต่อผู้ช่วย AI…</span>
         </div>
         <div id="agent-chat-log" style="display:flex;flex-direction:column;gap:10px;margin:16px 0;max-height:420px;overflow-y:auto;padding-right:4px;"></div>
@@ -652,7 +663,7 @@
           <button class="btn primary" id="agent-send" type="button">ส่ง</button>
         </div>
         <div class="privacy-note">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6"/></svg>
           ข้อความที่พิมพ์จะถูกส่งไปยังโมเดลภาษาไทย <b>Pathumma (NECTEC)</b> ที่ตั้งค่าไว้ ผ่านตัวกลาง (Cloudflare Worker) ที่ไม่เก็บ API key ไว้ฝั่งเว็บ เพื่อประมวลผลคำตอบเท่านั้น — หากยังไม่ได้ตั้งค่าผู้ช่วย AI ระบบจะตอบด้วยคำแนะนำพื้นฐานแบบออฟไลน์แทน คำแนะนำจากผู้ช่วยเป็นเพียงข้อมูลเบื้องต้น ไม่ใช่คำวินิจฉัยทางกฎหมายหรือการเงิน
         </div>
       </div>
@@ -1537,7 +1548,7 @@
 // แท็บเมนูเลื่อนซ้ายขวาได้บนจอเล็ก: เลื่อนให้แท็บที่เลือกอยู่กลางจอ
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('nav.tabs button');
-  if(b&&b.scrollIntoView){ try{ b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }catch(err){} }
+  if(b&&b.scrollIntoView){ try{ b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }catch(_err){ /* Ignore scrollIntoView unsupported options on older browsers */ } }
 });
 // เกราะกันกักขังทิพย์: บันทึกและคัดลอกรหัสลับครอบครัวบนเครื่องเท่านั้น (localStorage)
 (function(){
@@ -1554,7 +1565,7 @@ document.addEventListener('click',function(e){
     wordEl.value = saved.safeWord || '';
     contactEl.value = saved.trustedContact || '';
     campusEl.value = saved.campusContact || '';
-  }catch(err){}
+  }catch(_err){ /* Ignore unavailable or malformed localStorage data */ }
   function readPlan(){
     return {
       safeWord: (wordEl.value || '').trim(),
@@ -1567,6 +1578,7 @@ document.addEventListener('click',function(e){
       localStorage.setItem(KEY, JSON.stringify(readPlan()));
       statusEl.textContent = 'บันทึกไว้ในเครื่องของคุณแล้ว (ไม่ส่งข้อมูลออกภายนอก)';
     }catch(err){
+      console.warn('Unable to save family safe-word plan to localStorage:', err);
       statusEl.textContent = 'ไม่สามารถบันทึกบนเบราว์เซอร์นี้ได้';
     }
   });

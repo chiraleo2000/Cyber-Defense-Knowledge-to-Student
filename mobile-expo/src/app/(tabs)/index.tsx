@@ -16,7 +16,7 @@ import {
 } from '@/core/checklists';
 import { PRIVACY_BASELINE } from '@/core/hotlines';
 import { scoreWeighted } from '@/core/scoring';
-import { AppTheme } from '@/core/theme';
+import { AppTheme, Radius, Spacing } from '@/core/theme';
 
 function iconFor(key: string): keyof typeof Ionicons.glyphMap {
   switch (key) {
@@ -114,10 +114,16 @@ export default function HomeQuizScreen() {
       style={styles.screen}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic">
-      <Text style={styles.heading}>เช็คก่อนโอน</Text>
-      <Text style={styles.subheading}>
-        หยุดก่อนเงินออกจากบัญชี — ประเมินสถานการณ์แล้วเปิดเครื่องมือที่เหมาะ (iOS + Android)
-      </Text>
+      <View style={styles.heroCard}>
+        <View style={styles.yearBadge}>
+          <Ionicons name="shield-checkmark" size={13} color={AppTheme.goldBorder} />
+          <Text style={styles.yearBadgeText}>2027 • ปีมะแม Cyber-Resilient</Text>
+        </View>
+        <Text style={styles.heading}>เช็คก่อนโอน</Text>
+        <Text style={styles.subheading}>
+          มั่นคง มีสติ รู้ทันทุกกลลวง — ประเมินความเสี่ยงบนเครื่อง 100%
+        </Text>
+      </View>
 
       <View style={styles.infoCard}>
         <Text style={styles.privacyText}>{PRIVACY_BASELINE}</Text>
@@ -131,11 +137,13 @@ export default function HomeQuizScreen() {
             key={tile.route}
             onPress={() => router.push(routeForKey(tile.route))}
             style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
-            <Ionicons
-              name={iconFor(tile.icon)}
-              size={22}
-              color={AppTheme.accent}
-            />
+            <View style={styles.tileIconWrap}>
+              <Ionicons
+                name={iconFor(tile.icon)}
+                size={20}
+                color={AppTheme.accent}
+              />
+            </View>
             <View style={styles.tileBody}>
               <Text style={styles.tileLabel}>{tile.label}</Text>
               <Text style={styles.tileHint}>{tile.hint}</Text>
@@ -215,15 +223,42 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     gap: 12,
   },
+  heroCard: {
+    backgroundColor: AppTheme.heroBg,
+    borderRadius: Radius.lg,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: AppTheme.gold,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 14,
+    gap: 6,
+  },
+  yearBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: AppTheme.heroSurface,
+    borderWidth: 1,
+    borderColor: AppTheme.goldBorder,
+    borderRadius: Radius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  yearBadgeText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: AppTheme.goldSoft,
+  },
   heading: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '800',
-    color: AppTheme.ink,
+    color: AppTheme.heroInk,
   },
   subheading: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: AppTheme.inkSoft,
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: AppTheme.heroMuted,
   },
   infoCard: {
     backgroundColor: AppTheme.infoBg,
@@ -262,6 +297,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: AppTheme.line,
     padding: 12,
+  },
+  tileIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: AppTheme.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tileBody: {
     flex: 1,

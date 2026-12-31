@@ -16,8 +16,8 @@
 |---|---|---|
 | **เว็บไซต์ข้อมูล & PWA** (`docs/`) | ✅ **ออนไลน์พร้อมใช้** | 14 บทความข่าว/สถิติ/คู่มือ + PDF 14 ไฟล์ + โปสเตอร์ 5 ภาพ + ติดตั้งลงหน้าจอโฮมอ่านออฟไลน์ |
 | **เว็บแอปประเมินความเสี่ยง** (`/webapp/`) | ✅ **ออนไลน์พร้อมใช้** | แบบประเมิน 16 ข้อ, สแกนข้อความ, ตรวจวิดีโอคอล, ตรวจ EXIF ภาพ, Romance/ลงทุน, ถอดเสียง Whisper |
-| **แอป Android "เช็คก่อนโอน"** (`mobile/`) | ✅ **คอมไพล์เป็น APK และทดสอบบน Android 16 (Pixel API 36) แล้ว** | เครื่องมือครบชุดแบบออฟไลน์ + **ตรวจ SMS แบบ Rule-Based 3 ปัจจัย** + **ผู้พิทักษ์แจ้งเตือนเบื้องหลัง (Notification + Pop-up คำถาม)** |
-| **แอป Cross-Platform iOS + Android** (`mobile-expo/`) | ✅ **พร้อมรันผ่าน Expo Go, Android Emulator & EAS Cloud Simulators (Jest 38/38 PASS)** | โค้ด React Native TypeScript + **กรองฟิชชิ่ง & ตรวจลิงก์ฉ้อโกงอัตโนมัติ** (รวมตรวจคลิปบอร์ดอัตโนมัติ) + Guardian Modal + ส่ง Beta/Production ผ่าน EAS |
+| **แอป Android "เช็คก่อนโอน"** (`mobile/`) | ✅ **คอมไพล์เป็น APK และทดสอบบน Android 16 (Pixel API 36) แล้ว** (`flutter test` **34/34 PASS**, Core **74.58%**, Total **46.78%**) | เครื่องมือครบชุดแบบออฟไลน์ + **ตรวจ SMS/อีเมล & ไฟล์แนบ `.zip`** + **ผู้พิทักษ์แจ้งเตือนเฉพาะ Blacklist ตำรวจ/`+697`** |
+| **แอป Cross-Platform iOS + Android** (`mobile-expo/`) | ✅ **พร้อมรันผ่าน Expo Go, Android Emulator & EAS (Jest 10/10 Suites, 97/97 PASS, 91.06% Lines, Live 7/7 Screens PASS)** | โค้ด React Native TypeScript + **กรองฟิชชิ่ง ลิงก์ อีเมล & ไฟล์แนบ `.zip`/นามสกุลซ้อนอัตโนมัติ** + **แจ้งเตือนเฉพาะ Blacklist ตำรวจ/`+697`** + EAS `.aab` `b5173bd0-3c7a-4902-b6bf-c44bfcd2afad` |
 | **ผู้ช่วย AI Pathumma** (`worker/`) | ⚙️ **ออฟไลน์พร้อมใช้ / ออนไลน์รอตั้ง Worker** | ตอบอัตโนมัติด้วยกฎออฟไลน์ทันที หรือเชื่อมโมเดล Pathumma เมื่อตั้ง Cloudflare Worker URL |
 
 ---
@@ -31,15 +31,15 @@
 
 ![หน้าแรกแอป Android เช็คก่อนโอน](docs/assets/readme/android/home.png)
 
-#### 2.2 วิธีใช้ "ตรวจ SMS มิจฉาชีพ & ฟิชชิ่ง (Rule-Based 3 ปัจจัย)"
-1. กดการ์ดแรก **"ได้รับ SMS แนบลิงก์ / แจ้งค้างบิล / พัสดุ"** หรือไอคอน SMS ด้านบนขวา
-2. กรอก **เบอร์โทร/ชื่อผู้ส่ง** (เช่น `+6970981234`, `0981234567` หรือ `KBANK-ALERT`) และวางข้อความ SMS (กดปุ่ม **"วางจากคลิปบอร์ด"** ได้) หรือเลือกชิปตัวอย่าง
-3. กด **"ตรวจ SMS ด้วยกฎ 3 ปัจจัย"** ระบบจะแสดงผลภายในเครื่องทันที:
+#### 2.2 วิธีใช้ "ตรวจ SMS / อีเมล ฟิชชิ่ง & ไฟล์แนบ `.zip` (Rule-Based 3 ปัจจัย)"
+1. กดการ์ดแรก **"ได้รับ SMS แนบลิงก์ / แจ้งค้างบิล / พัสดุ"** หรือไอคอน SMS ด้านบนขวา (บน Expo เลือกช่องทาง **`SMS`** หรือ **`อีเมล (Mail)`** ได้)
+2. กรอก **เบอร์โทร / ชื่อผู้ส่ง / อีเมลผู้ส่ง** (เช่น `+6970981234`, `KBank`, `billing@kbank-notice-th.xyz`), ชื่อไฟล์แนบถ้ามี (เช่น `ใบแจ้งหนี้_2569.pdf.zip`, `statement.zip`) และวางข้อความหรือเลือกชิปตัวอย่าง
+3. ระบบจะแสดงผลภายในเครื่องทันทีแบบ **ลด False Positive** (SMS แจ้งยอดธนาคารจริงหรืออีเมลมหาวิทยาลัยแนบ `.pdf` จะได้คะแนนต่ำเป็นสีเขียว):
    - **ระดับความเสี่ยง 3 สี:** เขียว (ปลอดภัยเบื้องต้น `<30`) / ส้ม (ควรระวัง `30–59`) / แดง (อันตราย `60–100`)
    - **ตารางคะแนนแยก 3 ปัจจัย:**
-     1. **เบอร์โทร / ผู้ส่ง (0–35):** เตือนเบอร์ VoIP `+697/+698/+699`, เบอร์ต่างประเทศ, เบอร์มือถืออ้างหน่วยงาน และ Fake Base Station
-     2. **ลิงก์ / โดเมนปลอม / `.apk` (0–45):** ดึงลิงก์มาแสดงแบบ **กดไม่ได้** พร้อมเตือน `bit.ly`, `.xyz/.top/.vip`, ไฟล์ `.apk`, IP ตรง, `xn--` และโดเมนเลียนแบบธนาคารไทย
-     3. **การใช้คำ / กลลวง / ภัยไซเบอร์ (0–45):** ตรวจจับ 12 หมวดกลลวง รวมถึง AnyDesk/TeamViewer/Accessibility และคำเร่งรัด
+     1. **ผู้ส่ง / Blacklist ตำรวจ (0–35):** เตือนเฉพาะเบอร์ใน Blacklist ตำรวจ/AOC 1441, รหัส VoIP `+697/+698/+699`, เบอร์ต่างประเทศ/มือถือที่แนบลิงก์หรือไฟล์เสี่ยง, Fake Base Station และโดเมนอีเมลปลอม/เลียนแบบองค์กร
+     2. **ลิงก์ฟิชชิ่ง / ไฟล์แนบ `.zip`/`.apk` (0–45):** ดึงลิงก์มาแสดงแบบ **กดไม่ได้** พร้อมตรวจนามสกุลซ้อน (`.pdf.zip`, `.pdf.exe`), ไฟล์ติดตั้ง/สคริปต์/มาโคร (`.apk`, `.exe`, `.docm`), ไฟล์ `.zip`/`.rar` พร้อมคำล่อให้ใส่รหัสเปิดไฟล์ (`รหัสเปิดไฟล์`/`แตกไฟล์`), ลิงก์ย่อ, IP ตรง, `xn--` และ Lookalike Domain
+     3. **การใช้คำ / กลลวง / ภัยไซเบอร์ (0–45):** ตรวจจับ 12 หมวดกลลวง รวมถึงลิงก์ของขวัญ/คูปองปีใหม่ปลอม, นิติกรศาล, กักขังทิพย์, AnyDesk/TeamViewer/Accessibility และคำเร่งรัด
    - สามารถกด **"วิเคราะห์เชิงลึกด้วย AI"** เพื่อดูคำอธิบายเพิ่มเติม (ใช้ Pathumma เมื่อออนไลน์ หรือกฎออฟไลน์ทันที)
 
 | หน้ากรอกและตัวอย่าง SMS | ผลวิเคราะห์ Rule-Based 3 ปัจจัย |
@@ -52,9 +52,9 @@
    - **ข้อ 1 (จำเป็น):** สิทธิ์แสดงแจ้งเตือน (`POST_NOTIFICATIONS`) และสถานะสายโทร (`READ_PHONE_STATE`)
    - **ข้อ 2 (สำหรับแชทโซเชียล/SMS):** เปิดสิทธิ์ **Notification Access** ให้ `ผู้พิทักษ์แชท เช็คก่อนโอน` เพื่ออ่านแจ้งเตือนจาก LINE, Messenger, Facebook, WhatsApp, Telegram, Instagram, TikTok และ SMS ในหน่วยความจำ
    - **ข้อ 3 (สำหรับ Pop-up คำถาม):** เปิดสิทธิ์ **Display Over Other Apps** เพื่อให้การ์ดคำถามเด้งทับหน้าจอได้ขณะคุยแชทหรือมีสายเข้า (หากไม่เปิด ระบบจะใช้ Heads-Up Notification แทน)
-   - **ข้อ 4 (Android 10+):** เปิดบทบาท **Call Screening** เพื่อตรวจสายเบอร์แปลก/`+697` ได้แม่นยำขึ้น (**แอปไม่บล็อกและไม่ตัดสายอัตโนมัติ**)
+   - **ข้อ 4 (Android 10+):** เปิดบทบาท **Call Screening** เพื่อให้ระบบแจ้งเตือน **เฉพาะเบอร์ใน Blacklist ตำรวจ / AOC 1441 / DE-fence และรหัส `+697`/`+698`/`+699` เท่านั้น** *(ไม่เตือนทุกเบอร์แปลกทั่วไป เช่น ไรเดอร์ส่งของ เพื่อลดการรบกวน; **แอปไม่บล็อกและไม่ตัดสายอัตโนมัติ**)*
    - **ข้อ 5 (ทางเลือก):** สิทธิ์ **Contacts** เพื่อไม่ให้แจ้งเตือนซ้ำกับเพื่อน/ครอบครัวที่บันทึกชื่อไว้ในเครื่อง
-3. เลือกแอปโซเชียลมีเดียที่ต้องการให้เฝ้าระวังได้อิสระ และลองกดปุ่ม **"จำลอง"** จากเคสข่าวจริงได้ทันที
+3. เลือกแอปโซเชียลมีเดียที่ต้องการให้เฝ้าระวังได้อิสระ *(สวิตช์ `โหมดเตือนคนแปลกหน้า (Nudge)` ถูกปิดเป็นค่าเริ่มต้น เพื่อไม่ให้เด้งเตือนบ่อยเกินจำเป็น)* และลองกดปุ่ม **"จำลอง"** จากเคสข่าวจริงได้ทันที
 
 | หน้าตั้งค่าสิทธิ์ผู้พิทักษ์ | เตือนอัตโนมัติเมื่อได้ SMS เสี่ยง | เตือนอัตโนมัติเมื่อมีสายเบอร์แปลก |
 |---|---|---|
@@ -75,9 +75,20 @@
      npx expo start
      ```
    - สแกน QR Code จากเทอร์มินัลเพื่อเปิดแอปทันทีทั้ง iOS และ Android (หรือรัน `npx expo start --android` เพื่อเปิดบน Android Studio Emulator)
-2. **ระบบกรองฟิชชิ่ง & ตรวจลิงก์ฉ้อโกงอัตโนมัติ (`/sms`):**
+2. **ระบบกรองฟิชชิ่ง อีเมล & ไฟล์แนบ `.zip` อัตโนมัติ (`/sms`):**
+   - สลับช่องทางระหว่าง **`SMS`** และ **`อีเมล (Mail)`** พร้อมช่องระบุ **`ชื่อไฟล์แนบ`** เพื่อตรวจ `.pdf.zip`, `.pdf.exe`, `.apk`, `.docm` และรหัสเปิดไฟล์/แตกไฟล์อัตโนมัติ
    - เปิดสวิตช์ **"ตรวจจับลิงก์/SMS จากคลิปบอร์ดอัตโนมัติ"** (เปิดไว้เป็นค่าเริ่มต้น) — เมื่อคัดลอกลิงก์หรือ SMS น่าสงสัยจาก LINE/SMS แล้วสลับกลับมาที่แอป ระบบจะดึงมาวิเคราะห์ให้อัตโนมัติทันทีโดยไม่ต้องกดปุ่ม
-   - แสดงการ์ดวิเคราะห์แยกทีละลิงก์แบบ **กดเปิดไม่ได้** (`hxxp://...[.]...`) พร้อมสถานะ `ฟิชชิ่ง / เข้าข่ายหลอกลวง-ฉ้อโกง`, `ลิงก์มีความเสี่ยง`, หรือ `โดเมนทางการที่ยืนยันแล้ว`
+   - แสดงการ์ดวิเคราะห์แยกทีละลิงก์แบบ **กดเปิดไม่ได้** (`hxxp://...[.]...`) และการ์ดความเสี่ยงแยกตามไฟล์แนบแต่ละไฟล์ พร้อมสถานะ `ฟิชชิ่ง / อันตราย`, `ควรระวัง`, หรือ `ปลอดภัย/เอกสารทั่วไป`
+
+#### ภาพหน้าจอแอป Expo จริงบน `Pixel_API_36` (UX/UI Walkthrough 31 ธ.ค. 2569)
+
+| หน้าแรก (`1441/191/1599/1323`) | SMS ของขวัญปีใหม่ (`92/100`) | อีเมล `.pdf.zip` (`95/100`) | SMS KBank จริง (`0/100`) |
+|---|---|---|---|
+| ![หน้าแรก Expo](docs/assets/readme/expo/expo-01-home.png) | ![SMS ของขวัญปีใหม่ 92/100](docs/assets/readme/expo/expo-02-sms-newyear-phish.png) | ![อีเมล .pdf.zip 95/100](docs/assets/readme/expo/expo-03-email-zip-danger.png) | ![SMS KBank จริง 0/100](docs/assets/readme/expo/expo-04-benign-safe.png) |
+
+| ตั้งค่า Blacklist-Only (ปิด Nudge) | Pop-up เตือนสาย `+697` / Blacklist | ขอความช่วยเหลือ & รหัสลับครอบครัว |
+|---|---|---|
+| ![ตั้งค่า Blacklist-Only](docs/assets/readme/expo/expo-05-guardian-settings.png) | ![Pop-up เตือนสาย +697](docs/assets/readme/expo/expo-06-guardian-blacklist-modal.png) | ![หน้า SOS และรหัสลับครอบครัว Expo](docs/assets/readme/expo/expo-07-sos-safeword.png) |
 
 ---
 
@@ -92,17 +103,26 @@
 
 ---
 
-### 4. รายงานผลการทดสอบจริงล่าสุด (4 ธันวาคม 2569)
+### 4. รายงานผลการทดสอบจริงและ Full Coverage ล่าสุด (31 ธันวาคม 2569)
+
+![สรุปผลทดสอบ Full Coverage 31 ธ.ค. 2569](docs/assets/readme/test-coverage-summary-2569-12-31.png)
 
 | ชุดทดสอบ | คำสั่ง / สภาพแวดล้อม | ผลลัพธ์ |
 |---|---|---|
-| **Static Site, PDFs & PWA** | `python tools/test_site.py 8910` | ✅ **PASS=45 FAIL=0**, broken links = `none`, PWA = `ok` |
-| **Flutter Static Analysis** | `flutter analyze --no-fatal-infos` | ✅ **Exit 0** (0 errors / 0 warnings) |
-| **Flutter Unit & Widget Tests** | `flutter test --concurrency=1` | ✅ **ผ่านครบทุกเคส** (LEXICON 12 หมวด, 3-Factor SMS & Cyberattack rules, Reflection prompts, Offline AI, UI widget tests) |
-| **Android Debug APK Build** | `flutter build apk --debug` (AGP 9.1.1 / Gradle 9.5.0) | ✅ **สำเร็จ** ทั้งบนเครื่อง (`D:\android_sdk-windows`) และ GitHub Actions CI |
-| **Live Android 16 Emulator Test** | `Pixel_API_36` (`emulator-5554`) | ✅ ทดสอบรับ SMS มิจฉาชีพจริง (`adb emu sms send`) และสายโทรเข้าจริง (`adb emu gsm call`) ในพื้นหลัง — เด้ง Notification + Pop-up Card ไม่บังสายเข้าและไร้ crash ใน `logcat` |
-| **Expo TypeScript & Jest (`mobile-expo/`)** | `npm run typecheck` · `npm test` · `npm run check:bundle` · `npx expo-doctor` | ✅ `tsc`: **0 errors**, Jest: **7/7 suites (38/38 tests PASS)**, Bundle iOS+Android: **PASS**, `expo-doctor`: **20/20 PASS** |
-| **Live Expo Go Emulator Test (`mobile-expo/`)** | `Pixel_API_36` (`emulator-5554`, `npx expo start --android`) | ✅ ทดสอบหน้าแรก, กรองฟิชชิ่งอัตโนมัติ (`/sms`), Guardian Modal (`/guardian`), SOS (`/help`), และ AI (`/agent`) บน Expo Go จริง — ไร้ error ใน Metro |
+| **SonarLint Static Quality** | 4 ไฟล์ (`attachmentInspector.ts`, `policeBlacklist.ts`, `smsScamAnalyzer.ts`, `check-kon-oon.html`) | ✅ **แก้ไขครบ 28 จุด** (รวม ReDoS `S8786` ใน `policeBlacklist.ts` ด้วย two-pointer และ `S2486` `console.warn` ใน `check-kon-oon.html`) |
+| **Rule & WebApp Sync Hash** | SHA-256 (`shared/scam-rules.json` ↔ Flutter/Expo · `webapp-source` ↔ `docs/webapp`) | ✅ `rules match: True`, `webapp match: True` |
+| **Static Site, PDFs & PWA** | `python tools/test_site.py 8910` (หลัง rebuild PDF และ `sw.js`) | ✅ **PASS=45 FAIL=0**, broken links = `none`, PWA = `ok` (`sw.js v=cko-ed9d961c97`) |
+| **Expo Jest + Full Coverage** | `npm test -- --watchAll=false --coverage --collectCoverageFrom="src/core/**/*.ts"` | ✅ **10/10 Suites, 97/97 PASS** · **88.03% Stmts / 75.24% Branch / 95.28% Funcs / 91.06% Lines** |
+| **Expo TypeScript, Doctor & Export** | `npx tsc --noEmit` · `npx expo-doctor` · `npx expo export --platform ios --platform android` | ✅ `tsc`: **0 errors** · `expo-doctor`: **20/20 PASS** · Bundle iOS (`2.9MB`, 1224 mods) + Android (`3.2MB`, 1373 mods) **PASS** |
+| **Flutter Analyze & Coverage** | `flutter analyze --no-fatal-infos` · `flutter test --concurrency=1 --coverage` | ✅ Exit **0** (0 errors, 0 warnings, 10 legacy infos) · **34/34 PASS** · Core `lib/core`: **74.58% (402/539)** · Total `lib/`: **46.78% (909/1943)** |
+| **EAS Android Production `.aab`** | Build ID `b5173bd0-3c7a-4902-b6bf-c44bfcd2afad` (`com.cyberdefense.checkbeforetransfer`, v1.0.0 code 3) | ✅ **FINISHED** (channel/branch `production` พร้อมรองรับ `expo-updates`) |
+| **Live Android 16 Emulator UX/UI Test** | `Pixel_API_36` (`emulator-5554`, Expo Go `58.0.7`) | ✅ **7/7 หน้าจอผ่านครบ** (Home, SMS ของขวัญปีใหม่ `92/100`, Email `.pdf.zip` `95/100`, KBank จริง `0/100`, Guardian Blacklist-Only, `+697` Modal, SOS & รหัสลับครอบครัว) · **0 `ReactNativeJS` errors** |
+
+#### ภาพหน้าจอเว็บไซต์ & เว็บแอปที่อัปเดตล่าสุด (31 ธ.ค. 2569)
+
+| หน้าข่าวล่าสุดและบทวิเคราะห์ (29–31 ธ.ค. 2569) | เว็บแอป SOS `1441/191/1599/1323` & รหัสลับครอบครัว |
+|---|---|
+| ![หน้าข่าวล่าสุดและบทวิเคราะห์ 31 ธ.ค. 2569](docs/assets/readme/site-news-dec31.png) | ![หน้าขอความช่วยเหลือและรหัสลับครอบครัวบนเว็บแอป](docs/assets/readme/webapp-help-safeword.png) |
 
 ---
 

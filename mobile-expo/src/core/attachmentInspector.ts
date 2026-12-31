@@ -96,7 +96,7 @@ const KNOWN_EXTRACT_EXTS = [
 ];
 
 const FILE_NAME_REGEX = new RegExp(
-  `([^\\s"'<>\\\\/|:*?@]+\\.(?:${KNOWN_EXTRACT_EXTS.join('|')}))(?:\\b|$)`,
+  String.raw`([^\s"'<>\\/|:*?@]+\.(?:${KNOWN_EXTRACT_EXTS.join('|')}))(?:\b|$)`,
   'gi'
 );
 
@@ -117,8 +117,8 @@ function getCleanFileParts(fileName: string): {
   if (segments.length < 2) {
     return { clean, ext: '', prevExt: '' };
   }
-  const ext = segments[segments.length - 1];
-  const prevExt = segments.length >= 3 ? segments[segments.length - 2] : '';
+  const ext = segments.at(-1) ?? '';
+  const prevExt = segments.length >= 3 ? (segments.at(-2) ?? '') : '';
   return { clean, ext, prevExt };
 }
 
@@ -178,6 +178,80 @@ function buildResult(
   };
 }
 
+function inspectArchiveAttachment(params: {
+  clean: string;
+  ext: string;
+  channel: 'sms' | 'email';
+  hasScamWording: boolean;
+  passwordLure: boolean;
+}): AttachmentAnalysis {
+  const { clean, ext, channel, hasScamWording, passwordLure } = params;
+  if (!passwordLure && channel !== 'sms' && !hasScamWording) {
+    return buildResult({
+      fileName: clean,
+      ext,
+      score: 20,
+      hasDoubleExtension: false,
+      isPasswordProtectedLure: false,
+      tags: ['ไฟล์บีบอัด (ตรวจสอบผู้ส่ง)', `.${ext}`],
+      reasons: [
+        `ไฟล์ .${ext} อาจซ่อนไฟล์อันตรายไว้ข้างใน — หากไม่รู้จักผู้ส่งหรือไม่ได้นัดหมายส่งงาน ห้ามแตกไฟล์`,
+      ],
+    });
+  }
+
+  const reasons: string[] = [];
+  const tags = ['ไฟล์บีบอัดเสี่ยงสูง', `.${ext}`];
+  let score = 80;
+  if (passwordLure) {
+    score = 85;
+    tags.push('ล่อให้ใส่รหัสเปิดไฟล์');
+    reasons.push(
+      'พบการส่งไฟล์บีบอัดคู่กับรหัสเปิด/แตกไฟล์ ซึ่งมิจฉาชีพใช้หลบระบบสแกนไวรัส'
+    );
+  }
+  if (channel === 'sms') {
+    reasons.push('การแนบไฟล์ .zip/.rar มาทาง SMS เป็นสัญญาณหลอกลวงสูงมาก');
+  } else if (hasScamWording) {
+    reasons.push('ไฟล์บีบอัดแนบมากับข้อความที่มีคำเร่งรัดหรือแอบอ้างหน่วยงาน');
+  }
+  return buildResult({
+    fileName: clean,
+    ext,
+    score,
+    hasDoubleExtension: false,
+    isPasswordProtectedLure: passwordLure,
+    tags,
+    reasons,
+  });
+}
+
+function inspectActiveWebAttachment(params: {
+  clean: string;
+  ext: string;
+  bodyText: string;
+  hasScamWording: boolean;
+}): AttachmentAnalysis {
+  const { clean, ext, bodyText, hasScamWording } = params;
+  const looksPhish =
+    hasScamWording ||
+    ACTIVE_WEB_PHISH_REGEX.test(clean) ||
+    ACTIVE_WEB_PHISH_REGEX.test(bodyText);
+  return buildResult({
+    fileName: clean,
+    ext,
+    score: looksPhish ? 65 : 30,
+    hasDoubleExtension: false,
+    isPasswordProtectedLure: false,
+    tags: ['ไฟล์หน้าเว็บ/SVG', `.${ext}`],
+    reasons: [
+      looksPhish
+        ? `ไฟล์ .${ext} แนบมากับข้อความ/ชื่อไฟล์ชวนล็อกอินหรือเอกสารการเงิน เสี่ยงเป็นหน้าเว็บฟิชชิ่งปลอม`
+        : `ไฟล์ .${ext} สามารถฝังโค้ดหรือหน้าฟอร์มปลอมได้ ควรตรวจแหล่งที่มาก่อนเปิด`,
+    ],
+  });
+}
+
 export function inspectAttachment(
   fileName: string,
   options?: {
@@ -196,10 +270,7 @@ export function inspectAttachment(
     EXECUTABLE_EXTS.has(ext) ||
     ARCHIVE_EXTS.has(ext) ||
     ACTIVE_WEB_EXTS.has(ext);
-  const hasDoubleExtension =
-    DECOY_DOC_EXTS.has(prevExt) && isDangerousFinal;
-
-  if (hasDoubleExtension) {
+  if (DECOY_DOC_EXTS.has(prevExt) && isDangerousFinal) {
     return buildResult({
       fileName: clean,
       ext,
@@ -228,63 +299,21 @@ export function inspectAttachment(
   }
 
   if (ARCHIVE_EXTS.has(ext)) {
-    if (passwordLure || channel === 'sms' || hasScamWording) {
-      const reasons: string[] = [];
-      const tags = ['ไฟล์บีบอัดเสี่ยงสูง', `.${ext}`];
-      let score = 80;
-      if (passwordLure) {
-        score = 85;
-        tags.push('ล่อให้ใส่รหัสเปิดไฟล์');
-        reasons.push(
-          'พบการส่งไฟล์บีบอัดคู่กับรหัสเปิด/แตกไฟล์ ซึ่งมิจฉาชีพใช้หลบระบบสแกนไวรัส'
-        );
-      }
-      if (channel === 'sms') {
-        reasons.push('การแนบไฟล์ .zip/.rar มาทาง SMS เป็นสัญญาณหลอกลวงสูงมาก');
-      } else if (hasScamWording) {
-        reasons.push('ไฟล์บีบอัดแนบมากับข้อความที่มีคำเร่งรัดหรือแอบอ้างหน่วยงาน');
-      }
-      return buildResult({
-        fileName: clean,
-        ext,
-        score,
-        hasDoubleExtension: false,
-        isPasswordProtectedLure: passwordLure,
-        tags,
-        reasons,
-      });
-    }
-
-    return buildResult({
-      fileName: clean,
+    return inspectArchiveAttachment({
+      clean,
       ext,
-      score: 20,
-      hasDoubleExtension: false,
-      isPasswordProtectedLure: false,
-      tags: ['ไฟล์บีบอัด (ตรวจสอบผู้ส่ง)', `.${ext}`],
-      reasons: [
-        `ไฟล์ .${ext} อาจซ่อนไฟล์อันตรายไว้ข้างใน — หากไม่รู้จักผู้ส่งหรือไม่ได้นัดหมายส่งงาน ห้ามแตกไฟล์`,
-      ],
+      channel,
+      hasScamWording,
+      passwordLure,
     });
   }
 
   if (ACTIVE_WEB_EXTS.has(ext)) {
-    const looksPhish =
-      hasScamWording ||
-      ACTIVE_WEB_PHISH_REGEX.test(clean) ||
-      ACTIVE_WEB_PHISH_REGEX.test(bodyText);
-    return buildResult({
-      fileName: clean,
+    return inspectActiveWebAttachment({
+      clean,
       ext,
-      score: looksPhish ? 65 : 30,
-      hasDoubleExtension: false,
-      isPasswordProtectedLure: false,
-      tags: ['ไฟล์หน้าเว็บ/SVG', `.${ext}`],
-      reasons: [
-        looksPhish
-          ? `ไฟล์ .${ext} แนบมากับข้อความ/ชื่อไฟล์ชวนล็อกอินหรือเอกสารการเงิน เสี่ยงเป็นหน้าเว็บฟิชชิ่งปลอม`
-          : `ไฟล์ .${ext} สามารถฝังโค้ดหรือหน้าฟอร์มปลอมได้ ควรตรวจแหล่งที่มาก่อนเปิด`,
-      ],
+      bodyText,
+      hasScamWording,
     });
   }
 

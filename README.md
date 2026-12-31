@@ -39,7 +39,7 @@
 | **โฟลเดอร์ในรีโป** | `docs/`, `webapp-source/`, `worker/` | `mobile/` (เชื่อมกฎกลางจาก `shared/scam-rules.json`) |
 | **วิธีเข้าใช้งาน** | เปิดผ่านเบราว์เซอร์ได้ทันที (รองรับ PWA):<br>• เว็บไซต์ความรู้: [GitHub Pages](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/)<br>• เว็บแอป Demo: [`/webapp/`](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/webapp/) | คอมไพล์เป็นไฟล์ `.apk` จาก `mobile/` หรือดาวน์โหลด Artifact จาก [GitHub Actions (`Build Android APK`)](.github/workflows/build-android.yml) *(ยังไม่เผยแพร่บน Google Play Store)* |
 | **จุดเด่นเฉพาะตัว** | บทความ 14 หน้า, PDF 14 ไฟล์, โปสเตอร์ 5 ภาพ, แบบทดสอบประเมินความเสี่ยง, สแกนข้อความ, ตรวจภาพ EXIF, ถอดเสียง Whisper บนเว็บ | • **ตรวจ SMS มิจฉาชีพแบบ Rule-Based 3 ปัจจัย** (เบอร์โทร/VoIP `+697` + ลิงก์/`.apk`/Fake Base Station + คำเสี่ยง 12 หมวด)<br>• **Android Guard ทำงานในพื้นหลัง (opt-in):** เตือนทันทีเมื่อได้ SMS/แชทโซเชียลเสี่ยง หรือมีสายเบอร์แปลก/`+697` โทรเข้า พร้อม Pop-up คำถามตั้งสติ 3 ข้อ *(ไม่ตัดสายอัตโนมัติ)* |
-| **สถานะปัจจุบัน (7 ธ.ค. 2569)** | ✅ **เผยแพร่ออนไลน์แล้ว** (ผ่าน `tools/test_site.py` 45/45) | ✅ **คอมไพล์ APK และทดสอบจริงบน Android 16 Emulator (`Pixel_API_36`) แล้ว** (`flutter test` 30/30)<br>✅ **เพิ่มเวอร์ชัน Cross-Platform iOS + Android (`mobile-expo/`, React TypeScript + Expo SDK 58)** พร้อมระบบกรองฟิชชิ่งอัตโนมัติ & EAS Cloud Simulators (Jest 38/38 PASS) |
+| **สถานะปัจจุบัน (31 ธ.ค. 2569)** | ✅ **เผยแพร่ออนไลน์แล้ว** (ผ่าน `tools/test_site.py` **45/45**, PDF & `sw.js v=cko-ed9d961c97` สร้างใหม่แล้ว) | ✅ **คอมไพล์ APK และทดสอบจริงบน Android 16 Emulator (`Pixel_API_36`) แล้ว** (`flutter test` **34/34**, Core **74.58%**, Total **46.78%**)<br>✅ **Cross-Platform iOS + Android (`mobile-expo/`, Expo SDK 58)** แจ้งเตือนเฉพาะ Blacklist ตำรวจ/`+697`, ตรวจอีเมล & ไฟล์แนบ `.zip` นามสกุลซ้อน, **Jest 10/10 Suites (97/97 PASS, 91.06% Lines)**, **Live Emulator 7/7 Screens PASS**, **EAS `.aab` Build `b5173bd0-...` FINISHED** |
 
 ---
 
@@ -54,6 +54,28 @@
 
 - **เว็บไซต์ความรู้ (`docs/`):** [เปิดหน้าเว็บ](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/) — รวม 14 หน้าเนื้อหา (ข่าวล่าสุด, คดีจริงในไทย, สคริปต์มิจฉาชีพ, หลัก 4 ไม่, คู่มือรับมือ, ข้อเสนอแนะเชิงนโยบาย, Roadmap), ไฟล์ **PDF 14 ไฟล์**, **โปสเตอร์ 5 ภาพ**, และ Service Worker อ่านแบบออฟไลน์
 - **เว็บแอป Demo (`webapp-source/check-kon-oon.html` → `docs/webapp/`):** [เปิดเว็บแอป](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/webapp/) — แบบประเมินความเสี่ยง 16 ข้อ, สแกนข้อความ, ตรวจวิดีโอคอล, ตรวจภาพ/EXIF, Romance/ลงทุน, ถอดเสียง Whisper ในเบราว์เซอร์, ขั้นตอนขอความช่วยเหลือ และผู้ช่วย AI (ต่อ Cloudflare Worker `worker/` ได้ตาม [`AGENT-SETUP.md`](AGENT-SETUP.md) หรือตอบแบบออฟไลน์)
+
+#### ธีมใหม่ **2027 Year of the Fire Goat (ปีมะแม) × Cyber-Resilient** (31 ธ.ค. 2569)
+
+| เว็บไซต์ความรู้ (Obsidian Teal + Goat Gold) | เว็บแอป (โลโก้โล่ไซเบอร์ × เขามะแม) |
+|---|---|
+| ![ธีม 2027 บนเว็บไซต์ความรู้](docs/assets/readme/theme-2027-site.png) | ![ธีม 2027 บนเว็บแอป เช็คก่อนโอน](docs/assets/readme/theme-2027-webapp.png) |
+
+#### ภาพหน้าจอแอป Expo (React Native + TypeScript) จริงบน `Pixel_API_36` (31 ธ.ค. 2569)
+
+| หน้าแรก & สายด่วน 4 เบอร์ | SMS แจกของขวัญปีใหม่ (`92/100`) | อีเมล `.pdf.zip` (`95/100` นามสกุลซ้อน) | SMS ธนาคารจริง (`0/100` ปลอดภัย) |
+|---|---|---|---|
+| ![หน้าแรก Expo](docs/assets/readme/expo/expo-01-home.png) | ![SMS ของขวัญปีใหม่ 92/100](docs/assets/readme/expo/expo-02-sms-newyear-phish.png) | ![อีเมล .pdf.zip 95/100](docs/assets/readme/expo/expo-03-email-zip-danger.png) | ![SMS KBank จริง 0/100](docs/assets/readme/expo/expo-04-benign-safe.png) |
+
+| ตั้งค่า Blacklist-Only (ปิด Nudge) | Pop-up เตือนสาย `+697` / Blacklist | ขอความช่วยเหลือ & รหัสลับครอบครัว |
+|---|---|---|
+| ![ตั้งค่า Blacklist-Only](docs/assets/readme/expo/expo-05-guardian-settings.png) | ![Pop-up เตือนสาย +697](docs/assets/readme/expo/expo-06-guardian-blacklist-modal.png) | ![หน้า SOS และรหัสลับครอบครัว Expo](docs/assets/readme/expo/expo-07-sos-safeword.png) |
+
+#### ภาพหน้าจออัปเดตล่าสุด & ผลทดสอบ Full Coverage (31 ธ.ค. 2569)
+
+| เว็บไซต์ความรู้ (ข่าว 29–31 ธ.ค. 2569) | เว็บแอป SOS `1441/191/1599/1323` & รหัสลับครอบครัว | สรุปผลทดสอบ & Full Coverage ข้ามแพลตฟอร์ม |
+|---|---|---|
+| ![หน้าข่าวล่าสุดและบทวิเคราะห์ 31 ธ.ค. 2569](docs/assets/readme/site-news-dec31.png) | ![หน้าขอความช่วยเหลือและรหัสลับครอบครัวบนเว็บแอป](docs/assets/readme/webapp-help-safeword.png) | ![สรุปผลทดสอบ Full Coverage 31 ธ.ค. 2569](docs/assets/readme/test-coverage-summary-2569-12-31.png) |
 
 #### ภาพหน้าจอเว็บแอป Demo บนเบราว์เซอร์ (`docs/webapp/`)
 
@@ -121,7 +143,10 @@ flutter run
 
 ### 📱 ส่วนที่ 2B: แอปมือถือ Cross-Platform iOS & Android (`mobile-expo/` — React TypeScript + Expo)
 
-เวอร์ชันต่อยอดสำหรับรันได้ทั้ง **iOS และ Android** จากโค้ด TypeScript ชุดเดียว พร้อม **ระบบกรองฟิชชิ่ง & ตรวจลิงก์ฉ้อโกงอัตโนมัติ** (ตรวจจับทันทีที่พิมพ์ วาง หรือคัดลอกจากคลิปบอร์ด โดยไม่เปิดลิงก์จริง), รองรับ **Expo Go**, **Android Studio Emulator**, **Expo Cloud Simulators (iOS/Android บน Windows)** และ **EAS Beta/Production Build**:
+เวอร์ชันต่อยอดสำหรับรันได้ทั้ง **iOS และ Android** จากโค้ด TypeScript ชุดเดียว พร้อม:
+- **แจ้งเตือนสายเฉพาะ Blacklist ตำรวจ / AOC 1441 / DE-fence และรหัส `+697`/`+698`/`+699` เท่านั้น** *(ไม่เตือนทุกเบอร์แปลกหน้า เพื่อลดการรบกวน / False Positive; ปิด `strangerNudgeEnabled` เป็นค่าเริ่มต้น)*
+- **ระบบกรองฟิชชิ่ง ลิงก์ อีเมล (Mail) & ไฟล์แนบ `.zip` / นามสกุลซ้อนอัตโนมัติ (`/sms`)** — ตรวจจับ `.pdf.zip`, `.pdf.exe`, ไฟล์ติดตั้ง/สคริปต์/มาโคร, ไฟล์ `.zip`/`.rar` พร้อมรหัสเปิดไฟล์ (`รหัสเปิดไฟล์`/`แตกไฟล์`) และลิงก์ฟิชชิ่งทันทีที่พิมพ์ วาง หรือคัดลอกจากคลิปบอร์ด โดยไม่เปิดลิงก์จริง
+- รองรับ **Expo Go**, **Android Studio Emulator**, **Expo Cloud Simulators (iOS/Android บน Windows)**, **`expo-updates`** และ **EAS Beta/Production Build** *(Production `.aab` Build ID: `b5173bd0-3c7a-4902-b6bf-c44bfcd2afad`)*:
 
 ```powershell
 cd mobile-expo
@@ -148,11 +173,13 @@ npx eas-cli@latest submit --profile beta        # ส่งขึ้น Beta Tra
 
 ---
 
-### 📰 ข่าวภัยหลอกลวงล่าสุด (อัปเดตล่าสุด: 16 ธันวาคม 2569 / 2026-12-16)
+### 📰 ข่าวภัยหลอกลวงล่าสุด (อัปเดตล่าสุด: 31 ธันวาคม 2569 / 2026-12-31)
 
 สรุปข่าวช่วง พ.ย.–ธ.ค. 2569 เพื่อใช้เป็นตัวอย่างประกอบการเรียนรู้ — **รายละเอียดเต็ม วิธีโจมตี บทเรียนสำหรับนักศึกษา และแหล่งอ้างอิงอยู่ที่ [`docs/content/ข่าวล่าสุดและบทวิเคราะห์.md`](docs/content/ข่าวล่าสุดและบทวิเคราะห์.md)** (เปิดอ่านบนเว็บได้ที่เมนู "ข่าวล่าสุดและบทวิเคราะห์")
 
-> 📌 **ภาพรวมสัปดาห์ 6–12 ธ.ค. 2569 (ACSC):** 5,700 คดี / เสียหายกว่า 222 ล้านบาท — แอบอ้างตำรวจ/DSI/ปปง. เสียหายสูงสุดกว่า 79 ล้านบาท · กลุ่มอายุ 21–30 ปี เสี่ยงสูงสุด · ช่วงเทศกาลระวัง **เพจร้านค้าปลอม** ([The Standard](https://thestandard.co/acsc-warns-fake-pages-new-year/))
+> 📌 **อัปเดตส่งท้ายปี 29–31 ธ.ค. 2569:** ACSC / ตำรวจไซเบอร์เตือน **"ลิงก์ปลอมแจกของขวัญปีใหม่ / คูปองส่วนลดปีใหม่ / รับเงินฟรีส่งท้ายปี"** และ **"พัสดุทิพย์ / COD"** พร้อมทีมเฉพาะกิจคลัง–ธปท.–ธนาคาร เฝ้าระวัง **24 ชม.** ตลอดวันหยุดยาว · ตม.ชลบุรี ทลาย **"โอปป้าคอลเซ็นเตอร์"** เกาหลีใต้ในพัทยา (**2,600 ล้านวอน**) · ปฏิบัติการ **"Operation Love Trap"** จับผู้ต้องหาไนจีเรีย+บัญชีม้าไทย 3 ราย (**2.7 ล้านบาท**) · ติดตามเงิน **"ค้างท่อ" 4,000+ ล้านบาท** · แนวทาง **DE-fence 3 ระดับ** (Blacklist สีแดง / Greylist สีเหลือง / Whitelist สีเขียว) และการระวัง **อีเมล/ไฟล์ `.zip` นามสกุลซ้อน**
+>
+> 📌 **ภาพรวมสถิติล่าสุด:** ACSC **20–26 ธ.ค. 2569:** **5,441 คดี / 196+ ล้านบาท** (แอบอ้างจนท.รัฐสูงสุด **76+ ลบ.**) · **13–19 ธ.ค. 2569:** **4,904 คดี / 783+ ล้านบาท** (ลงทุน/คริปโทฯ ปลอม **543+ ลบ.**) · ยอดสะสม **ThaiPoliceOnline ณ 17 ธ.ค. 2569:** **681,399 คดี / 41,215.8 ล้านบาท** ([thaipoliceonline.go.th](https://www.thaipoliceonline.go.th/))
 
 #### ข่าวในประเทศไทย
 
@@ -183,7 +210,7 @@ npx eas-cli@latest submit --profile beta        # ส่งขึ้น Beta Tra
 | 3 พ.ย. 2569 | Europol ทลายผู้จัดหาแพลตฟอร์มเทรดปลอม ยึดเซิร์ฟเวอร์ 100+ เครื่อง จับ 7 ราย (ความเสียหาย >4 ล้านยูโร) | Investment Fraud-as-a-Service | ผลตอบแทนสูง/กำไรขึ้นเร็ว/ถอนไม่ได้ต้องจ่ายเพิ่ม = หยุดทันที | [Europol](https://www.europol.europa.eu/media-press/newsroom/news/investment-scams-potential-victims-in-least-50-countries-over-100-servers-seized) |
 | 22 ต.ค. 2569 | INTERPOL "Serengeti III" (แอฟริกา) จับ 1,462 ราย คืนเงินกว่า 105 ล้านดอลลาร์ | Investment/Pension Scam, BEC, แอปกู้เงินอันตราย | เลี่ยงแอปกู้เงินที่ขอเข้าถึงรายชื่อ/รูป | [INTERPOL](https://www.interpol.int/en/News-and-Events/News/2026/Cybercrime-crackdown-in-Africa-nets-1-462-arrests-recovers-over-USD-105-million) |
 
-> ข้อมูลทั้งหมดอ้างอิงข่าว/เอกสารทางการที่ตรวจสอบได้ ณ 16 ธ.ค. 2569 — ผู้ต้องหาถือว่าบริสุทธิ์จนกว่าศาลจะพิพากษา และตัวเลขของรัฐบาลกัมพูชา/เมียนมาเป็นข้อมูลที่รัฐบาลแถลงเอง · ไฟล์ PDF ใน `docs/downloads/` ยังเป็นฉบับก่อนหน้า (ยังไม่ได้สร้างใหม่)
+> ข้อมูลทั้งหมดอ้างอิงข่าว/เอกสารทางการที่ตรวจสอบได้ ณ 31 ธ.ค. 2569 — ผู้ต้องหาถือว่าบริสุทธิ์จนกว่าศาลจะพิพากษา และตัวเลขของรัฐบาลกัมพูชา/เมียนมาเป็นข้อมูลที่รัฐบาลแถลงเอง · ไฟล์ PDF ใน `docs/downloads/` และ `docs/sw.js` (`version=cko-ed9d961c97`) สร้างใหม่ตรงกับเนื้อหาล่าสุดแล้ว
 
 ---
 
@@ -214,7 +241,7 @@ This repository shares one goal — **helping students and citizens pause, verif
 | **Directory** | `docs/`, `webapp-source/`, `worker/` | `mobile/` (synchronized with `shared/scam-rules.json`) |
 | **Access** | [Knowledge Site](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/) · [WebApp Demo](https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/webapp/) | Build `.apk` from `mobile/` or download from [GitHub Actions (`Build Android APK`)](.github/workflows/build-android.yml) *(not yet on Google Play)* |
 | **Core Features** | 14 Thai scam-defense guides + 14 PDFs + 5 posters + offline PWA + client-side triage WebApp + optional Pathumma AI Worker | **1) Rule-Based 3-Factor SMS/Phishing Inspector** (Phone/VoIP `+697` + Link/`.apk`/Lookalike + 12-Category Wording)<br>**2) On-Device Android Guard** (`NotificationListenerService` + `CallScreeningService`/`PHONE_STATE` + Heads-Up Notification + Floating Pause Card; *never blocks/auto-hangs up*) |
-| **Status (Dec 4, 2026)** | ✅ Live on GitHub Pages (`tools/test_site.py`: 45/45 PASS) | ✅ APK built & verified live on Android 16 (`Pixel_API_36`) emulator (`flutter test`: 30/30 PASS) |
+| **Status (Dec 31, 2026)** | ✅ Live on GitHub Pages (`tools/test_site.py`: **45/45 PASS**, PDFs & SW rebuilt) | ✅ Android APK (`flutter test`: **34/34 PASS**, Core **74.58%**, Total **46.78%**) & Expo SDK 58 (`mobile-expo/`: **97/97 Jest PASS**, **91.06% Lines**, Live `Pixel_API_36` **7/7 screens PASS**, `expo-doctor` **20/20**, EAS `.aab` `FINISHED`) |
 
 ### Quick Commands (English)
 
@@ -237,7 +264,7 @@ This repository shares one goal — **helping students and citizens pause, verif
   cd mobile-expo
   npm install
   npm run typecheck
-  npm test
+  npm test -- --watchAll=false --coverage --collectCoverageFrom="src/core/**/*.ts"
   npx expo start            # Scan QR in Expo Go (iOS / Android)
   npx expo start --android  # Launch on Android Studio Emulator (Pixel_API_36)
   ```

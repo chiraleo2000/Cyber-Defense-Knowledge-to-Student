@@ -50,17 +50,67 @@ class _HomeQuizScreenState extends State<HomeQuizScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
-        Text('เช็คก่อนโอน', style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 4),
-        Text(
-          'หยุดก่อนเงินออกจากบัญชี — ประเมินสถานการณ์แล้วเปิดเครื่องมือที่เหมาะ',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTheme.inkSoft,
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          decoration: BoxDecoration(
+            color: AppTheme.heroBg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppTheme.gold),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppTheme.heroSurface,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppTheme.goldBorder),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.shield_outlined,
+                      size: 13,
+                      color: AppTheme.goldBorder,
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      '2027 • ปีมะแม Cyber-Resilient',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.goldSoft,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(height: 8),
+              const Text(
+                'เช็คก่อนโอน',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.heroInk,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'มั่นคง มีสติ รู้ทันทุกกลลวง — ประเมินความเสี่ยงบนเครื่อง 100%',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.heroMuted,
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         Card(
-          color: const Color(0xFFF0F7FF),
+          color: AppTheme.accentSoft,
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(

@@ -787,7 +787,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#EBF4FF',
+    backgroundColor: AppTheme.accentSoft,
     borderColor: AppTheme.accent,
     borderWidth: 1,
     borderRadius: 10,

@@ -15,11 +15,11 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: AppTheme.surface },
-          headerTintColor: AppTheme.ink,
+          headerStyle: { backgroundColor: AppTheme.heroBg },
+          headerTintColor: AppTheme.heroInk,
           headerTitleStyle: { fontWeight: '700', fontSize: 18 },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: AppTheme.surface2 },
