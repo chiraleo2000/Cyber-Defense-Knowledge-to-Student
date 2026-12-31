@@ -17,7 +17,7 @@
 <meta name="twitter:title" content="เช็คก่อนโอน — ศูนย์ข้อมูลภัยหลอกลวงไซเบอร์สำหรับนักศึกษา">
 <meta name="twitter:description" content="หยุด ถาม ตรวจ ก่อนโอนเงิน: ข่าวมิจฉาชีพล่าสุด คดีจริง คู่มือรับมือ และเว็บแอปประเมินความเสี่ยง">
 <meta name="twitter:image" content="https://chiraleo2000.github.io/Cyber-Defense-Knowledge-to-Student/icons/icon-512.png">
-<meta name="theme-color" content="#101a30">
+<meta name="theme-color" content="#0b2229">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,13 +27,6 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%231c2b4a%22/><circle cx=%2250%22 cy=%2250%22 r=%2214%22 fill=%22%23c8862a%22/></svg>">
 <link rel="stylesheet" href="assets/css/style.css">
-<!-- (ทางเลือก) สถิติผู้เข้าชมแบบเคารพความเป็นส่วนตัว — ยังไม่เปิดใช้งาน
-     ต้องสมัครบริการเองก่อน แล้วค่อยเอาคอมเมนต์ออก และแทน YOUR-CODE ด้วยรหัสของคุณ
-     ตัวอย่าง GoatCounter:
-     <script data-goatcounter="https://YOUR-CODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-     ตัวอย่าง Plausible:
-     <script defer data-domain="chiraleo2000.github.io" src="https://plausible.io/js/script.js"></script>
-     หมายเหตุ: ถ้าเพิ่มโดเมนภายนอก ให้ตรวจ service worker (ไม่แตะคำขอข้ามโดเมนอยู่แล้ว) -->
 </head>
 <body>
 
@@ -42,6 +35,7 @@
 <header class="topbar">
   <button class="menu-btn" id="menu-btn" aria-label="เปิดเมนู" aria-controls="sidebar" aria-expanded="false">☰</button>
   <a class="brand" href="#/หน้าแรก"><span class="dot"></span> เช็คก่อนโอน</a>
+  <span class="year-badge">2027 ปีมะแม • Cyber-Resilient</span>
   <div class="spacer"></div>
   <span class="hotline">สายด่วนแจ้งภัยไซเบอร์ <b>AOC 1441</b> / <b>191</b></span>
   <a class="webapp-btn" href="webapp/">🛡️ <span class="webapp-btn-long">เปิดเว็บแอป / ทำแบบทดสอบ</span><span class="webapp-btn-short">เว็บแอป</span></a>
@@ -52,8 +46,9 @@
 
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="เมนูหัวข้อ">
+    <label for="search-box" class="sr-only">ค้นหาหัวข้อ</label>
     <input class="search" id="search-box" type="search" placeholder="ค้นหาหัวข้อ…" enterkeyhint="search" autocomplete="off">
-    <nav id="side-nav"></nav>
+    <nav id="side-nav" aria-label="รายการบทความ"></nav>
   </aside>
 
   <main class="content">
@@ -75,7 +70,7 @@
   <a class="qb qb-amber" href="webapp/"><span class="qb-ico" aria-hidden="true">🛡️</span><span class="qb-t">เว็บแอป</span></a>
 </nav>
 
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<output class="toast" id="toast" aria-live="polite" hidden></output>
 
 <noscript><p style="padding:20px">เว็บไซต์นี้ต้องเปิด JavaScript เพื่อแสดงเนื้อหา หากกำลังถูกหลอกอยู่ ให้โทร <a href="tel:1441">1441</a> หรือ <a href="tel:191">191</a> ทันที</p></noscript>
 
